@@ -1,0 +1,151 @@
+---
+title: "tidyTuesday EP.6: วิเคราะห์การเปลี่ยนผ่านภาคปศุสัตว์นิวซีแลนด์ 90 ปี"
+date: 2026-12-01
+description: "วิเคราะห์สถิติการผลิตเกษตรนิวซีแลนด์ (1935–2024) พบว่าแกะพุ่งถึงจุดสูงสุด 70 ล้านตัวในปี 1982 แล้วลดลงกว่า 66% ขณะที่โคนมเพิ่มขึ้น 82% ตั้งแต่ปี 1971 การดูเพียง % ระหว่างปีแรกกับปีสุดท้ายหรือเส้นถดถอยเชิงเส้นจึงซ่อนจุดหักเหของแนวโน้มไว้"
+categories: [research, statistics, r, tidytuesday, agriculture, time-series]
+draft: false
+---
+
+**tidyTuesday EP.6** ใช้ชุดข้อมูล **Agricultural Production Statistics in New Zealand** ของ TidyTuesday ประจำวันที่ 2026-02-17 (ที่มา: Figure.NZ) ครอบคลุมปีสิ้นสุดรอบการผลิตเดือนมิถุนายน ค.ศ. 1935–2024
+
+คำถามคือ **ภาคปศุสัตว์ของนิวซีแลนด์เปลี่ยนโครงสร้างอย่างไร และตัวชี้วัดแบบไหนที่บอกการเปลี่ยนแปลงนั้นได้ตรงที่สุด?**
+
+---
+
+## 1. ข้อมูล
+
+```{r}
+#| label: setup-data
+#| message: false
+#| warning: false
+library(tidyverse)
+library(broom)
+
+tt_url <- "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-02-17/dataset.csv"
+nz_agri <- read_csv(tt_url, show_col_types = FALSE)
+
+glimpse(nz_agri)
+n_distinct(nz_agri$measure)
+```
+
+ไฟล์เป็น Long Format มี 5 คอลัมน์: `year_ended_june`, `measure`, `value`, `value_unit` และ `value_label` (หน่วยจริง เช่น Hectares, Tonnes, Number of sheep)
+
+::: {.callout-warning}
+### ข้อควรระวัง: 193 measures คนละหน่วยและคนละช่วงปี
+`measure` มี 193 หมวด ตั้งแต่ผลไม้ ผัก ปุ๋ย ไปจนถึงไม้แปรรูป แต่ละหมวดเริ่มบันทึกคนละปี และหลายหมวดมีไม่ถึง 30 ปี การจัดอันดับ `% change` ข้ามทุกหมวดจะถูกครอบงำด้วยหมวดที่เพิ่งเริ่มบันทึกและมีค่าเริ่มต้นต่ำมาก จึงเลือกเฉพาะหมวดรวมที่บันทึกต่อเนื่องอย่างน้อย 50 ปี และอยู่ในภาคปศุสัตว์และโครงสร้างฟาร์ม
+:::
+
+```{r}
+#| label: select-measures
+keep <- c(
+  "Total Sheep",
+  "Total Beef Cattle",
+  "Total Dairy Cattle (including Bobby Calves)",
+  "Total Pigs",
+  "Number of Farm Holdings",
+  "Total Area of Farms"
+)
+
+nz <- nz_agri |>
+  filter(measure %in% keep, !is.na(value)) |>
+  mutate(
+    measure = str_remove(measure, fixed(" (including Bobby Calves)")),
+    measure = factor(measure, levels = str_remove(keep, fixed(" (including Bobby Calves)")))
+  )
+```
+
+---
+
+## 2. ตัวชี้วัดแนวโน้ม
+
+ตารางสรุปเปรียบเทียบ 4 ตัวชี้วัด: `pct_change` (ปีแรก→ปีล่าสุด), `cagr` (อัตราเติบโตทบต้นต่อปี), `peak_year` และ `r_squared` ของเส้นถดถอยเชิงเส้น
+
+```{r}
+#| label: trend-summary
+trend_summary <- nz |>
+  group_by(measure) |>
+  summarise(
+    start_year = min(year_ended_june),
+    end_year   = max(year_ended_june),
+    first_val  = value[which.min(year_ended_june)],
+    last_val   = value[which.max(year_ended_june)],
+    peak_year  = year_ended_june[which.max(value)],
+    peak_val   = max(value),
+    pct_change = (last_val - first_val) / first_val * 100,
+    cagr       = ((last_val / first_val)^(1 / (end_year - start_year)) - 1) * 100,
+    r_squared  = summary(lm(value ~ year_ended_june))$r.squared,
+    .groups = "drop"
+  ) |>
+  mutate(
+    pct_from_peak = (last_val - peak_val) / peak_val * 100,
+    across(c(pct_change, cagr, pct_from_peak), \(x) round(x, 1)),
+    r_squared = round(r_squared, 2)
+  ) |>
+  select(measure, start_year, peak_year, pct_change, pct_from_peak, cagr, r_squared)
+
+trend_summary |>
+  knitr::kable(
+    col.names = c("Measure", "Start", "Peak year", "% change", "% from peak", "CAGR (%)", "R²")
+  )
+```
+
+อ่านผลสำคัญ:
+
+- **แกะ**: ปีแรก→ปีล่าสุดลดลงเพียง 18.9% และ $R^2$ ของเส้นตรงเกือบ 0 แต่ความจริงคือจุดสูงสุดอยู่ที่ปี 1982 (70.3 ล้านตัว) แล้วลดลง 66.5% จนถึงปี 2024 ตัวเลข `% change` และเส้นตรงจึงซ่อนทั้งช่วงขาขึ้นและช่วงขาลงไว้
+- **โคนม**: เพิ่มขึ้น 82.5% ($R^2$ = 0.90) จุดสูงสุดปี 2014 (6.7 ล้านตัว)
+- **โคเนื้อและสุกร**: ลดลงต่อเนื่องสม่ำเสมอ ($R^2$ = 0.79 และ 0.90) จึงเหมาะกับสรุปด้วยเส้นตรง
+- **จำนวนฟาร์ม**: ลดลง 50.3% จากจุดสูงสุดปี 1955 (92,395 ฟาร์ม) ขณะที่พื้นที่ฟาร์มรวมลดลงน้อยกว่ามาก สะท้อนการรวมฟาร์มให้ขนาดใหญ่ขึ้น
+
+---
+
+## 3. กราฟแนวโน้ม
+
+```{r}
+#| label: plot-trend
+#| message: false
+#| warning: false
+#| fig-alt: "กราฟเส้น 6 แผงของปศุสัตว์และโครงสร้างฟาร์มนิวซีแลนด์ ปี 1935–2024 แกะเพิ่มถึงจุดสูงสุดราว 70 ล้านตัวปี 1982 แล้วลดลงต่อเนื่อง โคนมเพิ่มขึ้นต่อเนื่องจากราว 3 ล้านเป็นเกือบ 6 ล้านตัว โคเนื้อและสุกรลดลง จำนวนฟาร์มลดลงจากจุดสูงสุดปี 1955 เส้นประสีแดงคือเส้นถดถอยเชิงเส้น"
+#| fig-width: 8
+#| fig-height: 6.5
+peaks <- nz |>
+  group_by(measure) |>
+  slice_max(value, n = 1, with_ties = FALSE)
+
+ggplot(nz, aes(year_ended_june, value)) +
+  geom_line(color = "#1f78b4", linewidth = 0.9) +
+  geom_smooth(method = "lm", se = FALSE, color = "#e31a1c",
+              linetype = "dashed", linewidth = 0.7) +
+  geom_point(data = peaks, color = "#111827", size = 2) +
+  facet_wrap(~ measure, scales = "free_y", ncol = 2) +
+  scale_y_continuous(labels = scales::label_number(scale_cut = scales::cut_short_scale())) +
+  labs(
+    title = "จุดหักเหของภาคปศุสัตว์นิวซีแลนด์",
+    subtitle = "เส้นประ = เส้นถดถอยเชิงเส้น  |  จุดดำ = ค่าสูงสุดของช่วงข้อมูล",
+    x = "ปีสิ้นสุดรอบการผลิต (มิถุนายน)",
+    y = NULL,
+    caption = "ที่มา: TidyTuesday 2026-02-17 (Figure.NZ)"
+  ) +
+  theme_minimal(base_size = 12, base_family = "IBM Plex Sans Thai Looped") +
+  theme(
+    plot.title = element_text(face = "bold"),
+    strip.text = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+```
+
+---
+
+## 4. แนวทางอ่านตัวชี้วัด
+
+| ตัวชี้วัด | บอกอะไร | ข้อจำกัด |
+| :--- | :--- | :--- |
+| `pct_change` | ขนาดการเปลี่ยนแปลงสะสมปีแรก→ปีล่าสุด | ใช้แค่ 2 จุด ไม่เห็นจุดหักเห |
+| `pct_from_peak` | ระยะห่างจากจุดสูงสุด | เหมาะกับข้อมูลที่ขึ้นแล้วลง |
+| `cagr` | อัตราเติบโตทบต้นต่อปี | เป็นค่าเฉลี่ยตลอดช่วง ไม่เห็นความแปรปรวนระหว่างทาง |
+| `r_squared` | แนวโน้มเส้นตรงอธิบายข้อมูลได้เท่าไร | ต่ำ = ไม่ใช่เส้นตรง ไม่ได้แปลว่าไม่มีแนวโน้ม |
+
+## 5. ข้อสรุป
+
+1. ตรวจ `r_squared` และกราฟก่อนเชื่อ `pct_change` เสมอ แกะมี $R^2$ ≈ 0.01 แต่ลดลง 66% จากจุดสูงสุด
+2. โครงสร้างปศุสัตว์นิวซีแลนด์ย้ายจากแกะไปสู่โคนม: แกะลดลง 46.7 ล้านตัวนับจากปี 1982 ขณะที่โคนมเพิ่มจาก 3.0 ล้านเป็น 5.8 ล้านตัว
+3. ข้อมูลนี้ไม่ได้ระบุสาเหตุ (ราคาตลาด เทคโนโลยี นโยบาย หรือที่ดิน) ใช้ตั้งสมมติฐานได้ แต่สรุปเชิงเหตุผลไม่ได้
