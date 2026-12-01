@@ -1,0 +1,75 @@
+---
+title: "R Tips 30: เพิ่ม Undo / Redo ให้แอป Shiny ด้วย rewind"
+date: 2026-12-01
+description: "เพิ่มปุ่มย้อนกลับ-ทำซ้ำ (Ctrl+Z / Ctrl+Y) ให้ Shiny app ด้วย rewind_enable() บรรทัดเดียว โดยไม่ต้องเขียน Lookup Table แมป update*Input() เอง และไม่ติด Echo loop หรือ Lazy Evaluation"
+categories: [r, r-tip, shiny, rewind]
+draft: false
+---
+
+เวลาสร้าง Shiny Dashboard หรือแอปสำรวจข้อมูลที่มีตัวกรองหลายตัว (จังหวัด ช่วงเวลา เกณฑ์ตัวเลข สถานะ) ผู้ใช้มักเผลอเลื่อน Slider หรือเปลี่ยนค่า Filter พลาด แล้วอยากย้อนกลับเหมือนกด `Ctrl+Z` ใน Excel แต่ Shiny มาตรฐานไม่มีระบบ Undo/Redo ในตัว
+
+การเขียนเองมักติดปัญหา 3 อย่าง:
+
+1. ต้องแมป `update*Input()` ให้ครบทุก Widget
+2. ต้องกันไม่ให้การ Undo ยิง Event วนซ้ำ (Echo loop)
+3. ต้องระวัง Lazy Evaluation ของ R ที่ทำให้ `observer` ไม่ผูก Dependency หากนิพจน์ยังไม่ถูกประเมิน
+
+แพ็กเกจ **`rewind`** (`tenmeh/rewind`, บน CRAN) แก้ปัญหานี้ด้วย `rewind_enable()` เพียงบรรทัดเดียวในฝั่ง `server` เพื่อบันทึกประวัติ Input และ Reactive State ของ Session
+
+---
+
+## 1. ทำไมถึงน่าสนใจ
+
+| มิติการทำงาน | เขียน Undo เอง | ใช้ `rewind` |
+| :--- | :--- | :--- |
+| **การคืนค่า Widget** | แมป `update*Input()` ทีละชนิด | ใช้ Input Binding ฝั่ง Client รองรับ Input จากแพ็กเกจเสริมและโมดูล (`moduleServer()`) |
+| **ลาก Slider ถี่ๆ** | ได้ประวัติหลายสิบขั้น | รวมเป็น 1 ขั้นด้วย `coalesce_ms` |
+| **ขอบเขต State** | ต้องจัดการเอง | เลือกเฉพาะ `inputs` ที่ต้องการ หรือผูก `reactiveValues` ด้วย `rewind_track()` |
+| **UI** | เขียนปุ่มเอง | `rewind_buttons()` และ `rewind_ui()` (History Rail) |
+
+คีย์ลัดที่ใช้ได้ทันที:
+
+- ย้อนกลับ: `Ctrl+Z` / `Cmd+Z`
+- ทำซ้ำ: `Ctrl+Shift+Z` / `Ctrl+Y` / `Cmd+Shift+Z`
+
+---
+
+## 2. ตัวอย่างการใช้งาน
+
+```{r}
+#| eval: false
+# pak::pkg_install("rewind")
+
+library(shiny)
+library(rewind)
+
+ui <- fluidPage(
+  rewind_buttons(),
+  selectInput("region", "ภูมิภาค:", choices = c("กลาง", "เหนือ", "อีสาน", "ใต้")),
+  sliderInput("threshold", "เกณฑ์ค่าดัชนี:", min = 0, max = 100, value = 50),
+  verbatimTextOutput("summary_out")
+)
+
+server <- function(input, output, session) {
+  # เปิดใช้งาน Undo / Redo สำหรับ Session นี้ในบรรทัดเดียว
+  rewind_enable(inputs = c("region", "threshold"))
+
+  output$summary_out <- renderText({
+    paste("ภูมิภาค:", input$region, "| เกณฑ์:", input$threshold)
+  })
+}
+
+shinyApp(ui, server)
+```
+
+::: {.callout-warning}
+### ข้อควรระวัง
+`rewind` คืนค่า State ของ UI/Session เท่านั้น ไม่ย้อนผลกระทบภายนอก เช่น การเขียนข้อมูลลงฐานข้อมูลหรือการเรียก API ที่เกิดไปแล้ว และไม่เก็บ `fileInput()` ที่อ้างถึงไฟล์ชั่วคราวซึ่งถูกลบไปแล้ว
+:::
+
+---
+
+## แหล่งติดตามเพิ่มเติม
+
+- [rewind บน CRAN](https://cran.r-project.org/package=rewind) — หน้าแพ็กเกจ
+- [Undo for Shiny](https://tenmeh.github.io/posts/2026-08-27-undo-for-shiny/) — บทความเจาะลึกเบื้องหลังการออกแบบ ทั้งเรื่อง Input Binding, Echo loop และ Lazy Evaluation ของ R
