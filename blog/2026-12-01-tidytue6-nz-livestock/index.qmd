@@ -50,7 +50,10 @@ nz <- nz_agri |>
   filter(measure %in% keep, !is.na(value)) |>
   mutate(
     measure = str_remove(measure, fixed(" (including Bobby Calves)")),
-    measure = factor(measure, levels = str_remove(keep, fixed(" (including Bobby Calves)")))
+    measure = factor(
+      measure,
+      levels = str_remove(keep, fixed(" (including Bobby Calves)"))
+    )
   )
 ```
 
@@ -66,14 +69,14 @@ trend_summary <- nz |>
   group_by(measure) |>
   summarise(
     start_year = min(year_ended_june),
-    end_year   = max(year_ended_june),
-    first_val  = value[which.min(year_ended_june)],
-    last_val   = value[which.max(year_ended_june)],
-    peak_year  = year_ended_june[which.max(value)],
-    peak_val   = max(value),
+    end_year = max(year_ended_june),
+    first_val = value[which.min(year_ended_june)],
+    last_val = value[which.max(year_ended_june)],
+    peak_year = year_ended_june[which.max(value)],
+    peak_val = max(value),
     pct_change = (last_val - first_val) / first_val * 100,
-    cagr       = ((last_val / first_val)^(1 / (end_year - start_year)) - 1) * 100,
-    r_squared  = summary(lm(value ~ year_ended_june))$r.squared,
+    cagr = ((last_val / first_val)^(1 / (end_year - start_year)) - 1) * 100,
+    r_squared = summary(lm(value ~ year_ended_june))$r.squared,
     .groups = "drop"
   ) |>
   mutate(
@@ -81,11 +84,27 @@ trend_summary <- nz |>
     across(c(pct_change, cagr, pct_from_peak), \(x) round(x, 1)),
     r_squared = round(r_squared, 2)
   ) |>
-  select(measure, start_year, peak_year, pct_change, pct_from_peak, cagr, r_squared)
+  select(
+    measure,
+    start_year,
+    peak_year,
+    pct_change,
+    pct_from_peak,
+    cagr,
+    r_squared
+  )
 
 trend_summary |>
   knitr::kable(
-    col.names = c("Measure", "Start", "Peak year", "% change", "% from peak", "CAGR (%)", "R²")
+    col.names = c(
+      "Measure",
+      "Start",
+      "Peak year",
+      "% change",
+      "% from peak",
+      "CAGR (%)",
+      "R²"
+    )
   )
 ```
 
@@ -113,11 +132,18 @@ peaks <- nz |>
 
 ggplot(nz, aes(year_ended_june, value)) +
   geom_line(color = "#1f78b4", linewidth = 0.9) +
-  geom_smooth(method = "lm", se = FALSE, color = "#e31a1c",
-              linetype = "dashed", linewidth = 0.7) +
+  geom_smooth(
+    method = "lm",
+    se = FALSE,
+    color = "#e31a1c",
+    linetype = "dashed",
+    linewidth = 0.7
+  ) +
   geom_point(data = peaks, color = "#111827", size = 2) +
-  facet_wrap(~ measure, scales = "free_y", ncol = 2) +
-  scale_y_continuous(labels = scales::label_number(scale_cut = scales::cut_short_scale())) +
+  facet_wrap(~measure, scales = "free_y", ncol = 2) +
+  scale_y_continuous(
+    labels = scales::label_number(scale_cut = scales::cut_short_scale())
+  ) +
   labs(
     title = "จุดหักเหของภาคปศุสัตว์นิวซีแลนด์",
     subtitle = "เส้นประ = เส้นถดถอยเชิงเส้น  |  จุดดำ = ค่าสูงสุดของช่วงข้อมูล",
