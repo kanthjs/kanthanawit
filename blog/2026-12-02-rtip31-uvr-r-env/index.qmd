@@ -1,0 +1,75 @@
+---
+title: "R Tips 31: จัดการเวอร์ชัน R, Lockfile และ Library แยกโปรเจกต์ด้วย uvr"
+date: 2026-12-02
+description: "รวมการจัดการเวอร์ชัน R รายโปรเจกต์, ไฟล์ Lockfile (uvr.lock), Isolated Library และสคริปต์แบบ Standalone ไว้ในเครื่องมือสาย Rust ตัวเดียวสไตล์ uv ด้วย nbafrank/uvr และแพ็กเกจคู่หู uvr-r"
+categories: [r, r-tip, uvr, package-management]
+draft: false
+---
+
+เวลาทำงานโปรเจกต์ R หลายชุดหรือแชร์สคริปต์ให้เพื่อนร่วมงานและรันบนเซิร์ฟเวอร์ ปัญหาที่เจอบ่อยคือต้องสลับใช้หลายเครื่องมือปนกัน เครื่องมือบางตัวจัดการเวอร์ชัน R ได้แต่ไม่ทำ Lockfile บางตัวทำ Lockfile ได้แต่ไม่จัดการเวอร์ชัน R หรือเวลาส่งสคริปต์เดี่ยวๆ ไปรันนอกโปรเจกต์ก็ต้องตั้งค่า Environment เองใหม่ทั้งหมด
+
+**`uvr`** (เขียนด้วย Rust และมี R package คู่หู **`uvr-r`**) นำแนวคิดแบบ `uv` ในฝั่ง Python มาสู่ R โดยรวมการจัดการเวอร์ชัน R รายโปรเจกต์ (`uvr r install` / `uvr r pin`), ไฟล์ manifest/lockfile (`uvr.toml` และ `uvr.lock`), Isolated Library (`.uvr/library/`) และการดึง Binary สำเร็จรูปจาก Posit Package Manager (P3M) ไว้ในเครื่องมือเดียว รวมถึงรองรับการประกาศ Dependency ในหัวสคริปต์แบบ Standalone (คล้าย PEP 723)
+
+---
+
+## 1. จุดเด่นของ `uvr` เทียบกับ Workflow เดิม
+
+| มิติการทำงาน | เครื่องมือแบบแยกส่วน (`rig` + `renv`) | `uvr` + `uvr-r` |
+| :--- | :--- | :--- |
+| **จัดการเวอร์ชัน R** | ใช้ `rig` หรือสลับเวอร์ชันแยกต่างหาก | รวมในคำสั่งเดียว (`uvr r install` / `uvr r pin`) |
+| **Lockfile และ Library** | ใช้ `renv.lock` และตั้งค่า Project Library แยก | สร้าง `uvr.toml` + `uvr.lock` พร้อม Isolated Library ใน `.uvr/library/` |
+| **แหล่งแพ็กเกจ** | ต้องตั้งค่า Repo / Source เพิ่มเอง | รองรับ CRAN, Bioconductor และ GitHub พร้อมดึง Binary จาก P3M |
+| **รันสคริปต์เดี่ยว (Standalone)** | ต้องสร้างโปรเจกต์หรือลงแพ็กเกจลง Global Library | ประกาศแพ็กเกจใน Header ของไฟล์ `.R` แล้วรันแยก Environment ได้ทันที |
+| **การทำซ้ำใน CI/CD** | ต้อง Restore และระวังความต่างของ R version | มีโหมด `--frozen` สำหรับรันใน CI ให้ตรงกับ `uvr.lock` และเวอร์ชัน R เป๊ะ |
+
+---
+
+## 2. การใช้งานผ่านแพ็กเกจ `uvr` ใน R Console / Positron
+
+นอกจากเรียกใช้ผ่าน Terminal แล้ว ยังมีแพ็กเกจคู่หู `uvr` (`nbafrank/uvr-r`) ให้เรียกฟังก์ชันจัดการโปรเจกต์ได้โดยตรงจากภายใน R Console หรือ Positron โดยไม่ต้องสลับไปพิมพ์คำสั่งใน Terminal
+
+```{r}
+#| eval: false
+# ติดตั้งแพ็กเกจคู่หูจาก GitHub (ครั้งแรกที่เรียกใช้งานจะช่วยติดตั้ง CLI binary ให้ได้)
+pak::pak("nbafrank/uvr-r")
+
+library(uvr)
+
+# 1. เริ่มต้นโปรเจกต์ (สร้าง uvr.toml)
+init()
+
+# 2. เพิ่มแพ็กเกจ (CRAN, Bioconductor หรือ GitHub) และซิงก์เข้า lockfile + isolated library
+add("ggplot2")
+add("dplyr")
+sync()
+
+# 3. ตรวจดูรายการแพ็กเกจที่ใช้งานจริงในโค้ดเทียบกับ uvr.toml
+scan()
+```
+
+---
+
+## 3. รันสคริปต์เดี่ยวแบบ Standalone โดยไม่ต้องสร้างโปรเจกต์
+
+เมื่อต้องการทดลองสคริปต์สั้นๆ หรือส่งไฟล์ `.R` ให้คนอื่นรันโดยไม่รบกวนโฟลเดอร์งาน สามารถฝังรายการแพ็กเกจไว้ใน Header บนสุดของไฟล์ (รูปแบบเดียวกับ PEP 723 ใน Python) แล้วสั่งรันแยกออกจากโปรเจกต์ปัจจุบันได้ทันที:
+
+```{r}
+#| eval: false
+# /// script
+# dependencies = ["jsonlite", "cli"]
+# ///
+
+cli::cli_alert_success("สคริปต์นี้รันด้วย environment แยกเฉพาะชุดแพ็กเกจที่ระบุ")
+```
+
+::: {.callout-warning}
+### ข้อควรระวัง
+การดึง Binary ของแพ็กเกจหรือจัดการเวอร์ชัน R ขึ้นกับระบบปฏิบัติการและสิทธิ์หรือเครื่องมือของเครื่องปลายทาง หากไม่มี Binary สำเร็จรูป ระบบจะ Fallback ไปติดตั้งจาก Source ซึ่งอาจต้องมี Compiler / Build tools (เช่น Rtools บน Windows หรือ Xcode Command Line Tools บน macOS) เตรียมไว้ให้พร้อม
+:::
+
+---
+
+## แหล่งติดตามเพิ่มเติม
+
+- [nbafrank/uvr](https://github.com/nbafrank/uvr) — ซอร์สโค้ดและรายละเอียด CLI ของ `uvr`
+- [nbafrank/uvr-r](https://github.com/nbafrank/uvr-r) — แพ็กเกจ R สำหรับเรียกใช้งาน `uvr` จากภายใน R Console / Positron
