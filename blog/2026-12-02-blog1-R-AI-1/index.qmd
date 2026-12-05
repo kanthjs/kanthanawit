@@ -1,0 +1,7 @@
+---
+title: "R workflow in ยุค AI"
+description: ""
+categories: [r, ai, workflow]
+draft: false
+---
+

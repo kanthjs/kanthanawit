@@ -1,0 +1,55 @@
+---
+title: "R Tips 33: ส่อง dplyr Pipeline ทุกขั้นด้วย logrittr"
+date: 2026-12-05
+description: "ใช้ Pipe %>=% จาก logrittr พิมพ์ Log จำนวนแถว คอลัมน์ที่เพิ่ม/หาย และเวลาของแต่ละขั้นใน dplyr Pipeline โดยไม่ต้องแทรก nrow() หรือ glimpse() ในโค้ด"
+categories: [r, r-tip, logrittr, dplyr]
+draft: false
+---
+
+Pipeline ของ `dplyr` ที่ยาว 8–10 ขั้น (`filter()`, `mutate()`, `left_join()`, `summarise()`) มักซ่อนคำถามว่า "แต่ละขั้นทำให้แถวหายไปกี่แถว" หรือ "คอลัมน์ไหนงอกหรือหายตอน Join" วิธีเดิมคือแทรก `nrow()`, `ncol()` หรือ `glimpse()` คั่นเป็นระยะ ซึ่งทำให้โค้ดรกและต้องตามลบทีหลัง
+
+**`logrittr`** (`GuillaumePressiat/logrittr`) เพิ่ม Pipe ตัวใหม่ **`%>=%`** ที่ทำงานเหมือน `|>` หรือ `%>%` แต่พิมพ์ Log สรุปของแต่ละขั้นออก Console ทันที ได้แก่ จำนวนแถว (พร้อมผลต่าง `+`/`-`), จำนวนคอลัมน์, ชื่อคอลัมน์ที่เพิ่มหรือถูกตัดออก และเวลาที่ใช้ โดยไม่ Mask ฟังก์ชันเดิม
+
+---
+
+## 1. จุดเด่น
+
+- **ไม่ต้องแก้โครงสร้างโค้ด**: เปลี่ยน Pipe เฉพาะจุดที่อยากตรวจเป็น `%>=%` หรือเปิด-ปิดชั่วคราวด้วย `logrittr_activate()` / `logrittr_deactivate()`
+- **แยก Nested Pipeline ได้ชัด**: Pipe ที่ซ้อนอยู่ในอาร์กิวเมนต์ เช่น `semi_join()` หรือ `filter()` จะถูกเยื้องย่อหน้าและมีเครื่องหมายกำกับ
+- **ใช้ได้หลายที่**: Console, Quarto / R Markdown (ผ่าน Hook สำหรับ Chunk) และเป็น Logger ใน `lumberjack` เพื่อเก็บ Log ไปประมวลผลต่อ
+
+---
+
+## 2. ตัวอย่างการใช้งาน
+
+```{r}
+#| eval: false
+install.packages("logrittr", repos = "https://guillaumepressiat.r-universe.dev")
+
+library(logrittr)
+library(dplyr)
+
+# ปรับรูปแบบ Log: ภาษา ตัวคั่นหลักพัน จำนวนคอลัมน์ที่แสดง
+logrittr_options(lang = "en", big_mark = ",", max_cols = 4)
+
+iris %>=%
+  as_tibble() %>=%
+  filter(Sepal.Length < 5) %>=%
+  mutate(petal_ratio = Petal.Length / Petal.Width) %>=%
+  group_by(Species) %>=%
+  summarise(n = n(), mean_ratio = mean(petal_ratio))
+```
+
+Log ของแต่ละขั้นจะบอกว่า `filter()` ตัดแถวออกไปเท่าไร และ `mutate()` เพิ่มคอลัมน์ `petal_ratio` เข้ามา
+
+::: {.callout-warning}
+### ข้อควรระวัง
+Output ส่งผ่าน `message()` เป็นหลัก ใน Chunk ของ Quarto หรือ R Markdown จึงต้องเปิดแสดง Message (เช่น `#| message: true`) หากต้องการปิด Log ชั่วคราวโดยไม่แก้ Pipe ให้ตั้ง `logrittr_options(verbose = FALSE)`
+:::
+
+---
+
+## แหล่งติดตามเพิ่มเติม
+
+- [GuillaumePressiat/logrittr](https://github.com/GuillaumePressiat/logrittr) — ซอร์สโค้ด ตัวอย่าง `%>=%` และตัวเลือกการตั้งค่า
+- [เอกสารเริ่มต้นใช้งาน logrittr](https://guillaumepressiat.r-universe.dev/articles/logrittr/logrittr.html) — วิธีใช้งานและการเชื่อมกับ `lumberjack`
