@@ -1,0 +1,191 @@
+---
+title: "ใช้ AI ในงานวิเคราะห์การทดลองเพื่อตีพิมพ์ให้ทำซ้ำได้"
+date: 2026-12-02
+description: "วางระบบวิเคราะห์ข้อมูลการทดลองเพื่อตีพิมพ์ด้วย Quarto, targets, renv, Git และ testthat โดยให้ AI ช่วยเขียนและตรวจ ส่วน R คำนวณและนักวิจัยตัดสินใจ พร้อมขั้นตอนตั้งแต่ analysis plan ถึง publication package"
+categories: [r, ai, workflow, reproducibility]
+draft: true
+---
+
+งานวิเคราะห์การทดลองเพื่อตีพิมพ์ไม่ต้องการ Agent ที่วิเคราะห์แทนนักวิจัย สิ่งที่วารสารและผู้ทบทวนถามคือข้อมูลมาจากไหน วิเคราะห์อย่างไร ผลทำซ้ำได้หรือไม่ และใครตรวจแล้ว บทความนี้เป็นตอนที่ 3 ของซีรีส์ [R Workflow ยุค AI](../2026-12-02-blog1-R-AI-1/) เสนอระบบที่ AI เป็นผู้ช่วยภายใต้ workflow ที่ทำซ้ำได้ ไม่ใช่ระบบ Agent ขนาดใหญ่แบบ Mediforce ที่ออกแบบสำหรับงานกำกับดูแลเชิงองค์กร
+
+> AI ช่วยเขียนและตรวจ, R คำนวณ, นักวิจัยตัดสินใจ, Git บันทึกหลักฐาน
+
+## สแตกที่แนะนำ
+
+| ส่วนงาน | เครื่องมือ | เหตุผลสำหรับงานตีพิมพ์ |
+|---|---|---|
+| วิเคราะห์ข้อมูล | ฟังก์ชัน R ใน `R/` | แยกตรรกะออกจากรายงานและทดสอบได้ |
+| Pipeline | `targets` | บันทึกลำดับการวิเคราะห์ และคำนวณใหม่เฉพาะส่วนที่เปลี่ยน |
+| รายงานและต้นฉบับ | Quarto | เชื่อมข้อความ ตาราง รูป และโค้ดจากแหล่งเดียว |
+| แพ็กเกจ | `renv` | ล็อกเวอร์ชันใน `renv.lock` เพื่อสร้าง environment เดิม |
+| เวอร์ชันโค้ด | Git | ตรวจ diff ย้อนกลับ และแสดงประวัติการเปลี่ยนแปลง |
+| ทดสอบ | `testthat` | ตรวจฟังก์ชันและกฎคำนวณก่อนนำผลไปเขียน |
+| รูปและตาราง | `ggplot2`, `gt` หรือ `flextable` | สร้างจากโค้ด ไม่แก้ด้วยมือ |
+| ตรวจแบบจำลอง | simulation, sensitivity analysis, diagnostic | ตรวจความแข็งแรงของข้อสรุป ไม่ใช่แค่ดูว่าโค้ดรันผ่าน |
+| ช่วยเขียนโค้ด | `AGENTS.md` และ Skill | บังคับรูปแบบโค้ดและมาตรฐานของโครงการ |
+
+เครื่องมือชุดนี้สอดคล้องกับแนวทางที่เผยแพร่อยู่ เช่น บทความของ Posit เรื่อง [โครงสร้างโปรเจกต์วิจัยที่ทำซ้ำได้ด้วย renv, Quarto และ GitHub](https://opensource.posit.co/blog/2026-04-13_reproducible-research-renv-quarto-github/) ที่แยกข้อมูลดิบออกจากข้อมูลที่ประมวลผล ใช้ `renv.lock` ล็อกเวอร์ชันแพ็กเกจ และใช้ Quarto สร้างต้นฉบับกับผลลัพธ์จากแหล่งเดียวกัน และบทความ [renv + targets](https://www.thorntonstatistical.com/writing/renv-targets-workflow) ที่แนะนำให้เขียนขั้นวิเคราะห์เป็นฟังก์ชันเล็กใน `R/` และตั้ง seed กลางของ `targets` พร้อมบันทึกไว้ใน statistical analysis plan
+
+ข้อจำกัดที่ควรรู้: `renv` ล็อกเฉพาะเวอร์ชันแพ็กเกจ ไม่ล็อกเวอร์ชัน R หรือไลบรารีของระบบ ถ้าต้องการเก็บถาวรระยะยาวให้เพิ่มคอนเทนเนอร์ (Docker หรือ Apptainer) และต้องรัน `renv::snapshot()` ทุกครั้งที่เปลี่ยนแพ็กเกจ ไม่เช่นนั้น lockfile จะล้าสมัย
+
+## โครงสร้างโปรเจกต์
+
+```
+study-name/
+├── README.md
+├── AGENTS.md
+├── renv.lock
+├── .gitignore
+├── _targets.R
+├── data/
+│   ├── raw/                 # ข้อมูลต้นฉบับ อ่านอย่างเดียว
+│   ├── derived/             # ข้อมูลที่สร้างด้วยโค้ด
+│   └── codebook.csv
+├── R/
+│   ├── import_data.R
+│   ├── clean_data.R
+│   ├── derive_variables.R
+│   ├── descriptive_analysis.R
+│   ├── primary_analysis.R
+│   ├── sensitivity_analysis.R
+│   └── validation.R
+├── tests/testthat/
+├── analysis/
+│   ├── 01_data_qc.qmd
+│   ├── 02_descriptive.qmd
+│   ├── 03_primary_analysis.qmd
+│   └── 04_sensitivity_analysis.qmd
+├── manuscript/
+│   ├── manuscript.qmd
+│   ├── supplementary.qmd
+│   └── references.bib
+├── protocol/
+│   └── analysis_plan.qmd
+├── outputs/
+│   ├── figures/
+│   ├── tables/
+│   └── results/
+└── validation/
+    ├── expected_results.csv
+    └── analysis_checklist.md
+```
+
+จุดสำคัญคือ **ต้นฉบับไม่ควรเป็นที่คำนวณหลัก** ให้ดึงผลจาก pipeline เช่น `tar_read(primary_model)` หรือไฟล์ผลลัพธ์ที่ `targets` สร้าง เพื่อไม่ให้ตัวเลขใน manuscript ไม่ตรงกับโค้ดวิเคราะห์ `targets` เชื่อมกับ Quarto ได้ผ่านแพ็กเกจ `tarchetypes` (`tar_quarto()`) โครงด้านล่างเป็นภาพร่างเพื่ออธิบายแนวคิด ไม่ใช่โค้ดที่รันได้ทันที:
+
+```r
+# _targets.R (ภาพร่าง)
+library(targets)
+library(tarchetypes)
+
+tar_option_set(seed = 20261202) # บันทึก seed นี้ไว้ใน analysis plan
+tar_source("R")
+
+list(
+  tar_target(raw_file, "data/raw/trial.csv", format = "file"),
+  tar_target(raw_data, import_data(raw_file)),
+  tar_target(clean_data, clean_data(raw_data)),
+  tar_target(primary_model, fit_primary_model(clean_data)),
+  tar_target(sensitivity, run_sensitivity(clean_data)),
+  tar_quarto(manuscript, "manuscript/manuscript.qmd")
+)
+```
+
+## บทบาทของ AI
+
+**ให้ AI ทำ**
+
+- ร่างฟังก์ชัน R และ `testthat`
+- แปลง analysis plan เป็นโครงสร้าง pipeline
+- ตรวจ missing values, outliers และความไม่สอดคล้องของ schema
+- สร้างตารางและกราฟจากข้อมูลที่กำหนด
+- ตรวจว่าตัวเลขใน manuscript ตรงกับ output
+- สรุปผลเชิงพรรณนาโดยอ้างอิงค่าที่คำนวณแล้ว
+- ตรวจ reproducibility และเสนอจุดที่ควรทำ sensitivity analysis
+- ร่าง README, codebook และ supplementary methods
+
+**ไม่ให้ AI ตัดสินใจเอง**
+
+- เปลี่ยน primary outcome หรือกลุ่มวิเคราะห์
+- เลือก statistical model โดยไม่อิง analysis plan
+- ตัดตัวอย่างหรือ outlier โดยไม่มีเกณฑ์กำหนดล่วงหน้า
+- เปลี่ยนวิธีจัดการข้อมูลขาดหายหลังเห็นผล
+- เลือกรายงานเฉพาะผลที่มีนัยสำคัญ
+- สรุปเชิงสาเหตุจากการศึกษาแบบ observational
+- แก้ข้อมูลดิบ
+- อนุมัติผลลัพธ์ของตัวเอง
+
+ประเด็นสุดท้ายเป็นประเด็นที่ AI ทำพลาดง่ายที่สุด เพราะ AI พร้อมจะเลือกโมเดลที่ให้ผลสวยที่สุดถ้าไม่มีกติกาห้าม ต้องเขียนข้อห้ามเหล่านี้ลง `AGENTS.md` ให้ชัด
+
+## AGENTS.md สำหรับโครงการวิจัย
+
+````markdown
+# Rules for this research project
+
+## Statistical rules
+- Follow protocol/analysis_plan.qmd.
+- Do not change the primary outcome, covariates, exclusion criteria,
+  or missing-data strategy without explicit human approval.
+- Distinguish confirmatory from exploratory analyses.
+- Do not claim causality unless the study design supports it.
+- Report effect sizes and confidence intervals, not p-values alone.
+
+## Data rules
+- Never modify files in data/raw/.
+- Do not send sensitive or identifiable data to external services.
+- Document every derived variable in data/codebook.csv.
+- Keep participant-level data out of Git.
+
+## R rules
+- Put reusable functions in R/.
+- Use tests in tests/testthat/.
+- Use renv for package management.
+- Use targets for analysis dependencies.
+- Do not put hidden calculations in manuscript.qmd.
+
+## Completion rules
+- Run devtools::test().
+- Run targets::tar_make().
+- Run quarto render.
+- Check that all tables and figures are generated from the current run.
+- Report warnings, failed tests, and changes to renv.lock.
+````
+
+## ขั้นตอนตั้งแต่เริ่มการทดลองถึงตีพิมพ์
+
+| ระยะ | สิ่งที่ควรทำ | หลักฐานที่เก็บ |
+|---|---|---|
+| ก่อนเก็บข้อมูล | เขียน protocol และ statistical analysis plan | เวอร์ชัน Git, วันที่อนุมัติ |
+| ก่อนดูผลหลัก | กำหนด primary outcome, exclusion และ model | analysis plan หรือ preregistration |
+| รับข้อมูล | ตรวจ schema, range, missingness และ duplicate | data-QC report |
+| เตรียมข้อมูล | สร้าง derived data ด้วย R เท่านั้น | script, codebook, จำนวนแถว |
+| วิเคราะห์หลัก | รันผ่าน `targets` | model object, warnings, session metadata |
+| วิเคราะห์ความไว | กำหนดก่อนดูผล หรือระบุว่าเป็น exploratory | sensitivity report |
+| สร้างต้นฉบับ | render จาก Quarto | HTML/PDF, ตาราง, รูป |
+| ตรวจภายใน | ให้อีกคน rerun จาก clean environment | checklist, บันทึกการตรวจ |
+| ส่งตีพิมพ์ | แยกข้อมูลลับออก เตรียม repository | code, README, lockfile, DOI |
+| หลังตีพิมพ์ | เก็บเวอร์ชันที่ตรงกับบทความ | release tag, archive, DOI |
+
+แนวปฏิบัติด้าน reproducibility เช่นใน [LADAL](https://ladal.edu.au/tutorials/reproducibility/reproducibility.html) แนะนำให้เขียน codebook อธิบายทุกตัวแปร ทดสอบว่าโค้ดรันจากศูนย์ในสภาพแวดล้อมสะอาดได้ ใช้ path แบบ relative ใส่ `sessionInfo()` ท้ายสคริปต์และในเอกสารเสริม และแชร์โค้ด ข้อมูล README และ codebook ผ่านที่เก็บอย่าง Zenodo หรือ OSF พร้อมขอ DOI ก่อนส่งบทความ
+
+## 5 เรื่องที่ควรทำเป็นพิเศษ
+
+1. **Analysis plan ก่อนดูผลหลัก** แยก confirmatory analysis ออกจาก exploratory analysis ให้ชัด
+2. **Data lineage** ทุกตัวแปรที่ใช้ในโมเดลต้องย้อนกลับไปยังข้อมูลต้นทางและโค้ดที่สร้างได้ (แนวคิดเดียวกับ `variable lineage` ของ Mediforce ในตอนที่ 1 แต่ทำแบบเบาด้วย `targets` และ codebook)
+3. **Sensitivity analysis** อย่าให้ AI รายงานแค่โมเดลที่ให้ผลดีที่สุด
+4. **Clean-room rerun** ให้คนอื่น clone repository แล้วรันใหม่ได้โดยไม่พึ่งเครื่องของผู้เขียน
+5. **Publication package** เตรียม repository, README, `renv.lock`, codebook, output และ version tag ตั้งแต่ต้น ไม่ใช่ทำก่อนส่งบทความไม่กี่วัน
+
+## สรุป
+
+ไม่ต้องสร้าง "AI Agent ที่วิเคราะห์งานวิจัยแทนคน" แต่สร้างระบบวิจัยที่ทำซ้ำได้โดยมี AI เป็นผู้ช่วย:
+
+> Protocol กำหนดคำถาม → R คำนวณ → `targets` ควบคุม pipeline → Quarto สร้างรายงาน → test และ sensitivity analysis ตรวจผล → นักวิจัยอนุมัติ → Git และ repository เก็บหลักฐาน
+
+แนวทางนี้ให้ความสำคัญกับความถูกต้องของวิธีวิจัย ความโปร่งใส และการทำซ้ำได้ มากกว่าความเร็วในการสร้างโค้ด
+
+## อ้างอิง
+
+- Dianyi Yang. [Structuring Reproducible Research Projects in R: A Workflow with renv, Quarto, and GitHub](https://opensource.posit.co/blog/2026-04-13_reproducible-research-renv-quarto-github/) (Posit, 13 เมษายน 2026)
+- [renv + targets: The Reproducible R Workflow](https://www.thorntonstatistical.com/writing/renv-targets-workflow)
+- [Reproducible Research: Principles and Practice](https://ladal.edu.au/tutorials/reproducibility/reproducibility.html) (LADAL)
+- [R Workflow ยุค AI: Agent เสนอ R คำนวณ คนตัดสินใจ](../2026-12-02-blog1-R-AI-1/) (ตอนที่ 1)
