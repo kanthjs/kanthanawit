@@ -1,0 +1,64 @@
+---
+title: "R Tips 37: เข้ารหัสไฟล์และข้อความแบบ Streaming ด้วย agecrypt"
+date: 2026-12-08
+description: "agecrypt นำมาตรฐานการเข้ารหัส age v1 (X25519 และ Passphrase) มาสู่ R ผ่านโค้ด C ในตัวโดยไม่ต้องพึ่งไลบรารีภายนอก ช่วยเข้ารหัสและถอดรหัสไฟล์ขนาดใหญ่แบบ Streaming ในหน่วยความจำคงที่ รวมถึงข้อความและ Raw Vector ได้อย่างปลอดภัย"
+categories: [r, r-tip, security, encryption, agecrypt]
+draft: false
+---
+
+การเก็บไฟล์ข้อมูลดิบที่ละเอียดอ่อน ไฟล์ Credential/Config หรือการส่งต่อไฟล์ขนาดใหญ่ข้ามเครื่องและผ่านระบบคลาวด์ใน R มักเจอสองปัญหาหลัก คือต้องพึ่งพาไลบรารีเข้ารหัสภายนอกที่ติดตั้งยาก หรือต้องโหลดไฟล์ทั้งก้อนเข้าสู่หน่วยความจำของ R ก่อนเข้ารหัส ซึ่งเปลือง RAM และเสี่ยงต่อการทิ้งข้อมูลลับไว้ใน R Object หรือ Garbage Collection
+
+**`agecrypt`** (`pedrobtz/agecrypt`, บน CRAN) นำมาตรฐานการเข้ารหัสสมัยใหม่อย่าง **`age` v1** (`age-encryption.org`) มาสู่ R โดยฝังโค้ด C (`agec`) ไว้ในตัว ไม่พึ่งพาไลบรารีเข้ารหัสภายนอก และรองรับทั้งการเข้ารหัสแบบระบุผู้รับผ่านคีย์ **X25519** (`age1...`) หรือใช้ **Passphrase** (`scrypt`) รวมถึงโหมด ASCII armor สำหรับคัดลอกวางข้อความได้สะดวก
+
+---
+
+## 1. จุดเด่น
+
+- **เข้ารหัสไฟล์ใหญ่แบบ Streaming ในหน่วยความจำคงที่:** ฟังก์ชัน `age_encrypt_file()` และ `age_decrypt_file()` ประมวลผลไฟล์แบบสตรีมผ่าน C โดยไม่ดึงทั้งไฟล์ขึ้นมาเป็นเวกเตอร์ใน R
+- **จัดการ Secret Key ได้รัดกุม:** `age_keygen()` สร้างคีย์ X25519 ในฝั่ง C และเขียนลงไฟล์คีย์โดยตรงโดยไม่คืนค่าคีย์ลับกลับมายัง R พร้อมฟังก์ชันล้างข้อมูลคีย์ลับในหน่วยความจำทันทีแทนการรอ Garbage Collection
+- **รองรับทั้งไฟล์ ข้อความสั้น และ Raw Vector:** เลือกเข้ารหัสผ่าน `age_encrypt_text()` ให้ผู้รับหลายคนพร้อมกันได้ หรือใช้ Passphrase แยกโหมดสำหรับไฟล์และข้อมูลเฉพาะกิจ
+
+---
+
+## 2. ตัวอย่างการใช้งานเบื้องต้น
+
+```{r}
+#| eval: false
+pak::pkg_install("agecrypt")
+
+library(agecrypt)
+
+# 1. สร้าง key pair แบบ X25519 และบันทึกลงไฟล์ (เก็บไว้ในโฟลเดอร์ที่ไม่อยู่ใน Git)
+# age_keygen(path = "keys/my_age_key.txt")
+
+# 2. เข้ารหัสและถอดรหัสข้อความสั้นแบบ ASCII-armored ด้วย passphrase
+cipher_txt <- age_encrypt_text_passphrase(
+  "ข้อมูลลับสำหรับทดสอบ Pipeline",
+  passphrase = Sys.getenv("MY_AGE_PASSPHRASE")
+)
+
+plain_txt <- age_decrypt_text_passphrase(
+  cipher_txt,
+  passphrase = Sys.getenv("MY_AGE_PASSPHRASE")
+)
+plain_txt
+
+# 3. เข้ารหัสไฟล์ขนาดใหญ่แบบ streaming
+# age_encrypt_file_passphrase(
+#   input = "data/large_dataset.parquet",
+#   output = "data/large_dataset.parquet.age",
+#   passphrase = Sys.getenv("MY_AGE_PASSPHRASE")
+# )
+```
+
+::: {.callout-warning}
+### ข้อควรระวัง
+การเข้ารหัสด้วย Passphrase กับการเข้ารหัสด้วย Recipient Key (`X25519`) เป็นคนละโหมดกัน ต้องถอดรหัสด้วยฟังก์ชันและวิธีที่ตรงกัน และห้าม Hardcode Passphrase หรือ Key ลงในสคริปต์หรือ Repo ควรอ่านผ่าน `Sys.getenv()` หรือ `askpass` แทน
+:::
+
+---
+
+## แหล่งติดตามเพิ่มเติม
+
+- [pedrobtz/agecrypt](https://github.com/pedrobtz/agecrypt) — ซอร์สโค้ดและตัวอย่างการใช้งาน `agecrypt`
+- [agecrypt บน CRAN](https://cran.r-project.org/package=agecrypt) — หน้าแพ็กเกจ `agecrypt` บน CRAN

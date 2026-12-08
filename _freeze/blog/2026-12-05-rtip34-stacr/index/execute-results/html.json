@@ -1,0 +1,15 @@
+{
+  "hash": "40722314596cfcb2dcab99c91b740088",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"R Tips 34: ค้นข้อมูลดาวเทียมจาก STAC เป็น tibble ด้วย stacr\"\ndate: 2026-12-05\ndescription: \"stacr ห่อ rstac ให้ค้นหาภาพถ่ายดาวเทียมจาก STAC Catalog (Planetary Computer, Earth Search, USGS) ด้วย Tidy Pipe ได้ผลเป็น tibble พร้อมดู Footprint บนแผนที่และเชื่อม gdalcubes ได้ทันที\"\ncategories: [r, r-tip, stacr, stac, remote-sensing]\ndraft: false\n---\n\nผลลัพธ์ดิบจากการค้นข้อมูลผ่านมาตรฐาน **STAC** (SpatioTemporal Asset Catalog) ใน R มักเป็น Nested List ที่ต้องเขียนโค้ดแกะเอง และต้องจำ URL ของแต่ละ Catalog ด้วย ทำให้การสำรวจภาพถ่ายดาวเทียมหรือข้อมูล Raster ช้ากว่าที่ควร\n\n**`stacr`** (`null-island-labs/stacr`, เวอร์ชัน 0.1.0 บน CRAN) ห่อ `rstac` ให้เป็น Workflow แบบ Tidy Pipe ที่คืนค่าเป็น `tibble` พร้อม Catalog Registry ในตัว (Planetary Computer, Earth Search, USGS) และรองรับ URL ของ STAC API ที่ระบุเองได้\n\n---\n\n## 1. จุดเด่น\n\n- **ผลลัพธ์เป็น `tibble`**: `stac_catalogs()`, `stac_collections()`, `stac_items()` และ `stac_search()` ต่อกับ `dplyr` ได้ทันที\n- **Registry สำเร็จรูป**: ดูรายชื่อ Catalog ที่รู้จักผ่าน `stac_catalogs()` หรือใส่ URL เองก็ได้\n- **ต่อยอดได้ครบ**: `stac_map()` แสดง Footprint ของรายการที่ค้นเจอผ่าน `leaflet` และ `stac_to_cube()` เชื่อมไปยัง `gdalcubes` เพื่อวิเคราะห์ Raster ต่อ\n\n---\n\n## 2. ตัวอย่างการใช้งาน\n\n\n::: {.cell}\n\n```{.r .cell-code}\npak::pkg_install(\"stacr\")\n\nlibrary(stacr)\nlibrary(dplyr)\n\n# 1. ดู STAC Catalog ใน Registry ของแพ็กเกจ\nstac_catalogs()\n\n# 2. ค้นหา Item ตามพื้นที่ (bbox) ช่วงเวลา (datetime) และ Collection\n#    ได้ tibble ที่มีคอลัมน์ เช่น id, collection, datetime, bbox, geometry\nitems_tbl <- stac_search(\n  url = \"https://earth-search.aws.element84.com/v1\",\n  collections = \"sentinel-2-l2a\",\n  bbox = c(100.4, 13.8, 100.8, 14.2),\n  datetime = \"2026-01-01/2026-03-01\",\n  limit = 20\n)\n\nglimpse(items_tbl)\n\n# 3. ดู Footprint บนแผนที่ (ต้องมี leaflet และ sf)\nstac_map(items_tbl)\n```\n:::\n\n\n::: {.callout-warning}\n### ข้อควรระวัง\n`stac_map()` และ `stac_to_cube()` ต้องติดตั้งแพ็กเกจเสริม เช่น `leaflet`, `sf` หรือ `gdalcubes` และบาง Catalog อาจต้องจัดการสิทธิ์หรือ Token ตามเงื่อนไขของ Endpoint นั้น\n:::\n\n---\n\n## แหล่งติดตามเพิ่มเติม\n\n- [null-island-labs/stacr](https://github.com/null-island-labs/stacr) — ซอร์สโค้ดและตัวอย่างเริ่มต้นใช้งาน\n- [stacr บน CRAN](https://cran.r-project.org/package=stacr) — หน้าข้อมูลแพ็กเกจ\n",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

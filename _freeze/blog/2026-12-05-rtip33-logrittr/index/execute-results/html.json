@@ -1,0 +1,15 @@
+{
+  "hash": "19784fb1b7f0fcdd00cb765c9b850db9",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"R Tips 33: ส่อง dplyr Pipeline ทุกขั้นด้วย logrittr\"\ndate: 2026-12-05\ndescription: \"ใช้ Pipe %>=% จาก logrittr พิมพ์ Log จำนวนแถว คอลัมน์ที่เพิ่ม/หาย และเวลาของแต่ละขั้นใน dplyr Pipeline โดยไม่ต้องแทรก nrow() หรือ glimpse() ในโค้ด\"\ncategories: [r, r-tip, logrittr, dplyr]\ndraft: false\n---\n\nPipeline ของ `dplyr` ที่ยาว 8–10 ขั้น (`filter()`, `mutate()`, `left_join()`, `summarise()`) มักซ่อนคำถามว่า \"แต่ละขั้นทำให้แถวหายไปกี่แถว\" หรือ \"คอลัมน์ไหนงอกหรือหายตอน Join\" วิธีเดิมคือแทรก `nrow()`, `ncol()` หรือ `glimpse()` คั่นเป็นระยะ ซึ่งทำให้โค้ดรกและต้องตามลบทีหลัง\n\n**`logrittr`** (`GuillaumePressiat/logrittr`) เพิ่ม Pipe ตัวใหม่ **`%>=%`** ที่ทำงานเหมือน `|>` หรือ `%>%` แต่พิมพ์ Log สรุปของแต่ละขั้นออก Console ทันที ได้แก่ จำนวนแถว (พร้อมผลต่าง `+`/`-`), จำนวนคอลัมน์, ชื่อคอลัมน์ที่เพิ่มหรือถูกตัดออก และเวลาที่ใช้ โดยไม่ Mask ฟังก์ชันเดิม\n\n---\n\n## 1. จุดเด่น\n\n- **ไม่ต้องแก้โครงสร้างโค้ด**: เปลี่ยน Pipe เฉพาะจุดที่อยากตรวจเป็น `%>=%` หรือเปิด-ปิดชั่วคราวด้วย `logrittr_activate()` / `logrittr_deactivate()`\n- **แยก Nested Pipeline ได้ชัด**: Pipe ที่ซ้อนอยู่ในอาร์กิวเมนต์ เช่น `semi_join()` หรือ `filter()` จะถูกเยื้องย่อหน้าและมีเครื่องหมายกำกับ\n- **ใช้ได้หลายที่**: Console, Quarto / R Markdown (ผ่าน Hook สำหรับ Chunk) และเป็น Logger ใน `lumberjack` เพื่อเก็บ Log ไปประมวลผลต่อ\n\n---\n\n## 2. ตัวอย่างการใช้งาน\n\n\n::: {.cell}\n\n```{.r .cell-code}\ninstall.packages(\"logrittr\", repos = \"https://guillaumepressiat.r-universe.dev\")\n\nlibrary(logrittr)\nlibrary(dplyr)\n\n# ปรับรูปแบบ Log: ภาษา ตัวคั่นหลักพัน จำนวนคอลัมน์ที่แสดง\nlogrittr_options(lang = \"en\", big_mark = \",\", max_cols = 4)\n\niris %>=%\n  as_tibble() %>=%\n  filter(Sepal.Length < 5) %>=%\n  mutate(petal_ratio = Petal.Length / Petal.Width) %>=%\n  group_by(Species) %>=%\n  summarise(n = n(), mean_ratio = mean(petal_ratio))\n```\n:::\n\n\nLog ของแต่ละขั้นจะบอกว่า `filter()` ตัดแถวออกไปเท่าไร และ `mutate()` เพิ่มคอลัมน์ `petal_ratio` เข้ามา\n\n::: {.callout-warning}\n### ข้อควรระวัง\nOutput ส่งผ่าน `message()` เป็นหลัก ใน Chunk ของ Quarto หรือ R Markdown จึงต้องเปิดแสดง Message (เช่น `#| message: true`) หากต้องการปิด Log ชั่วคราวโดยไม่แก้ Pipe ให้ตั้ง `logrittr_options(verbose = FALSE)`\n:::\n\n---\n\n## แหล่งติดตามเพิ่มเติม\n\n- [GuillaumePressiat/logrittr](https://github.com/GuillaumePressiat/logrittr) — ซอร์สโค้ด ตัวอย่าง `%>=%` และตัวเลือกการตั้งค่า\n- [เอกสารเริ่มต้นใช้งาน logrittr](https://guillaumepressiat.r-universe.dev/articles/logrittr/logrittr.html) — วิธีใช้งานและการเชื่อมกับ `lumberjack`\n",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

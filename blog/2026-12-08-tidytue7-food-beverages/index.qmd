@@ -1,0 +1,994 @@
+---
+title: "tidyTuesday EP.7: เปรียบเทียบแนวโน้มการแปรรูปอาหารและเครื่องดื่มอิตาลีข้ามหน่วยวัด"
+date: 2026-12-08
+description: "วิเคราะห์สถิติการผลิตอาหารและเครื่องดื่มระยะยาวของอิตาลี (Istat) จาก TidyTuesday (2026-05-05) โดยปรับฐานดัชนีร่วมกันในช่วงปี 1951–1955 ใช้ CAGR และ CV แทนค่าดิบ พร้อมแยกช่วงปีงบประมาณ (<1951) และปีปฏิทิน (1951+) และคงค่า NA ไว้ในกราฟ"
+categories: [r, tidytuesday, agriculture, time-series, data-visualization]
+draft: false
+---
+
+**tidyTuesday EP.7** ใช้ชุดข้อมูล **`food_beverages.csv`** จากโครงการ **TidyTuesday (`rfordatascience/tidytuesday`)** ประจำวันที่ **5 พฤษภาคม 2026 (2026-05-05, Week 18)** ซึ่งเป็นสถิติประวัติศาสตร์ภาคการผลิตอาหารและเครื่องดื่มของ**ประเทศอิตาลี** จัดทำโดยสถาบันสถิติแห่งชาติอิตาลี (**Istat** — *Istituto Nazionale di Statistica*, จากชุด *Sommari di statistiche storiche*)
+
+ก่อนพล็อตกราฟเปรียบเทียบแนวโน้มระยะยาว เราต้องจัดการความซับซ้อน 3 เรื่องของชุดข้อมูลนี้ให้ถูกต้อง: **หน่วยวัดที่ปนกันระหว่างน้ำหนักกับปริมาตร**, **การเปลี่ยนนิยามปีงบประมาณเป็นปีปฏิทินในปี 1951**, และ **ช่วงปีเริ่มต้นของแต่ละสินค้าที่ไม่เท่ากัน**
+
+---
+
+## 1. โครงสร้างข้อมูลจริงจาก `food_beverages.csv`
+
+จาก Data Dictionary ของ TidyTuesday ชุดข้อมูลมี 8 คอลัมน์ ดังนี้:
+
+- **`Year` (`integer`)**: ปีที่บันทึกข้อมูล โดยช่วง **1871–1950** อ้างอิงตามปีงบประมาณ (Fiscal year; โดยเฉพาะช่วง **1931–1950** ระบุชัดว่าเริ่มวันที่ 1 กรกฎาคม ส่วนช่วง 1871–1930 ควรตรวจสอบเอกสารต้นทางของ Istat เพิ่มเติมว่ารอบปีงบประมาณเริ่มเดือนใดและ `Year = 1931` นับเป็นปีงบประมาณที่เริ่มในปี 1930 หรือ 1931) และตั้งแต่ปี **1951** เป็นต้นไปเปลี่ยนเป็นปีปฏิทิน (Calendar year)
+- **`Sugar` (`integer`)**: ปริมาณน้ำตาลที่ผลิตได้ (`tons`)
+- **`Glucose` (`integer`)**: ปริมาณกลูโคส มอลโทส และน้ำตาลอินเวิร์ต (`quintals`, 1 quintal = 100 กก.)
+- **`Coffee_substitute` (`integer`)**: ปริมาณสารทดแทนกาแฟ (`quintals`)
+- **`Seed_oil` (`integer`)**: ปริมาณน้ำมันพืชจากเมล็ดพืช (`quintals`)
+- **`Ethyl_alcohol_1` (`integer`)**: เอทิลแอลกอฮอล์ประเภทที่ 1 (`Ettanidro` = แอลกอฮอล์บริสุทธิ์ 100 ลิตร)
+- **`Ethyl_alcohol_2` (`integer`)**: เอทิลแอลกอฮอล์ประเภทที่ 2 (`Ettanidro` = แอลกอฮอล์บริสุทธิ์ 100 ลิตร) *(ในสถิติภาษีสรรพสามิตอิตาลีมักแยกประเภทตามวัตถุดิบตั้งต้น เช่น แป้ง/น้ำตาล กับไวน์/ผลไม้ แต่ควรตรวจสอบนิยามละเอียดจากเอกสาร Istat ก่อนตีความเชิงลึก)*
+- **`Beer` (`integer`)**: ปริมาณเบียร์ที่ผลิตได้ (`hectolitres`, 1 hL = 100 ลิตรของเครื่องดื่ม)
+
+::: {.callout-warning}
+### ข้อควรระวังสำคัญ 3 ประการก่อนวิเคราะห์
+1. **เทียบได้ในกลุ่มน้ำหนัก แต่ข้ามกลุ่มน้ำหนักกับปริมาตรไม่ได้:** เนื่องจาก `1 ton = 10 quintals` เราสามารถแปลง **`Sugar`** ให้เป็น `quintals` เพื่อเทียบน้ำหนักโดยตรงกับ **`Glucose`**, **`Coffee_substitute`** และ **`Seed_oil`** ได้ แต่ไม่สามารถนำกลุ่มน้ำหนักไปเทียบขนาดตรงๆ กับกลุ่มปริมาตรอย่าง **`Beer`** (ปริมาตรเครื่องดื่ม) และ **`Ethyl_alcohol_1` / `_2`** (ปริมาตรแอลกอฮอล์บริสุทธิ์) รวมถึงไม่ควรเทียบ `Beer` กับ `Ettanidro` โดยตรงเพราะความหมายทางกายภาพต่างกัน
+2. **ห้ามใช้ค่าแรกของแต่ละสินค้าเป็นฐานดัชนี (Base = 100) คนละปี:** หากสินค้าหนึ่งเริ่มบันทึกปี 1871 แต่อีกสินค้าหนึ่งเริ่มปี 1920 การตั้งค่าแรกเป็น 100 จะทำให้สินค้าที่มีข้อมูลย้อนหลังไกลกว่าดูเหมือนโตมากกว่าโดยอัตโนมัติ จึงต้องใช้**ช่วงปีฐานเดียวกัน**ที่ทุกสินค้ามีข้อมูลร่วมกัน (เช่น ค่าเฉลี่ยปี `1951–1955`)
+3. **รอยต่อปีงบประมาณกับปีปฏิทิน (1950/1951):** การเปลี่ยนรอบบัญชีในปี 1951 อาจทำให้ช่วงรอยต่อมีข้อมูลซ้อนทับหรือขาดหายไปครึ่งปี จึงไม่ควรตีความตัวเลขกระโดดตรงปี 1950–1951 ว่าเป็นเหตุการณ์ทางเศรษฐกิจทันที
+:::
+
+---
+
+## 2. โหลดข้อมูลและสรุปแนวโน้มด้วย CAGR และ CV
+
+เพื่อให้เปรียบเทียบอัตราการเติบโตและความผันผวนข้ามสินค้าที่มีช่วงเวลาและหน่วยวัดต่างกันได้อย่างเป็นธรรม เราใช้ **CAGR** (อัตราเติบโตทบต้นต่อปี) แทนเปอร์เซ็นต์การเปลี่ยนแปลงรวม และใช้ **CV (%)** (Coefficient of Variation = `sd / mean * 100`) แทนค่ามัธยฐานหรือ IQR ที่ขึ้นกับหน่วยวัด โดยกรอง `production > 0` ให้สอดคล้องกันทั้งการคำนวณ CAGR และการทำดัชนี
+
+```{r}
+#| label: setup-and-summary
+#| message: false
+#| warning: false
+
+# install.packages(c(
+#   "sandwich",
+#   "lmtest",
+#   "strucchange",
+#   "tseries",
+#   "slider",
+#   "tsibble",
+#   "fable",
+#   "fabletools"
+# ))
+
+library(sandwich)
+library(lmtest)
+library(strucchange)
+library(tseries)
+library(slider)
+library(tsibble)
+library(fable)
+library(fabletools)
+library(tidyverse)
+
+# 1. Load verified TidyTuesday dataset (2026-05-05) directly from GitHub
+fb_url <- "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-05-05/food_beverages.csv"
+food_bev <- readr::read_csv(fb_url, show_col_types = FALSE)
+
+# 2. Reshape to long format and add calendar vs. fiscal era indicator
+# Keep NA rows in food_bev_long so geom_line() breaks at missing years
+food_bev_long <- food_bev |>
+  pivot_longer(
+    cols = -Year,
+    names_to = "product",
+    values_to = "production"
+  ) |>
+  mutate(
+    year_basis = if_else(
+      Year >= 1951,
+      "Calendar Year (1951+)",
+      "Fiscal Year Era (<1951)"
+    )
+  )
+
+# 3. Summarize overall coverage, CAGR, and unitless CV (%) on positive records
+product_summary <- food_bev_long |>
+  filter(!is.na(production), production > 0) |>
+  group_by(product) |>
+  arrange(Year, .by_group = TRUE) |>
+  summarise(
+    n_records = n(),
+    min_year = min(Year),
+    max_year = max(Year),
+    first_val = first(production),
+    last_val = last(production),
+    cagr_pct = if_else(
+      max_year > min_year & first_val > 0,
+      round(((last_val / first_val)^(1 / (max_year - min_year)) - 1) * 100, 2),
+      NA_real_
+    ),
+    cv_pct = round((sd(production) / mean(production)) * 100, 1),
+    .groups = "drop"
+  ) |>
+  arrange(desc(n_records))
+
+product_summary |>
+  knitr::kable(
+    col.names = c(
+      "Product",
+      "Records (>0)",
+      "Min Year",
+      "Max Year",
+      "First Value",
+      "Last Value",
+      "CAGR (%)",
+      "CV (%)"
+    ),
+    format.args = list(big.mark = ",")
+  )
+```
+
+---
+
+## 3. เปรียบเทียบความครอบคลุมและความผันผวนระหว่างช่วงปีงบประมาณกับปีปฏิทิน
+
+ใช้คอลัมน์ `year_basis` เพื่อเปรียบเทียบว่าในยุคปีงบประมาณ (`<1951`) กับยุคปีปฏิทิน (`1951+`) แต่ละผลิตภัณฑ์มีจำนวนปีที่บันทึกและระดับความผันผวน (`CV %`) ต่างกันอย่างไร
+
+```{r}
+#| label: era-comparison-table
+#| message: false
+#| warning: false
+
+era_summary <- food_bev_long |>
+  filter(!is.na(production), production > 0) |>
+  group_by(product, year_basis) |>
+  summarise(
+    n_years = n(),
+    year_span = paste0(min(Year), "–", max(Year)),
+    cv_pct = round((sd(production) / mean(production)) * 100, 1),
+    .groups = "drop"
+  ) |>
+  arrange(product, year_basis)
+
+era_summary |>
+  knitr::kable(
+    col.names = c("Product", "Year Basis", "Records", "Span", "CV (%)")
+  )
+```
+
+---
+
+## 4. เปรียบเทียบแนวโน้มด้วยปีฐานร่วม (1951–1955 = 100) และคงค่า `NA` ไว้
+
+กำหนดช่วงฐานเดียวกันคือ**ค่าเฉลี่ยช่วงปีปฏิทิน 1951–1955 (= 100)** สำหรับทุกผลิตภัณฑ์ (เฉพาะช่วงที่ทุกสินค้ามีข้อมูลต่อเนื่องหลังเปลี่ยนเป็นปีปฏิทินแล้ว) และ**ไม่ลบแถวที่เป็น `NA`** ออกจาก `food_bev_long` เพื่อให้ `geom_line()` เว้นช่วงที่ขาดหายไปจริง ไม่ลากเส้นเชื่อมข้ามปีที่ไม่มีข้อมูล
+
+> **ข้อสังเกตเชิงคณิตศาสตร์:** บนสเกลลอการิทึม (`log10`) การเปลี่ยนปีฐานเป็นเพียงการเลื่อนเส้นทั้งเส้นขึ้นหรือลงในแนวตั้ง **ความชันของเส้นไม่เปลี่ยน** ดังนั้น Log และ Index จึงทำให้**อัตราเติบโต**เทียบกันได้ข้ามหน่วย แต่ไม่ทำให้ปริมาณจริงของสินค้าต่างชนิดเทียบกันได้ ปีฐานจึงมีผลเฉพาะการอ่านว่าสินค้าใดสูงกว่าช่วงฐานกี่เท่า และเราจะตรวจความสมบูรณ์ของช่วงฐาน `1951–1955` อีกครั้งในส่วนที่ 6.1
+
+```{r}
+#| label: indexed-trajectories-plot
+#| fig-cap: "แนวโน้มการผลิตภาคอาหารและเครื่องดื่มเทียบฐานเฉลี่ยปี 1951–1955 (= 100) บนสเกลลอการิทึม พร้อมแรเงารอยต่อปีงบประมาณ-ปีปฏิทิน"
+#| fig-align: center
+#| fig-width: 9.5
+#| fig-height: 6
+#| dev: "ragg_png"
+#| message: false
+#| warning: false
+
+# Compute common base period (1951–1955 mean) per product
+base_1951_1955 <- food_bev_long |>
+  filter(Year >= 1951, Year <= 1955, !is.na(production), production > 0) |>
+  group_by(product) |>
+  summarise(
+    base_n = n(),
+    base_mean = mean(production),
+    .groups = "drop"
+  )
+
+# Keep NA rows so geom_line() breaks across missing years; map <= 0 to NA for log10 scale
+indexed_trends <- food_bev_long |>
+  left_join(base_1951_1955, by = "product") |>
+  mutate(
+    index_100 = if_else(
+      !is.na(production) & production > 0 & !is.na(base_mean),
+      (production / base_mean) * 100,
+      NA_real_
+    )
+  ) |>
+  arrange(product, Year)
+
+ggplot(indexed_trends, aes(x = Year, y = index_100, color = product)) +
+  annotate(
+    "rect",
+    xmin = 1950,
+    xmax = 1951,
+    ymin = -Inf,
+    ymax = Inf,
+    fill = "grey80",
+    alpha = 0.5
+  ) +
+  geom_vline(
+    xintercept = 1951,
+    linetype = "dashed",
+    color = "grey40",
+    linewidth = 0.7
+  ) +
+  geom_line(linewidth = 0.85, alpha = 0.9, na.rm = FALSE) +
+  scale_y_log10(labels = scales::comma) +
+  labs(
+    title = "Relative Production Trajectories in Italian Food & Beverage Processing",
+    subtitle = "Indexed to 1951–1955 average (= 100) on a log10 scale; gaps indicate missing years",
+    x = "Year (Fiscal Basis <1951; Shaded 1950–1951 Transition; Calendar Basis 1951+)",
+    y = "Indexed Production (1951–1955 Mean = 100, log10 scale)",
+    color = "Product",
+    caption = "Source: TidyTuesday (2026-05-05) | Istat via food_beverages.csv"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "bottom",
+    plot.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+```
+
+---
+
+## 5. การวิเคราะห์ทางสถิติ: อัตราเติบโตเชิงแบบจำลอง จุดเปลี่ยนปี 1951 และสหสัมพันธ์รายปี
+
+นอกจากการดูเส้นกราฟดัชนีและค่า CAGR จากจุดเริ่มต้นถึงจุดสุดท้ายแล้ว เรายังวิเคราะห์เชิงสถิติเพิ่มเติมได้อีก 2 มิติโดยใช้แพ็กเกจมาตรฐาน (`stats` และ `broom`):
+
+1. **แบบจำลอง Log-Linear พร้อมพจน์ปฏิสัมพันธ์ (Interaction Model):** ใช้ `lm(log(production) ~ Year_1951 * era_1951)` เพื่อประมาณอัตราการเติบโตเฉลี่ยต่อปีจากข้อมูล**ทุกปี** (ไม่ใช่แค่ปีแรกกับปีสุดท้าย) และทดสอบว่าความชัน (Slope) หลังปี 1951 แตกต่างจากช่วงก่อนปี 1951 อย่างมีนัยสำคัญทางสถิติหรือไม่
+2. **สหสัมพันธ์ของอัตราการเติบโต `diff(log(x))`:** เพื่อหลีกเลี่ยงสหสัมพันธ์ปลอม (Spurious correlation) จากแนวโน้มที่โตขึ้นพร้อมกันตามเวลา เราคำนวณการเปลี่ยนแปลงรายปีเฉพาะคู่ปีที่ต่อเนื่องกันจริง (`Year - lag(Year) == 1`) แล้วหาค่าสหสัมพันธ์แบบ Pearson ระหว่างผลิตภัณฑ์
+
+### 5.1 เปรียบเทียบอัตราเติบโตก่อนและหลังปี 1951 ด้วย Log-Linear Regression
+
+```{r}
+#| label: log-linear-interaction
+#| message: false
+#| warning: false
+
+library(broom)
+
+model_df <- food_bev_long |>
+  filter(!is.na(production), production > 0) |>
+  mutate(
+    year_c = Year - 1951,
+    era_cal = if_else(Year >= 1951, 1L, 0L)
+  )
+
+# Overall exponential growth rate per product: log(production) ~ Year
+overall_growth <- model_df |>
+  group_by(product) |>
+  nest() |>
+  mutate(
+    fit = map(data, \(d) lm(log(production) ~ year_c, data = d)),
+    tidied = map(fit, tidy),
+    glanced = map(fit, glance)
+  ) |>
+  summarise(
+    n_obs = map_int(data, nrow),
+    beta = map_dbl(tidied, \(t) t$estimate[t$term == "year_c"]),
+    annual_growth_pct = round((exp(beta) - 1) * 100, 2),
+    r_squared = round(map_dbl(glanced, \(g) g$r.squared), 2),
+    .groups = "drop"
+  )
+
+# Interaction model: test whether slope changes at 1951
+era_shift_test <- model_df |>
+  group_by(product) |>
+  filter(sum(era_cal == 0) >= 5, sum(era_cal == 1) >= 5) |>
+  nest() |>
+  mutate(
+    fit = map(data, \(d) lm(log(production) ~ year_c * era_cal, data = d)),
+    tidied = map(fit, tidy)
+  ) |>
+  summarise(
+    slope_pre = map_dbl(tidied, \(t) t$estimate[t$term == "year_c"]),
+    slope_diff = map_dbl(tidied, \(t) t$estimate[t$term == "year_c:era_cal"]),
+    p_slope_diff = map_dbl(tidied, \(t) t$p.value[t$term == "year_c:era_cal"]),
+    growth_pre_pct = round((exp(slope_pre) - 1) * 100, 2),
+    growth_post_pct = round((exp(slope_pre + slope_diff) - 1) * 100, 2),
+    p_value = signif(p_slope_diff, 3),
+    .groups = "drop"
+  ) |>
+  select(product, growth_pre_pct, growth_post_pct, p_value)
+
+overall_growth |>
+  select(product, n_obs, annual_growth_pct, r_squared) |>
+  left_join(era_shift_test, by = "product") |>
+  arrange(desc(annual_growth_pct)) |>
+  knitr::kable(
+    col.names = c(
+      "Product",
+      "N",
+      "Overall Growth (%/yr)",
+      "R²",
+      "Pre-1951 (%/yr)",
+      "Post-1951 (%/yr)",
+      "p (Slope Change)"
+    )
+  )
+```
+
+::: {.callout-note}
+### หมายเหตุการตีความค่า p-value ในอนุกรมเวลา
+ค่า `p (Slope Change)` จาก `lm()` ในตารางนี้สมมติว่าความคลาดเคลื่อนแต่ละปีเป็นอิสระต่อกัน (No autocorrelation) ซึ่งในอนุกรมเวลาทางเศรษฐกิจมักมี Autocorrelation อยู่บ้าง ทำให้ค่า Standard Error แคบกว่าความเป็นจริง **ในส่วนที่ 6.3 เราจะแทนที่ p-value ชุดนี้ด้วย Newey–West HAC Standard Errors** เพื่อทดสอบว่าความชันเปลี่ยนจริงหรือไม่หลังแก้เรื่อง Autocorrelation แล้ว
+:::
+
+### 5.2 สหสัมพันธ์ของการเปลี่ยนแปลงรายปี (`diff(log(x))`)
+
+```{r}
+#| label: growth-correlation-heatmap
+#| fig-cap: "เมทริกซ์สหสัมพันธ์ของอัตราการเติบโตแบบลอการิทึมรายปี (เฉพาะปีที่ต่อเนื่องกัน)"
+#| fig-align: center
+#| fig-width: 8
+#| fig-height: 6.5
+#| dev: "ragg_png"
+#| message: false
+#| warning: false
+
+growth_wide <- food_bev_long |>
+  arrange(product, Year) |>
+  group_by(product) |>
+  mutate(
+    log_growth = if_else(
+      !is.na(production) &
+        production > 0 &
+        !is.na(lag(production)) &
+        lag(production) > 0 &
+        (Year - lag(Year)) == 1,
+      log(production) - log(lag(production)),
+      NA_real_
+    )
+  ) |>
+  ungroup() |>
+  select(Year, product, log_growth) |>
+  pivot_wider(names_from = product, values_from = log_growth)
+
+cor_mat <- growth_wide |>
+  filter(Year != 1951) |>
+  select(-Year) |>
+  cor(use = "pairwise.complete.obs")
+
+cor_df <- as.data.frame(as.table(cor_mat)) |>
+  rename(product_1 = Var1, product_2 = Var2, r = Freq)
+
+ggplot(cor_df, aes(x = product_1, y = product_2, fill = r)) +
+  geom_tile(color = "white", linewidth = 0.6) +
+  geom_text(aes(label = sprintf("%.2f", r)), size = 3.5) +
+  scale_fill_gradient2(
+    low = "#b2182b",
+    mid = "#f7f7f7",
+    high = "#2166ac",
+    midpoint = 0,
+    limits = c(-1, 1),
+    name = "Pearson r"
+  ) +
+  labs(
+    title = "Correlation of Annual Log-Growth Rates Across Products",
+    subtitle = "Computed on consecutive-year log differences to avoid spurious trend correlation",
+    x = NULL,
+    y = NULL,
+    caption = "Source: TidyTuesday (2026-05-05) | Istat via food_beverages.csv"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    axis.text.x = element_text(angle = 35, hjust = 1),
+    plot.title = element_text(face = "bold"),
+    panel.grid = element_blank()
+  )
+```
+
+---
+
+## 6. การวิเคราะห์สถิติเชิงลึก (Deep Statistical Analysis)
+
+ในส่วนนี้เราต่อยอดการวิเคราะห์ออกเป็น 10 ขั้นตอน เพื่อตรวจคุณภาพข้อมูล ทดสอบสมมติฐานอนุกรมเวลาอย่างรัดกุม และตรวจสอบความทนทานของข้อสรุป (หมายเหตุ: `cv_pct` ในส่วนที่ 2–3 คำนวณบนระดับการผลิตดิบ ซึ่งปนผลของแนวโน้มระยะยาวเข้าไปด้วย ดังนั้นในส่วนที่ 6.6 เราจะใช้ **SD ของ `diff(log(x))`** วัดความผันผวนที่แท้จริงแทน)
+
+### 6.0 Setup และฟังก์ชันช่วย
+
+```{r}
+#| label: deep-setup
+#| message: false
+#| warning: false
+
+# install.packages(c("sandwich", "lmtest", "strucchange", "tseries", "urca",
+#                    "slider", "tsibble", "fable", "fabletools"))
+library(sandwich)
+library(lmtest)
+library(strucchange)
+library(slider)
+
+# Longest run of consecutive years with positive values (needed for unit-root tests and forecasting)
+longest_run <- function(df) {
+  df <- df |>
+    filter(!is.na(production), production > 0) |>
+    arrange(Year)
+  if (nrow(df) == 0) {
+    return(df)
+  }
+  df |>
+    mutate(run_id = cumsum(c(1, diff(Year) != 1))) |>
+    add_count(run_id, name = "run_n") |>
+    filter(run_n == max(run_n)) |>
+    filter(run_id == min(run_id)) |>
+    select(-run_id, -run_n)
+}
+
+runs <- food_bev_long |>
+  group_by(product) |>
+  group_modify(\(d, k) longest_run(d)) |>
+  ungroup()
+
+# Growth rates excluding the 1950 -> 1951 accounting transition
+growth_clean <- growth_wide |> filter(Year != 1951)
+growth_long <- growth_clean |>
+  pivot_longer(-Year, names_to = "product", values_to = "log_growth")
+```
+
+### 6.1 ตรวจความครอบคลุมของข้อมูลและปีฐาน
+
+```{r}
+#| label: coverage-map
+#| fig-cap: "แผนที่ความครอบคลุมของข้อมูลรายผลิตภัณฑ์และรายปี (เส้นประแสดงรอยต่อปีงบประมาณ–ปีปฏิทิน)"
+#| fig-align: center
+#| fig-width: 9.5
+#| fig-height: 4.5
+#| dev: "ragg_png"
+
+coverage <- food_bev_long |>
+  mutate(
+    status = case_when(
+      is.na(production) ~ "Missing",
+      production == 0 ~ "Zero",
+      TRUE ~ "Observed"
+    )
+  )
+
+ggplot(coverage, aes(x = Year, y = product, fill = status)) +
+  geom_tile(height = 0.85) +
+  geom_vline(xintercept = 1950.5, linetype = "dashed", color = "grey30") +
+  scale_fill_manual(
+    values = c(Observed = "#2166ac", Zero = "#f4a582", Missing = "grey90")
+  ) +
+  labs(
+    title = "Data Coverage by Product and Year",
+    subtitle = "Dashed line marks the fiscal-to-calendar year transition",
+    x = "Year",
+    y = NULL,
+    fill = NULL
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "bottom", panel.grid = element_blank())
+
+# Products whose 1951–1955 base period is missing or incomplete
+food_bev_long |>
+  distinct(product) |>
+  left_join(base_1951_1955, by = "product") |>
+  filter(is.na(base_n) | base_n < 5) |>
+  knitr::kable()
+```
+
+**วิธีอ่าน:** ถ้าตารางตรวจสอบปีฐานไม่มีแถวเลย แปลว่าช่วงฐาน `1951–1955` ใช้ได้ครบทุกสินค้า ถ้ามีแถวปรากฏให้เปลี่ยนช่วงปีฐานหรือระบุหมายเหตุว่าตัดสินค้านั้นออกจากกราฟดัชนี
+
+### 6.2 ทดสอบความนิ่งของอนุกรมเวลา (ADF + KPSS + Zivot–Andrews)
+
+ส่วนนี้ตอบว่าควรวิเคราะห์ระดับการผลิตหรือผลต่างของ log โดยแยกผล ADF/KPSS เป็น 4 กรณี และเพิ่ม **Zivot–Andrews test** เพื่อตรวจว่าที่ ADF ไม่ปฏิเสธ $H_0$ เกิดจาก unit root จริง หรือเกิดจากจุดเปลี่ยนเชิงโครงสร้าง 1 จุด (เช่น ปี 1951 หรือช่วงสงคราม)
+
+```{r}
+#| label: stationarity-tests-v2
+#| warning: false
+
+library(urca)
+
+safe_p <- function(test_fun, x) {
+  tryCatch(suppressWarnings(test_fun(x)$p.value), error = \(e) NA_real_)
+}
+
+stationarity <- runs |>
+  group_by(product) |>
+  filter(n() >= 20) |>
+  group_modify(\(d, k) {
+    y <- log(d$production)
+    za <- urca::ur.za(y, model = "both", lag = 2)
+    tibble(
+      n = nrow(d),
+      adf_p = safe_p(tseries::adf.test, y),
+      kpss_p = safe_p(\(x) tseries::kpss.test(x, null = "Trend"), y),
+      za_stat = round(za@teststat, 2),
+      za_cv5 = za@cval[2],
+      za_break = d$Year[za@bpoint]
+    )
+  }) |>
+  ungroup() |>
+  mutate(
+    verdict = case_when(
+      adf_p > 0.05 & kpss_p < 0.05 ~ "Non-stationary",
+      adf_p < 0.05 & kpss_p > 0.05 ~ "Trend-stationary",
+      adf_p < 0.05 & kpss_p < 0.05 ~ "Conflicting: check breaks",
+      TRUE ~ "Insufficient evidence"
+    ),
+    za_verdict = if_else(
+      za_stat < za_cv5,
+      "Stationary around a broken trend",
+      "Unit root not rejected"
+    )
+  )
+
+knitr::kable(stationarity)
+```
+
+**วิธีอ่าน:** สมมติฐานหลักของสองการทดสอบแรกตรงข้ามกัน ADF มี $H_0$ ว่า "มี unit root" ส่วน KPSS มี $H_0$ ว่า "นิ่ง" เราจึงใช้ผลต่าง `diff(log(x))` เมื่อผลทดสอบชี้ว่าไม่นิ่งและตรวจจุดเปลี่ยนประกอบ ถ้า ADF บอกว่าไม่นิ่ง แต่ Zivot–Andrews บอกว่า "Stationary around a broken trend" แปลว่าที่ ADF เห็นว่าไม่นิ่งอาจมาจากจุดเปลี่ยนเพียงจุดเดียว ไม่ใช่ unit root จริง ให้ดูต่อว่า `za_break` ตรงกับปี 1951 หรือช่วงสงครามหรือไม่
+
+### 6.3 ทดสอบการเปลี่ยนแปลงหลังปี 1951 ด้วย HAC และ Kernel เปรียบเทียบ
+
+ส่วนนี้แทน p-value ใน 5.1 ด้วย Newey–West HAC โดยรายงานค่า **bandwidth (`nw_lag`)** ที่เลือกอัตโนมัติ และทดสอบเปรียบเทียบกับ **Quadratic Spectral kernel (`kernHAC`)** เพื่อตรวจว่าผลลัพธ์ทนทานในตัวอย่างขนาด 50–80 ปีหรือไม่ (หมายเหตุ: HAC ไม่ต้องระบุแบบจำลอง ARMA แต่ยังต้องเลือก bandwidth และแก้ปัญหาแบบจำลองผิดไม่ได้)
+
+```{r}
+#| label: hac-inference-v2
+
+hac_results <- model_df |>
+  group_by(product) |>
+  filter(sum(era_cal == 0) >= 10, sum(era_cal == 1) >= 10) |>
+  group_modify(\(d, k) {
+    fit <- lm(log(production) ~ year_c * era_cal, data = d)
+    bw <- bwNeweyWest(fit)
+    nw <- coeftest(
+      fit,
+      vcov. = NeweyWest(fit, lag = ceiling(bw), prewhite = FALSE)
+    )
+    qs <- coeftest(
+      fit,
+      vcov. = kernHAC(fit, kernel = "Quadratic Spectral", prewhite = FALSE)
+    )
+    tibble(
+      nw_lag = ceiling(bw),
+      p_slope_nw = nw["year_c:era_cal", 4],
+      p_slope_qs = qs["year_c:era_cal", 4],
+      p_jump_nw = nw["era_cal", 4],
+      robust_agree = (p_slope_nw < 0.05) == (p_slope_qs < 0.05)
+    )
+  }) |>
+  ungroup() |>
+  mutate(across(starts_with("p_"), \(p) signif(p, 3)))
+
+knitr::kable(hac_results)
+```
+
+**วิธีอ่าน:**
+- **ถ้า `robust_agree` เป็น `FALSE`:** ข้อสรุปเรื่องการเปลี่ยนความชันขึ้นกับวิธีประมาณค่า SE (Newey–West vs. Quadratic Spectral) ต้องรายงานตรงๆ ว่าผลยังไม่ชัดเจน
+- **ถ้ามี Level jump ใหญ่ (`p_jump_nw < 0.05`) แต่ slope ไม่เปลี่ยน:** น่าจะเป็นผลจากรอยต่อทางบัญชีมากกว่าการเปลี่ยนโครงสร้างอุตสาหกรรม (ทั้งนี้ต้องมีหลักฐานจากเอกสารประกอบยืนยันด้วย)
+
+### 6.4 หาจุดเปลี่ยนเชิงโครงสร้างจากข้อมูล (Bai–Perron)
+
+ส่วน 6.3 กำหนดเองว่าจุดเปลี่ยนคือปี 1951 ส่วนนี้ให้ข้อมูลเลือกปีเอง โดยใช้ BIC เลือกจำนวนจุดเปลี่ยน และรายงานช่วงความเชื่อมั่น 95% ของปีที่เปลี่ยน พร้อม Chow test ที่ปี 1951 และ sup-F test
+
+```{r}
+#| label: structural-breaks
+#| warning: false
+
+break_results <- model_df |>
+  group_by(product) |>
+  filter(n() >= 30) |>
+  group_modify(\(d, k) {
+    d <- arrange(d, Year)
+    n <- nrow(d)
+    pre_n <- sum(d$Year < 1951)
+
+    chow_p <- if (pre_n >= 10 && (n - pre_n) >= 10) {
+      sctest(
+        log(production) ~ Year,
+        data = d,
+        type = "Chow",
+        point = pre_n
+      )$p.value
+    } else {
+      NA_real_
+    }
+    supf_p <- sctest(Fstats(
+      log(production) ~ Year,
+      data = d,
+      from = 0.15
+    ))$p.value
+
+    bp <- breakpoints(log(production) ~ Year, data = d, h = 0.15)
+    idx <- bp$breakpoints
+
+    if (all(is.na(idx))) {
+      return(tibble(
+        chow_1951_p = chow_p,
+        supF_p = supf_p,
+        n_breaks = 0L,
+        break_years = "None",
+        ci_95 = "—"
+      ))
+    }
+    ci <- confint(bp)$confint
+    clamp <- \(i) pmin(pmax(i, 1), n)
+    tibble(
+      chow_1951_p = chow_p,
+      supF_p = supf_p,
+      n_breaks = length(idx),
+      break_years = paste(d$Year[idx], collapse = ", "),
+      ci_95 = paste0(
+        d$Year[clamp(ci[, 1])],
+        "–",
+        d$Year[clamp(ci[, 3])],
+        collapse = "; "
+      )
+    )
+  }) |>
+  ungroup() |>
+  mutate(across(ends_with("_p"), \(p) signif(p, 3)))
+
+knitr::kable(
+  break_results,
+  col.names = c(
+    "Product",
+    "Chow p (1951)",
+    "sup-F p",
+    "Breaks (BIC)",
+    "Break years",
+    "95% CI"
+  )
+)
+```
+
+**วิธีอ่าน:** ถ้าปีที่หาได้มีช่วงความเชื่อมั่นคร่อมช่วงสงครามโลก (1915–1918, 1940–1945), ช่วง Economic Miracle (ประมาณ 1958–1963) หรือวิกฤตน้ำมัน (1973) นั่นคือ **สมมติฐาน** ที่ต้องหาหลักฐานทางประวัติศาสตร์มายืนยัน ถ้าช่วงความเชื่อมั่นคร่อมปี 1951 พอดี ให้สงสัยไว้ก่อนว่าเกิดจากการเปลี่ยนรอบบัญชี
+
+### 6.5 ผลกระทบของสงคราม (Interrupted Time Series)
+
+ส่วนนี้ประมาณว่าระหว่างสงครามโลก การผลิตต่ำกว่าแนวโน้มปกติกี่ % โดยควบคุมแนวโน้มด้วยพจน์กำลังสอง
+
+```{r}
+#| label: war-effects
+
+war_effects <- model_df |>
+  filter(Year <= 1960) |>
+  mutate(
+    ww1 = as.integer(between(Year, 1915, 1918)),
+    ww2 = as.integer(between(Year, 1940, 1945))
+  ) |>
+  group_by(product) |>
+  filter(n() >= 20, sum(ww1) + sum(ww2) >= 2) |>
+  group_modify(\(d, k) {
+    rhs <- c(
+      "year_c",
+      "I(year_c^2)",
+      if (sum(d$ww1) >= 2) "ww1",
+      if (sum(d$ww2) >= 2) "ww2"
+    )
+    fit <- lm(reformulate(rhs, response = "log(production)"), data = d)
+    coeftest(fit, vcov. = NeweyWest(fit, prewhite = FALSE)) |>
+      broom::tidy() |>
+      filter(term %in% c("ww1", "ww2"))
+  }) |>
+  ungroup() |>
+  transmute(
+    product,
+    war = recode(term, ww1 = "WWI (1915–1918)", ww2 = "WWII (1940–1945)"),
+    effect_pct = round((exp(estimate - 0.5 * std.error^2) - 1) * 100, 1),
+    ci_low_pct = round((exp(estimate - 1.96 * std.error) - 1) * 100, 1),
+    ci_high_pct = round((exp(estimate + 1.96 * std.error) - 1) * 100, 1),
+    p_hac = signif(p.value, 3)
+  )
+
+knitr::kable(
+  war_effects,
+  col.names = c(
+    "Product",
+    "War",
+    "Deviation from modelled trend (%)",
+    "95% CI low",
+    "95% CI high",
+    "p (HAC)"
+  )
+)
+```
+
+**ข้อควรระวัง:** `Year` ในยุคนั้นเป็นปีงบประมาณ ขอบเขตของสงครามจึงคลาดได้ประมาณครึ่งปี และตัวเลขที่ได้คือ**ส่วนเบี่ยงเบนจากแนวโน้มที่แบบจำลองประมาณ ในช่วงสงคราม** (ใช้สูตรแก้ความเอนเอียงของ Kennedy 1981: $\exp(b - 0.5\cdot\text{SE}^2) - 1$) ซึ่งยังไม่ใช่ผลเชิงสาเหตุ เพราะช่วงนั้นมีปัจจัยอื่นเกิดพร้อมกันด้วย เช่น การปันส่วนและการควบคุมราคา
+
+### 6.6 ความผันผวนเปลี่ยนไปตามยุคไหม (Rolling SD + Block Bootstrap)
+
+ส่วนนี้แทน `cv_pct` บนระดับการผลิต (ซึ่งถูกแนวโน้มระยะยาวครอบงำ จึงไม่เหมาะถ้าคำถามคือความผันผวนของอัตราเติบโต) ด้วย SD ของอัตราเติบโตรายปี (ตัดปี 1951 ออกแล้ว) และใช้ **Moving Block Bootstrap** (สุ่มทีละช่วง 5 ปีที่ติดกัน) แทน Fligner–Killeen เพราะข้อมูลอนุกรมเวลามีความต่อเนื่องตามเวลา
+
+```{r}
+#| label: rolling-volatility
+#| fig-cap: "ความผันผวนแบบเคลื่อนที่ 10 ปี (Rolling SD) ของอัตราการเติบโตรายปี"
+#| fig-align: center
+#| fig-width: 9.5
+#| fig-height: 6
+#| dev: "ragg_png"
+#| warning: false
+
+rolling_vol <- growth_long |>
+  arrange(product, Year) |>
+  group_by(product) |>
+  mutate(
+    roll_sd = slide_dbl(
+      log_growth,
+      \(x) if (sum(!is.na(x)) >= 8) sd(x, na.rm = TRUE) else NA_real_,
+      .before = 9,
+      .complete = TRUE
+    )
+  ) |>
+  ungroup()
+
+ggplot(rolling_vol, aes(x = Year, y = roll_sd)) +
+  geom_line(color = "#2166ac", linewidth = 0.8) +
+  geom_vline(xintercept = 1951, linetype = "dashed", color = "grey40") +
+  facet_wrap(~product, scales = "free_y", ncol = 2) +
+  labs(
+    title = "10-Year Rolling Volatility of Annual Log-Growth",
+    subtitle = "Rolling SD of diff(log(production)); 1950→1951 transition excluded",
+    x = "Year",
+    y = "Rolling SD"
+  ) +
+  theme_minimal(base_size = 11)
+```
+
+```{r}
+#| label: volatility-block-bootstrap
+
+set.seed(2026)
+
+moving_block <- function(x, block = 5) {
+  n <- length(x)
+  if (n <= block) {
+    return(sample(x, replace = TRUE))
+  }
+  k <- ceiling(n / block)
+  starts <- sample.int(n - block + 1, k, replace = TRUE)
+  unlist(lapply(starts, \(s) x[s:(s + block - 1)]))[seq_len(n)]
+}
+
+vol_boot <- growth_long |>
+  filter(!is.na(log_growth)) |>
+  mutate(era = if_else(Year >= 1951, "post", "pre")) |>
+  group_by(product) |>
+  filter(n_distinct(era) == 2, min(table(era)) >= 10) |>
+  group_modify(\(d, k) {
+    pre <- d$log_growth[d$era == "pre"]
+    post <- d$log_growth[d$era == "post"]
+    ratios <- replicate(2000, sd(moving_block(post)) / sd(moving_block(pre)))
+    tibble(
+      sd_ratio = sd(post) / sd(pre),
+      ci_low = quantile(ratios, 0.025),
+      ci_high = quantile(ratios, 0.975)
+    )
+  }) |>
+  ungroup() |>
+  mutate(
+    across(where(is.numeric), \(x) round(x, 2)),
+    conclusion = case_when(
+      ci_high < 1 ~ "Less volatile after 1951",
+      ci_low > 1 ~ "More volatile after 1951",
+      TRUE ~ "No clear difference"
+    )
+  )
+
+knitr::kable(
+  vol_boot,
+  col.names = c(
+    "Product",
+    "SD ratio (post/pre)",
+    "95% CI low",
+    "95% CI high",
+    "Conclusion"
+  )
+)
+```
+
+**วิธีอ่านและข้อจำกัด:** การสุ่มทีละช่วง 5 ปีที่ติดกันจะรักษาความสัมพันธ์ระหว่างปีใกล้กันไว้ ช่วงความเชื่อมั่นที่ได้จึงไม่แคบเกินจริง อย่างไรก็ตาม ถ้ายุคใดมีปีที่ขาดหายตรงกลาง ข้อมูลที่นำมาต่อกันจะไม่ใช่ปีที่ติดกันจริง และควรทดสอบความทนทานด้วยการเปลี่ยนขนาด block เป็น 3 และ 8 ปีด้วย
+
+### 6.7 สหสัมพันธ์พร้อมการอนุมานทางสถิติ (Holm, BH และ BY)
+
+เมื่อทดสอบหลายคู่พร้อมกัน (28 คู่) โอกาสเจอผลบวกลวงอย่างน้อย 1 คู่จะสูงถึงประมาณ 76% **ภายใต้สมมติฐานว่าการทดสอบทั้ง 28 คู่เป็นอิสระต่อกันและ $H_0$ เป็นจริงทุกคู่** และเนื่องจากคู่ที่ใช้สินค้าตัวเดียวกันย่อมมีความสัมพันธ์กัน จึงควรรายงานทั้ง **Holm** (คุม FWER), **BH** (คุม FDR ภายใต้สมมติฐาน PRDS) และ **Benjamini–Yekutieli (BY)** (คุม FDR ภายใต้ความสัมพันธ์แบบใดก็ได้) คู่กัน
+
+```{r}
+#| label: correlation-inference
+
+products <- setdiff(names(growth_clean), "Year")
+
+pair_tests <- combn(products, 2, simplify = FALSE) |>
+  map_dfr(\(p) {
+    x <- growth_clean[[p[1]]]
+    y <- growth_clean[[p[2]]]
+    ok <- complete.cases(x, y)
+    if (sum(ok) < 10) {
+      return(tibble(
+        product_1 = p[1],
+        product_2 = p[2],
+        n = sum(ok),
+        r = NA_real_,
+        ci_low = NA_real_,
+        ci_high = NA_real_,
+        rho = NA_real_,
+        p_value = NA_real_
+      ))
+    }
+    ct <- cor.test(x[ok], y[ok], method = "pearson")
+    tibble(
+      product_1 = p[1],
+      product_2 = p[2],
+      n = sum(ok),
+      r = unname(ct$estimate),
+      ci_low = ct$conf.int[1],
+      ci_high = ct$conf.int[2],
+      rho = cor(x[ok], y[ok], method = "spearman"),
+      p_value = ct$p.value
+    )
+  }) |>
+  mutate(
+    p_holm = p.adjust(p_value, method = "holm"),
+    p_bh = p.adjust(p_value, method = "BH"),
+    p_by = p.adjust(p_value, method = "BY"),
+    across(c(r, ci_low, ci_high, rho), \(x) round(x, 2)),
+    across(c(p_value, p_holm, p_bh, p_by), \(x) signif(x, 3))
+  ) |>
+  arrange(p_by, p_holm)
+
+knitr::kable(
+  pair_tests,
+  col.names = c(
+    "Product 1",
+    "Product 2",
+    "N",
+    "Pearson r",
+    "95% CI low",
+    "95% CI high",
+    "Spearman ρ",
+    "p",
+    "p (Holm)",
+    "p (BH)",
+    "p (BY)"
+  )
+)
+```
+
+**วิธีอ่าน:** รายงานเฉพาะคู่ที่ผ่านเกณฑ์ปรับแก้ (เช่น `p (BY) < 0.05` หรือ `p (Holm) < 0.05`) หากผลจากวิธีที่เข้มงวดต่างกันไม่สอดคล้องกันให้รายงานว่ายังไม่ชัดเจน สำหรับคู่ที่น่าสนใจทางเศรษฐศาสตร์ เช่น `Sugar`–`Glucose` และ `Ethyl_alcohol_1`–`Sugar` ค่า r ติดลบจะสนับสนุนสมมติฐานเรื่องการแย่งวัตถุดิบหรือการทดแทนกัน
+
+### 6.8 วัฏจักรร่วมของอุตสาหกรรม (PCA บนอัตราเติบโต)
+
+ส่วนนี้ตอบว่าอัตราเติบโต (`diff(log(x))`) ของสินค้าทั้งหมดเคลื่อนไหวไปในทิศทางร่วมกันมากน้อยแค่ไหน (วิเคราะห์เฉพาะหลังปี 1951 เพราะ PCA ต้องใช้ปีที่ทุกสินค้ามีข้อมูลครบ)
+
+```{r}
+#| label: pca-common-factor
+
+pca_data <- growth_clean |>
+  filter(Year > 1951) |>
+  select(-Year) |>
+  select(where(\(x) mean(!is.na(x)) >= 0.8)) |>
+  drop_na()
+
+if (ncol(pca_data) >= 3 && nrow(pca_data) >= 20) {
+  pca <- prcomp(pca_data, scale. = TRUE)
+
+  broom::tidy(pca, matrix = "eigenvalues") |>
+    mutate(across(c(percent, cumulative), \(x) round(x * 100, 1))) |>
+    knitr::kable(col.names = c("PC", "SD", "% Variance", "Cumulative %")) |>
+    print()
+
+  broom::tidy(pca, matrix = "rotation") |>
+    filter(PC %in% 1:2) |>
+    pivot_wider(names_from = PC, values_from = value, names_prefix = "PC") |>
+    mutate(across(starts_with("PC"), \(x) round(x, 2))) |>
+    knitr::kable(col.names = c("Product", "Loading PC1", "Loading PC2")) |>
+    print()
+}
+```
+
+**วิธีอ่าน:** **PC1 เป็นดัชนีเชิงพรรณนาของรูปแบบร่วม** ยังระบุไม่ได้ว่าเป็นวัฏจักรเศรษฐกิจหรือสาเหตุใด หาก PC1 อธิบายความแปรปรวนเกิน 40% และมี loading เครื่องหมายเดียวกันเกือบทุกสินค้า สะท้อนว่ามีการเคลื่อนไหวร่วมกันระดับอุตสาหกรรม และถ้า PC2 แยกกลุ่มน้ำหนักออกจากกลุ่มปริมาตร แปลว่าสองกลุ่มอาจตอบสนองต่อปัจจัยคนละชุด
+
+### 6.9 ทดสอบความแม่นยำการพยากรณ์แบบ Rolling-Origin Backtest
+
+แทนที่จะแบ่งข้อมูลทดสอบครั้งเดียว (ซึ่งขึ้นกับช่วง 10 ปีสุดท้าย) เราใช้ **Rolling-Origin Backtest** (`stretch_tsibble(.init = 30, .step = 2)` พยากรณ์ล่วงหน้า $h = 5$ ปี) เพื่อทดสอบว่า `ARIMA` หรือ `ETS` จับโครงสร้างอนุกรมรายปีได้ดีกว่า `Random walk with drift` จริงหรือไม่
+
+```{r}
+#| label: rolling-origin-backtest
+#| message: false
+#| warning: false
+
+library(tsibble)
+library(fable)
+library(fabletools)
+
+runs_ts <- runs |>
+  group_by(product) |>
+  filter(n() >= 40) |>
+  ungroup() |>
+  mutate(log_prod = log(production)) |>
+  select(product, Year, log_prod) |>
+  as_tsibble(key = product, index = Year)
+
+h <- 5
+max_years <- runs_ts |>
+  as_tibble() |>
+  group_by(product) |>
+  summarise(max_year = max(Year))
+
+cv_ts <- runs_ts |>
+  stretch_tsibble(.init = 30, .step = 2) |>
+  left_join(max_years, by = "product") |>
+  group_by_key() |>
+  filter(max(Year) <= max_year - h) |>
+  ungroup() |>
+  select(-max_year)
+
+cv_fc <- cv_ts |>
+  model(
+    rw_drift = RW(log_prod ~ drift()),
+    arima = ARIMA(log_prod),
+    ets_damp = ETS(log_prod ~ error("A") + trend("Ad") + season("N"))
+  ) |>
+  forecast(h = h)
+
+accuracy(cv_fc, runs_ts, by = c("product", ".model")) |>
+  select(product, .model, RMSE, MASE) |>
+  mutate(across(where(is.numeric), \(x) round(x, 3))) |>
+  arrange(product, MASE) |>
+  knitr::kable(col.names = c("Product", "Model", "RMSE (log)", "MASE"))
+```
+
+**วิธีอ่าน:** `MASE < 1` หมายถึงแบบจำลองพยากรณ์ได้ดีกว่า naive benchmark และ `RMSE` บนสเกล log ระดับ 0.10 หมายถึงคลาดเคลื่อนประมาณ 10% ถ้า `RW drift` ชนะ `ARIMA/ETS` แสดงว่าอนุกรมนั้นมีโครงสร้างให้แบบจำลองจับได้น้อย (หมายเหตุ: หากคำนวณช้า สามารถเพิ่ม `.step` เป็น 3–5 ได้)
+
+### 6.10 Sensitivity Analysis: ข้อสรุปยังเหมือนเดิมไหม
+
+```{r}
+#| label: sensitivity
+
+spec_growth <- function(df, label) {
+  df |>
+    group_by(product) |>
+    filter(n() >= 10) |>
+    summarise(
+      growth = round(
+        (exp(coef(lm(log(production) ~ Year))[["Year"]]) - 1) * 100,
+        2
+      ),
+      .groups = "drop"
+    ) |>
+    mutate(spec = label)
+}
+
+sensitivity <- bind_rows(
+  spec_growth(model_df, "All years"),
+  spec_growth(filter(model_df, !between(Year, 1949, 1952)), "Excl. 1949–1952"),
+  spec_growth(
+    filter(model_df, !between(Year, 1915, 1919), !between(Year, 1940, 1947)),
+    "Excl. war years"
+  ),
+  spec_growth(filter(model_df, Year >= 1951), "Calendar era only")
+) |>
+  pivot_wider(names_from = spec, values_from = growth)
+
+knitr::kable(sensitivity)
+
+# Is the product ranking stable across specifications?
+sensitivity |>
+  select(-product) |>
+  cor(method = "spearman", use = "pairwise.complete.obs") |>
+  round(2) |>
+  knitr::kable()
+```
+
+**วิธีอ่าน:** ถ้า Spearman ระหว่างแต่ละ specification สูงกว่า 0.8 แปลว่าการจัดอันดับว่าสินค้าใดโตเร็วกว่ามีความทนทาน (robust) ถ้าต่ำ ข้อสรุปขึ้นกับว่ารวมช่วงปีใด ซึ่งต้องเขียนเตือนไว้ในบทความ
+
+---
+
+## 7. กรอบการตีความข้อมูลจาก `food_beverages.csv`
+
+| ตัวแปร / ตัวชี้วัด | หน่วยหรือนิยามใน Data Dictionary | ข้อควรระวังในการวิเคราะห์ |
+| --- | --- | --- |
+| **`Year`** | ปีงบประมาณ (1871–1950) และปีปฏิทิน (1951+) | รอยต่อ 1950–1951 อาจมีช่วงซ้อนทับหรือขาดครึ่งปี ห้ามตีความจุดเปลี่ยนเชิงบัญชีเป็นแรงกระแทกทางเศรษฐกิจทันที |
+| **`Sugar` vs. `Glucose` / `Seed_oil`** | **`Sugar`** เป็น `tons` ส่วน **`Glucose`**, **`Coffee_substitute`**, **`Seed_oil`** เป็น `quintals` | แปลง `Sugar * 10` เพื่อเทียบน้ำหนักในหน่วย `quintals` ได้ แต่ห้ามเทียบข้ามกลุ่มกับ **`Beer`** หรือ **`Ethyl_alcohol_*`** |
+| **`cagr_pct`** | อัตราเติบโตทบต้นต่อปีระหว่างปีแรกถึงปีล่าสุดที่มีค่า > 0 | ยุติธรรมกว่าเปอร์เซ็นต์รวมเมื่อแต่ละสินค้ามีจำนวนปีไม่เท่ากัน แต่ยังไวต่อค่าเริ่มต้นและค่าปลายทาง |
+| **`cv_pct`** | สัมประสิทธิ์ความผันผวนบนระดับการผลิตดิบ (`sd / mean * 100`) | ปนผลของแนวโน้มระยะยาวในสินค้าที่โตหลายสิบเท่า จึงควรใช้ SD ของ `diff(log(y))` วัดความผันผวนแทน |
+| **SD ของ `diff(log(y))`** | ความผันผวนรายปีที่ไม่ขึ้นกับแนวโน้มและหน่วย | ต้องตัดปี 1951 ออก เพราะรวมผลของการเปลี่ยนรอบบัญชี |
+| **`p (HAC)`** | p-value ที่ปรับแก้ autocorrelation แล้ว (Newey–West) | ยังสมมติว่าแบบจำลองแนวโน้มถูกต้อง |
+| **Break years + 95% CI** | จุดเปลี่ยนที่ข้อมูลเลือกเอง (Bai–Perron) | เป็นจุดเริ่มต้นของสมมติฐาน ยังไม่ใช่สาเหตุ |
+| **`p (Holm)` / `p (BY)`** | p-value ของสหสัมพันธ์ที่ปรับการทดสอบหลายคู่แล้ว (BY รองรับความสัมพันธ์แบบใดก็ได้) | แต่ละคู่มีจำนวนปีไม่เท่ากัน จึงต้องอ่านคู่กับ N |
+| **MASE** | ความแม่นยำการพยากรณ์เทียบกับ naive benchmark (Rolling-origin) | ใช้ประเมินโครงสร้างของข้อมูล ไม่ใช่พยากรณ์ปัจจุบัน |
+
+---
+
+## 8. แนวทางการนำไปใช้และลำดับการสรุปผลที่แนะนำ
+
+1. **Data Governance สำหรับข้อมูลเกษตรและอุตสาหกรรม (บทเรียนหลัก):**
+   กรณีของ `food_beverages.csv` ที่มีทั้ง `tons`, `quintals`, `hectolitres`, `Ettanidro` และมีการเปลี่ยนรอบปี (Fiscal vs. Calendar) สะท้อนว่าทุกชุดข้อมูลระยะยาว—รวมถึงข้อมูลไทยอย่าง**ปีการผลิตอ้อยและน้ำตาล** หรือข้อมูล**สำนักงานเศรษฐกิจการเกษตร (สศก.)** ที่ปนกันระหว่างตัน ไร่ และ กก./ไร่—จำเป็นต้องระบุ **หน่วยวัด** และ **นิยามรอบเวลา** ใน Data Dictionary ให้ชัดเจนก่อนนำไปคำนวณหรือเชื่อมตาราง
+2. **การตั้งสมมติฐานโครงสร้างอุตสาหกรรมในอดีต (ไม่ใช่การสรุปสาเหตุเดียว):**
+   สถิติประวัติศาสตร์ระดับประเทศเหมาะสำหรับสำรวจว่าผลิตภัณฑ์ใดขยายตัวเร็วกว่าค่าเฉลี่ยในช่วงหลังปี 1951 หรือช่วงสงคราม เพื่อใช้ตั้ง**สมมติฐาน**ก่อนนำไปตรวจสอบร่วมกับหลักฐานทางประวัติศาสตร์หรือวิธีทดสอบจุดเปลี่ยนเชิงโครงสร้าง
+3. **หลักความทนทานในการรายงานผล (Robustness Principle):**
+   **ถ้าผลจากวิธีที่ทนทาน 2 วิธีขึ้นไปไม่สอดคล้องกัน ให้รายงานว่าผลยังไม่ชัดเจน อย่าเลือกรายงานเฉพาะผลที่ต้องการ** เช่น ระหว่าง Newey–West HAC กับ Quadratic Spectral kernel, ระหว่าง Holm กับ BY หรือระหว่าง Block Bootstrap ที่มีขนาด block ต่างกัน
