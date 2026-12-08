@@ -1,0 +1,355 @@
+---
+title: "tidyTuesday EP.8: ทดสอบการไล่ทันของผลผลิตพืชทั่วโลกด้วย Beta-Convergence"
+date: 2026-12-08
+description: "ใช้ข้อมูลผลผลิตพืช FAO ปี 1961–2018 (TidyTuesday 2020-09-01) ทดสอบว่าประเทศที่ผลผลิตต่ำไล่ทันประเทศผลผลิตสูงหรือไม่ พบว่าในรูปอัตราเติบโตสัมพัทธ์ข้าวและข้าวสาลีมีการไล่ทันเล็กน้อย แต่ในรูป t/ha ต่อปี ประเทศผลผลิตสูงได้เพิ่มมากกว่า ช่องว่างสัมบูรณ์จึงไม่แคบลง"
+categories: [r, tidytuesday, agriculture, regression, data-visualization]
+draft: false
+---
+
+**tidyTuesday EP.8** ใช้ชุดข้อมูล **Global Crop Yields** ของ TidyTuesday ประจำวันที่ 2020-09-01 (ที่มา: Our World in Data จากข้อมูล FAO) ผลผลิตเฉลี่ยรายประเทศ หน่วยตันต่อเฮกตาร์ (t/ha) ปี 1961–2018
+
+คำถามคือ **ประเทศที่ผลผลิตต่ำเริ่มต้นไล่ทันประเทศที่ผลผลิตสูงจริงหรือไม่ และคำตอบเปลี่ยนไปอย่างไรเมื่อวัดช่องว่างคนละแบบ**
+
+---
+
+## 1. ข้อมูล
+
+```{r}
+#| label: setup-data
+#| message: false
+#| warning: false
+library(tidyverse)
+
+url <- "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-09-01/key_crop_yields.csv"
+
+crops_raw <- read_csv(url, show_col_types = FALSE) |>
+  rename_with(\(x) {
+    x |>
+      str_remove(" \\(tonnes per hectare\\)") |>
+      str_to_lower() |>
+      str_replace_all(" ", "_")
+  })
+
+crops_long <- crops_raw |>
+  pivot_longer(wheat:bananas, names_to = "crop", values_to = "yield") |>
+  drop_na(yield)
+
+glimpse(crops_long)
+```
+
+::: {.callout-warning}
+### ข้อควรระวัง: คอลัมน์ `entity` ปนทั้งประเทศ ทวีป และกลุ่มประเทศ
+`entity` มี 249 ค่า ประกอบด้วยประเทศ 214 แห่ง (มี `code` 3 ตัวอักษร) กับกลุ่มอีก 35 ค่า เช่น `Africa`, `Asia`, `European Union`, `Least Developed Countries` ที่ `code` เป็น `NA` ถ้านำทุกแถวมาเฉลี่ยหรือถดถอยรวมกัน ประเทศหนึ่งจะถูกนับซ้ำในทวีปและกลุ่มที่มันอยู่ด้วย
+:::
+
+ตัวอย่างผลกระทบ: ข้าวปี 2018 มี 150 แถวถ้าไม่กรอง แต่มีเพียง 120 แถวที่เป็นประเทศจริง
+
+```{r}
+#| label: double-count
+crops_long |>
+  filter(crop == "rice", year == 2018) |>
+  summarise(
+    rows_all = n(),
+    rows_country = sum(!is.na(code)),
+    mean_all = mean(yield),
+    mean_country = mean(yield[!is.na(code)])
+  ) |>
+  mutate(across(starts_with("mean"), \(x) round(x, 2))) |>
+  knitr::kable()
+```
+
+กรองด้วย `!is.na(code)` ก่อนเสมอ ผลข้างเคียงคือประเทศที่ยุบหรือเปลี่ยนเขตแดน เช่น `Sudan (former)` และ `Ethiopia PDR` มี `code` เป็น `NA` ด้วย และหลุดไปพร้อมกัน ซึ่งไม่เป็นปัญหาต่อการวิเคราะห์ถัดไป เพราะต้องใช้เฉพาะประเทศที่มีข้อมูลครบทุกปีอยู่แล้ว
+
+---
+
+## 2. เตรียมข้อมูลวิเคราะห์
+
+เลือก 3 พืชหลัก (ข้าว ข้าวสาลี ข้าวโพด) และใช้เฉพาะประเทศที่มีข้อมูลครบ 58 ปี (1961–2018) เพื่อให้ทุกประเทศถูกเปรียบเทียบบนช่วงเวลาเดียวกัน
+
+```{r}
+#| label: prep
+crop_labels <- c(rice = "ข้าว", wheat = "ข้าวสาลี", maize = "ข้าวโพด")
+
+panel <- crops_long |>
+  filter(!is.na(code), crop %in% names(crop_labels)) |>
+  add_count(entity, crop, name = "n_years") |>
+  filter(n_years == max(n_years)) |>
+  mutate(crop = factor(crop, levels = names(crop_labels)))
+
+panel |>
+  distinct(crop, entity) |>
+  count(crop, name = "n_countries") |>
+  knitr::kable()
+```
+
+แต่ละประเทศ-พืชสรุปเป็น 4 ค่า:
+
+- `y0`: ผลผลิตเฉลี่ยปี 1961–1963 (ใช้ค่าเฉลี่ย 3 ปีเพื่อลดความคลาดเคลื่อนของปีเดียว)
+- `rel_gain`: อัตราเติบโตสัมพัทธ์ต่อปี (%) จากความชันของ `lm(log(yield) ~ year)`
+- `abs_gain`: ผลผลิตที่เพิ่มต่อปี (t/ha/ปี) จากความชันของ `lm(yield ~ year)`
+- `y1`: ผลผลิตเฉลี่ยปี 2016–2018 ไว้ดูผลลัพธ์ปลายทาง
+
+```{r}
+#| label: country-trends
+country_trends <- panel |>
+  group_by(crop, entity) |>
+  summarise(
+    y0 = mean(yield[year <= 1963]),
+    y1 = mean(yield[year >= 2016]),
+    abs_gain = coef(lm(yield ~ year))[["year"]],
+    rel_gain = coef(lm(log(yield) ~ year))[["year"]] * 100,
+    .groups = "drop"
+  ) |>
+  mutate(log_y0 = log(y0))
+
+country_trends |>
+  group_by(crop) |>
+  summarise(
+    median_y0 = median(y0),
+    median_y1 = median(y1),
+    median_abs_gain = median(abs_gain),
+    median_rel_gain = median(rel_gain)
+  ) |>
+  mutate(across(where(is.numeric), \(x) round(x, 2))) |>
+  knitr::kable(
+    col.names = c(
+      "พืช",
+      "y0 (t/ha)",
+      "y1 (t/ha)",
+      "gain (t/ha/ปี)",
+      "gain (%/ปี)"
+    )
+  )
+```
+
+---
+
+## 3. Beta-convergence: ผลผลิตเริ่มต้นต่ำโตเร็วกว่าหรือไม่
+
+Beta-convergence ถดถอยอัตราเติบโตกับ $\log(\text{ผลผลิตเริ่มต้น})$
+
+$$
+g_i = \alpha + \beta \log(y_{i,0}) + \varepsilon_i
+$$
+
+ถ้า $\beta < 0$ ประเทศที่เริ่มต่ำโตเร็วกว่า (ไล่ทัน) ถ้า $\beta > 0$ ประเทศที่เริ่มสูงยิ่งทิ้งห่าง รันสองครั้งด้วยตัวแปรตาม `rel_gain` และ `abs_gain`
+
+```{r}
+#| label: beta-models
+fit_beta <- function(data, response) {
+  data |>
+    group_by(crop) |>
+    group_modify(\(d, key) {
+      fit <- lm(reformulate("log_y0", response), data = d)
+      broom::tidy(fit, conf.int = TRUE) |>
+        filter(term == "log_y0")
+    }) |>
+    ungroup() |>
+    mutate(
+      response = response,
+      per_doubling = estimate * log(2)
+    )
+}
+
+beta_tbl <- bind_rows(
+  fit_beta(country_trends, "rel_gain"),
+  fit_beta(country_trends, "abs_gain")
+)
+
+beta_tbl |>
+  transmute(
+    crop_th = crop_labels[as.character(crop)],
+    outcome = if_else(response == "rel_gain", "% ต่อปี", "t/ha ต่อปี"),
+    beta = round(estimate, 3),
+    ci = str_c("[", round(conf.low, 3), ", ", round(conf.high, 3), "]"),
+    p = format.pval(p.value, digits = 2, eps = 0.001),
+    per_doubling = round(per_doubling, 3)
+  ) |>
+  knitr::kable(
+    col.names = c(
+      "พืช",
+      "ตัวแปรตาม",
+      "beta",
+      "95% CI",
+      "p-value",
+      "ต่อผลผลิตเริ่มต้นเพิ่ม 2 เท่า"
+    )
+  )
+```
+
+อ่านผล:
+
+- **อัตราเติบโตสัมพัทธ์ (% ต่อปี)**: $\beta$ ติดลบทั้ง 3 พืช แต่มีนัยสำคัญเฉพาะข้าว ($p = 0.02$) และข้าวสาลี ($p = 0.008$) ประเทศที่เริ่มต้นสูงกว่า 2 เท่าโตช้าลงประมาณ 0.3 จุดเปอร์เซ็นต์ต่อปี ข้าวโพดไม่มีหลักฐานของการไล่ทัน ($p = 0.25$)
+- **ผลผลิตที่เพิ่มต่อปี (t/ha ต่อปี)**: $\beta$ เป็นบวกและมีนัยสำคัญทั้ง 3 พืช ประเทศที่เริ่มต้นสูงกว่า 2 เท่าเพิ่ม t/ha ต่อปีมากกว่า เช่น ข้าวโพดเพิ่มอีกราว 0.03 t/ha ต่อปี
+
+สองข้อสรุปไม่ขัดกัน $y = y_0 e^{gt}$ เมื่อ $y_0$ สูงกว่า อัตราเติบโตเท่ากันก็ให้ t/ha ต่อปีมากกว่าอยู่แล้ว การลดลงของอัตราเติบโตสัมพัทธ์จึงไม่พอที่จะทำให้ช่องว่างสัมบูรณ์แคบลง
+
+```{r}
+#| label: plot-beta
+#| message: false
+#| warning: false
+#| fig-width: 9
+#| fig-height: 6.5
+#| fig-alt: "กราฟกระจาย 2 แถว 3 คอลัมน์ แถวบนแกน Y คืออัตราเติบโตสัมพัทธ์ต่อปี แถวล่างแกน Y คือ t/ha ที่เพิ่มต่อปี แกน X คือผลผลิตเริ่มต้นปี 1961–1963 สเกลลอการิทึม แยกคอลัมน์ตามข้าว ข้าวสาลี ข้าวโพด เส้นถดถอยในแถวบนลาดลงเล็กน้อยสำหรับข้าวและข้าวสาลี ส่วนแถวล่างลาดขึ้นทั้งสามพืช จุดสีแดงคือประเทศไทย"
+plot_df <- country_trends |>
+  pivot_longer(
+    c(rel_gain, abs_gain),
+    names_to = "metric",
+    values_to = "gain"
+  ) |>
+  mutate(
+    metric = factor(
+      metric,
+      levels = c("rel_gain", "abs_gain"),
+      labels = c("อัตราเติบโตสัมพัทธ์ (% ต่อปี)", "ผลผลิตที่เพิ่ม (t/ha ต่อปี)")
+    ),
+    crop_th = factor(crop_labels[as.character(crop)], levels = crop_labels)
+  )
+
+thailand <- plot_df |> filter(entity == "Thailand")
+
+ggplot(plot_df, aes(y0, gain)) +
+  geom_hline(yintercept = 0, color = "grey70", linewidth = 0.4) +
+  geom_point(color = "#1f78b4", alpha = 0.5, size = 1.6) +
+  geom_smooth(
+    method = "lm",
+    formula = y ~ x,
+    color = "#111827",
+    linewidth = 0.8
+  ) +
+  geom_point(data = thailand, color = "#e31a1c", size = 3) +
+  geom_text(
+    data = thailand,
+    label = "ไทย",
+    color = "#e31a1c",
+    vjust = -1,
+    family = "IBM Plex Sans Thai Looped",
+    fontface = "bold"
+  ) +
+  scale_x_log10() +
+  facet_grid(metric ~ crop_th, scales = "free_y", switch = "y") +
+  labs(
+    title = "ไล่ทันในแง่ % แต่ไม่ใช่ในแง่ t/ha",
+    subtitle = "แต่ละจุดคือหนึ่งประเทศ  |  เส้นดำ = เส้นถดถอย  |  จุดแดง = ไทย",
+    x = "ผลผลิตเริ่มต้น 1961–1963 (t/ha, สเกล log)",
+    y = NULL,
+    caption = "ที่มา: TidyTuesday 2020-09-01 (Our World in Data / FAO)"
+  ) +
+  theme_minimal(base_size = 12, base_family = "IBM Plex Sans Thai Looped") +
+  theme(
+    plot.title = element_text(face = "bold"),
+    strip.text = element_text(face = "bold"),
+    strip.placement = "outside",
+    panel.grid.minor = element_blank()
+  )
+```
+
+---
+
+## 4. Sigma-convergence: ความกระจายระหว่างประเทศลดลงหรือไม่
+
+Beta-convergence ที่เป็นลบเป็นเงื่อนไขที่จำเป็นแต่ยังไม่พอสำหรับการแคบลงของความกระจาย เพราะความผันผวนเฉพาะประเทศอาจดันความกระจายให้กว้างขึ้นเอง วัดโดยตรงด้วย SD ของ $\log(\text{yield})$ ระหว่างประเทศในแต่ละปี
+
+```{r}
+#| label: sigma
+sigma_df <- panel |>
+  group_by(crop, year) |>
+  summarise(sd_log = sd(log(yield)), .groups = "drop")
+
+sigma_df |>
+  filter(year %in% c(1961, 1990, 2018)) |>
+  pivot_wider(names_from = year, values_from = sd_log) |>
+  mutate(crop = crop_labels[as.character(crop)]) |>
+  mutate(across(where(is.numeric), \(x) round(x, 2))) |>
+  knitr::kable(col.names = c("พืช", "1961", "1990", "2018"))
+```
+
+```{r}
+#| label: plot-sigma
+#| fig-width: 8
+#| fig-height: 4.5
+#| fig-alt: "กราฟเส้นแสดง SD ของ log ผลผลิตระหว่างประเทศ ปี 1961–2018 ของข้าว ข้าวสาลี และข้าวโพด ข้าวโพดเพิ่มจากราว 0.6 เป็นราว 0.9 ข้าวเพิ่มเล็กน้อย ข้าวสาลีค่อนข้างคงที่"
+ggplot(sigma_df, aes(year, sd_log, color = crop)) +
+  geom_line(linewidth = 1) +
+  scale_color_manual(
+    values = c(rice = "#1f78b4", wheat = "#ff7f00", maize = "#33a02c"),
+    labels = crop_labels
+  ) +
+  labs(
+    title = "ความกระจายของผลผลิตระหว่างประเทศไม่แคบลง",
+    subtitle = "SD ของ log(t/ha) ระหว่างประเทศที่มีข้อมูลครบ 58 ปี",
+    x = NULL,
+    y = "SD ของ log(yield)",
+    color = NULL,
+    caption = "ที่มา: TidyTuesday 2020-09-01 (Our World in Data / FAO)"
+  ) +
+  theme_minimal(base_size = 12, base_family = "IBM Plex Sans Thai Looped") +
+  theme(
+    plot.title = element_text(face = "bold"),
+    legend.position = "top",
+    panel.grid.minor = element_blank()
+  )
+```
+
+ข้าวโพดมีความกระจายเพิ่มจาก 0.60 เป็น 0.92 ข้าวเพิ่มจาก 0.59 เป็น 0.66 และข้าวสาลีเกือบคงที่ (0.64 เป็น 0.62) ไม่มีพืชใดที่ความกระจายลดลงชัดเจน แม้ข้าวและข้าวสาลีจะมี $\beta$ ติดลบ
+
+---
+
+## 5. ประเทศไทย
+
+```{r}
+#| label: thailand
+country_trends |>
+  group_by(crop) |>
+  mutate(
+    rank_rel = min_rank(desc(rel_gain)),
+    n_country = n()
+  ) |>
+  ungroup() |>
+  filter(entity == "Thailand") |>
+  transmute(
+    crop_th = crop_labels[as.character(crop)],
+    y0 = round(y0, 2),
+    y1 = round(y1, 2),
+    gain = round(rel_gain, 2),
+    rank_txt = str_c(rank_rel, " จาก ", n_country)
+  ) |>
+  knitr::kable(
+    col.names = c(
+      "พืช",
+      "y0 (t/ha)",
+      "y1 (t/ha)",
+      "gain (%/ปี)",
+      "อันดับ gain (%)"
+    )
+  )
+```
+
+ข้าวไทยเพิ่มจาก 1.75 เป็น 3.04 t/ha (1.2% ต่อปี) ต่ำกว่ามัธยฐานของ 100 ประเทศเล็กน้อย (1.24% ต่อปี) ขณะที่กลุ่มไล่ทันเร็ว เช่น ลาวและเบนินโตเกิน 3% ต่อปีจากฐานต่ำกว่า 1 t/ha
+
+---
+
+## 6. ข้อสรุป
+
+1. กรอง `!is.na(code)` ก่อนวิเคราะห์ข้อมูลชุดนี้เสมอ มิฉะนั้นประเทศจะถูกนับซ้ำในทวีปและกลุ่มประเทศ
+2. ข้อสรุปเรื่อง "ไล่ทัน" ขึ้นกับสเกล: ข้าวและข้าวสาลีมี Beta-convergence ในรูป % ต่อปี แต่ในรูป t/ha ต่อปี ประเทศผลผลิตสูงเพิ่มได้มากกว่าในทั้ง 3 พืช
+3. SD ของ log yield ระหว่างประเทศไม่ลดลงในพืชใดเลย การไล่ทันที่พบจึงอ่อนเกินกว่าจะแคบช่องว่างโดยรวมได้
+4. ใช้ค่าเฉลี่ย 3 ปีเป็นฐานเพื่อลดผลของความคลาดเคลื่อนปีเดียว (ซึ่งทำให้ Beta ดูติดลบเกินจริง) แต่ไม่ได้ขจัดทั้งหมด ผลของข้าวและข้าวสาลีจึงควรอ่านเป็นหลักฐานเบื้องต้น
+5. โมเดลนี้เป็นความสัมพันธ์เชิงสังเกต ไม่ได้ระบุสาเหตุ เช่น พันธุ์ ชลประทาน ปุ๋ย หรือนโยบาย
+
+---
+
+## 7. ต่อยอดสำหรับข้าวไทย
+
+ข้อมูลระดับประเทศบอกได้แค่ว่าไทยโตช้ากว่ามัธยฐานเล็กน้อย ยังไม่บอกว่าผลผลิตเพิ่มเพราะอะไรและที่ไหน คำถามถัดไปที่ควรตอบคือ **จังหวัดใดไล่ทัน และเกิดจากชลประทาน ภูมิอากาศ หรือประสิทธิภาพการผลิต** โดยเปลี่ยนหน่วยวิเคราะห์เป็น จังหวัด × ฤดู (นาปี/นาปรัง) × ปี
+
+| คำถาม | วิธีวิเคราะห์ |
+| :--- | :--- |
+| ผลผลิตรวมเพิ่มจากพื้นที่หรือจากผลผลิตต่อไร่ | แยก growth เป็น area effect กับ yield effect |
+| จังหวัดผลผลิตต่ำไล่ทันหรือไม่ แยกนาปีกับนาปรัง | Beta/Sigma-convergence ระดับจังหวัด ทั้ง % และ kg/ไร่ |
+| ฝน ความร้อน ภัยแล้ง กระทบผลผลิตเท่าใด | Fixed-effects panel: `log(yield) ~ จังหวัด + ปี + ภูมิอากาศ` cluster SE ตามจังหวัด |
+| ผลผลิตสูงขึ้นแล้วรายได้สุทธิเพิ่มจริงหรือไม่ | เทียบ yield กับราคาและต้นทุน ไม่ใช้ yield อย่างเดียว |
+
+ข้อควรระวังของข้อมูลชุดนี้: ไม่ควรรวมนาปีกับนาปรัง เพราะผลผลิตและการเข้าถึงน้ำต่างกัน ต้องแยกผลผลิตต่อพื้นที่เพาะปลูกออกจากต่อพื้นที่เก็บเกี่ยว และพื้นที่ชลประทานมักมีดินและตลาดดีอยู่ก่อน จึงตีความผลของชลประทานเป็นเหตุและผลโดยตรงไม่ได้
+
+ข้อมูลรายจังหวัดแบบ machine-readable ครบทั้งประเทศยังหาไม่ได้ในรูปที่ใช้ต่อได้ทันที (ตารางของ OAE และ NSO เผยแพร่เป็น PDF และ XLS) จึงยังไม่ทำส่วนนี้ในตอนนี้
