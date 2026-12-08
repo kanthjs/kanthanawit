@@ -1,0 +1,93 @@
+---
+title: "R Tips 38: อัปเกรด R บน Windows และย้ายแพ็กเกจอย่างถูกวิธี"
+date: 2026-12-08
+description: "แยกแยะการอัปเกรด R ระดับ Patch และ Minor บน Windows เพื่อจัดการ user library และ Rtools อย่างถูกต้อง พร้อมแนวทางสำรอง inventory ของแพ็กเกจ ใช้ renv::restore() และทดสอบโปรเจกต์ก่อนลบ R รุ่นเดิม"
+categories: [r, r-tip, windows, renv, rtools]
+draft: false
+---
+
+การอัปเกรด R บน Windows มักเกิดปัญหาสองอย่างคือ แพ็กเกจที่มี compiled code พังหลังคัดลอกโฟลเดอร์ `win-library` ข้ามเวอร์ชัน หรือกู้คืนแพ็กเกจจาก Bioconductor และ GitHub ไม่ครบเพราะเก็บไว้แค่ชื่อแพ็กเกจเปล่าๆ วิธีแก้คือแยกการอัปเดตระดับ **Patch** กับ **Minor/Major** ออกจากกันตั้งแต่ต้น
+
+---
+
+## 1. หลักแยก Patch กับ Minor / Major
+
+| ประเภทการอัปเดต | ตัวอย่าง | แนวทางจัดการ Library |
+| --- | --- | --- |
+| **Patch** (เลขตัวที่ 3 เปลี่ยน) | `4.6.1 → 4.6.2` | โดยทั่วไปใช้ user library เดิม (`win-library/4.6`) ต่อได้ ไม่ต้องติดตั้งแพ็กเกจใหม่ทั้งหมด |
+| **Minor / Major** (เลขตัวที่ 2 หรือ 1 เปลี่ยน) | `4.6.x → 4.7.x` | ใช้ library ใหม่ตามเวอร์ชันนั้น และติดตั้งแพ็กเกจที่ต้องใช้ใหม่ **ห้าม copy โฟลเดอร์ library ข้ามเวอร์ชัน** |
+
+ตาม [R for Windows FAQ](https://cran.r-project.org/bin/windows/base/rw-FAQ.html) การเปลี่ยน minor หรือ major version จำเป็นต้องแยก library ตามเวอร์ชันและติดตั้งแพ็กเกจใหม่อีกครั้ง เพื่อหลีกเลี่ยงความไม่เข้ากันของไบนารีและ ABI
+
+---
+
+## 2. จุดสำคัญที่ต้องระวังในการย้ายแพ็กเกจและเครื่องมือ
+
+### 2.1 เก็บ Inventory ของแพ็กเกจให้ครบทั้งเวอร์ชันและแหล่งที่มา
+การดึงเฉพาะชื่อแพ็กเกจที่ติดตั้งเองด้วย `installed.packages()` ไม่เพียงพอสำหรับกู้คืนแพ็กเกจจาก Bioconductor หรือ GitHub ให้เหมือนเดิม สำหรับโปรเจกต์สำคัญควรใช้ **`renv.lock`** เป็นหลัก และอาจส่งออก inventory เพิ่มเติมไว้ตรวจสอบดังนี้:
+
+```{r}
+#| label: export-package-inventory
+#| eval: false
+
+ip <- installed.packages(priority = NA_character_)
+fields <- intersect(
+  c(
+    "Package",
+    "Version",
+    "LibPath",
+    "Built",
+    "Repository",
+    "RemoteType",
+    "RemoteHost",
+    "RemoteRepo",
+    "RemoteUsername",
+    "RemoteRef"
+  ),
+  colnames(ip)
+)
+
+write.csv(
+  as.data.frame(ip[, fields, drop = FALSE]),
+  "installed-packages.csv",
+  row.names = FALSE
+)
+```
+
+การใช้ `priority = NA_character_` ช่วยคัดเฉพาะแพ็กเกจที่ผู้ใช้ติดตั้งเอง (ไม่รวม `base` และ `recommended`) ตามเอกสาร [`installed.packages`](https://search.r-project.org/R/refmans/utils/html/installed.packages.html) ทั้งนี้ metadata ที่บันทึกได้อาจไม่ครอบคลุมแหล่งที่มาของแพ็กเกจทุกตัว 100%
+
+### 2.2 การกู้คืนด้วย `pak`, `renv`, `update.packages` และ `BiocManager`
+- **`pak::pkg_install()`**: ใช้ติดตั้งจาก package specs ที่ถูกต้องได้ดี แต่รายชื่อแพ็กเกจเปล่าๆ ไม่สามารถบอกได้ว่าตัวใดมาจาก Bioconductor หรือ GitHub หากใช้แหล่งเหล่านั้นควรระบุ spec ให้ชัดหรือกู้คืนผ่าน `renv`
+- **`renv::restore()`**: เป็นวิธีกู้คืน library ของโปรเจกต์จาก `renv.lock` หลังเปลี่ยนเวอร์ชัน R แต่ไม่ได้รับประกันว่าแพ็กเกจทุกตัวจะคอมไพล์หรือทำงานกับ R รุ่นใหม่ได้ทันที จึงต้องตรวจผล `restore()` และทดสอบโปรเจกต์ทุกครั้ง ([อ้างอิงเอกสาร `renv::restore()`](https://rstudio.github.io/renv/reference/restore.html))
+- **`update.packages(checkBuilt = TRUE)`**: ใช้ตรวจหรืออัปเดตแพ็กเกจที่ build ด้วย R รุ่นเก่าได้ แต่ถ้าเพิ่งเปลี่ยน minor version และ library ใหม่ยังว่าง คำสั่งนี้ไม่ได้ช่วยติดตั้งแพ็กเกจให้ครบ
+- **`BiocManager::valid()`**: ใช้ตรวจความสอดคล้องเมื่อใช้ Bioconductor โดยต้องเลือก Bioconductor release ที่รองรับ R รุ่นนั้นแล้ว
+
+### 2.3 ตรวจเวอร์ชัน Rtools ให้ตรงกับ R รุ่นที่ใช้
+อย่าเดาเลข Rtools จากเลขเวอร์ชัน R โดยตรง เช่น ตามเอกสาร [CRAN: How to install R 4.6 on Windows](https://cran.r-project.org/bin/windows/base/howto-R-4.6.html) **R 4.6 ใช้คู่กับ Rtools45** ควรตรวจหน้า CRAN ตามรุ่นและสถาปัตยกรรมที่ใช้งานจริงทุกครั้ง
+
+### 2.4 การติดตั้งหลายเวอร์ชันคู่ขนาน (`winget` vs. CRAN / `rig`)
+หากต้องการติดตั้ง R รุ่นใหม่ข้างรุ่นเก่า อย่าถือว่า `winget upgrade` จะเก็บรุ่นเก่าไว้เสมอ ควรตรวจสอบพฤติกรรมก่อน หรือใช้ตัวติดตั้งจาก CRAN โดยตรง รวมถึงเครื่องมือจัดการหลายเวอร์ชันอย่าง **`rig`** จากนั้นตรวจเช็กใน IDE (RStudio / Positron / VS Code) ว่ากำลังชี้ไปยัง R executable ตัวใดอยู่
+
+---
+
+## 3. ขั้นตอนที่แนะนำ
+
+### กรณี Patch Update (เช่น `4.6.1 → 4.6.2`)
+1. อัปเดต R แล้วเปิดโปรเจกต์เดิม
+2. ตรวจ `R.version.string` และลองโหลดแพ็กเกจหลักที่ใช้ประจำ
+3. ไม่ต้องย้ายหรือลบ user library เดิม
+
+### กรณี Minor / Major Update (เช่น `4.6.x → 4.7.x`)
+1. สำรอง `renv.lock` หรือส่งออก `installed-packages.csv` ไว้ก่อน
+2. ติดตั้ง R รุ่นใหม่โดยยังเก็บรุ่นเก่าไว้คู่กัน และติดตั้ง Rtools รุ่นที่ CRAN ระบุให้ตรงกัน
+3. เลือก R รุ่นใหม่ใน IDE แล้วรัน `renv::restore()` หรือติดตั้งแพ็กเกจใหม่จากแหล่งที่บันทึกไว้
+4. ทดสอบสคริปต์และแพ็กเกจสำคัญ โดยเฉพาะแพ็กเกจที่มี compiled code (เช่น `sf`, `data.table`, `Rcpp`)
+5. เมื่อมั่นใจว่าทุกโปรเจกต์ทำงานได้ปกติ ค่อยถอนการติดตั้ง R รุ่นเก่า และอัปเดต `PATH`, `.Renviron` หรือการตั้งค่า IDE ที่ยังชี้ไปยังรุ่นเดิม
+
+---
+
+::: {.callout-tip}
+### สรุปสั้นที่สุด
+- **Patch update**: ใช้ user library เดิมต่อได้ตามปกติ
+- **Minor / Major update**: ติดตั้งแพ็กเกจใหม่จาก `renv.lock` หรือ inventory ที่ระบุแหล่งที่มาแทนการ copy โฟลเดอร์ library และทดสอบให้ผ่านก่อนลบ R รุ่นเก่า
+:::
