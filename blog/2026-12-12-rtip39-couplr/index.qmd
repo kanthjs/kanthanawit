@@ -14,7 +14,7 @@ draft: false
 
 ## 1. จุดเด่น
 
-- **หาคู่ที่ระยะห่างรวมน้อยที่สุดทั้งชุด (Global Minimum):** `match_couples()` ให้การจับคู่ที่เหมาะสมที่สุดทั้งกลุ่ม เลือก `memory_mode = "lazy"` หรือ `"implicit"` เพื่อเลี่ยง Distance Matrix เต็มรูปแบบ หรือใช้โหมด `greedy` เมื่อต้องการความเร็วเป็นหลัก
+- **หาคู่ที่ระยะห่างรวมน้อยที่สุดทั้งชุด (Global Minimum):** `match_couples(left, right, vars)` ให้การจับคู่ที่เหมาะสมที่สุดทั้งกลุ่ม เลือก `memory_mode = "lazy"` หรือ `"implicit"` เพื่อเลี่ยง Distance Matrix เต็มรูปแบบ หรือใช้ `method = "greedy"` เมื่อยอมแลกความเหมาะสมที่สุดเพื่อความเร็ว
 - **คุม Caliper, Blocking และ Scaling ในคำสั่งเดียว:** กำหนดระยะห่างสูงสุดด้วย `max_distance` เพดานผลต่างรายตัวแปรด้วย `calipers` จับคู่เฉพาะในกลุ่มย่อยเดียวกันด้วย `block_id` และปรับสเกลด้วย `auto_scale = TRUE` หรือ `scale = "robust"` / `"standardize"` / `"range"`
 - **ตรวจสมดุลและต่อยอดได้:** มี `balance_diagnostics()`, `sensitivity_analysis()` (Rosenbaum bounds), `autoplot()` และ `as_matchit()` เพื่อส่งต่อให้ `cobalt` หรือ `marginaleffects`
 
@@ -45,14 +45,15 @@ control <- data.frame(
 
 # 1. จับคู่ 1-to-1 ที่ระยะห่างรวมน้อยที่สุด โดยบังคับให้จับคู่ภายใน site เดียวกัน
 res <- match_couples(
-  treated = treated,
-  control = control,
+  left = treated,
+  right = control,
   vars = c("age", "score"),
   block_id = "site",
   auto_scale = TRUE
 )
 
-# 2. รวมตารางที่จับคู่แล้วและตรวจสมดุลของตัวแปรหลังจับคู่
+# 2. ตรวจจำนวนคู่ที่จับได้ (res$pairs) รวมตารางที่จับคู่แล้ว และตรวจสมดุลหลังจับคู่
+nrow(res$pairs)
 paired_df <- join_matched(res, treated, control)
 bal <- balance_diagnostics(res, treated, control, vars = c("age", "score"))
 print(bal)

@@ -14,9 +14,9 @@ draft: false
 
 ## 1. จุดเด่นของ 4.0.0
 
-- **ครอบคลุม Rust และ Shiny App:** นอกจาก R และ C/C++/Fortran แล้ว วัด Coverage ของโค้ด Rust ได้ (ใช้ LLVM source-based coverage, ยังไม่รองรับบน Windows) และวัด Shiny App ได้
+- **ครอบคลุม Rust และ Shiny App:** นอกจาก R และ C/C++/Fortran แล้ว วัด Coverage ของโค้ด Rust ได้ (ใช้ LLVM source-based coverage, ยังไม่รองรับบน Windows) และวัด Shiny App ได้ (แอปในแพ็กเกจรวมอยู่ใน `package_coverage()` ผ่านเทสต์ `shinytest2` ส่วนแอปนอกแพ็กเกจใช้ `shiny_app_coverage()`)
 - **สร้างรายงานเร็วขึ้น:** เขียนตารางรายงาน HTML โดยตรงและปรับการสรุปผล รองรับโปรเจกต์ที่แตก R Process หลายตัวได้เสถียรขึ้น
-- **Branch Coverage (Experimental):** ชี้ว่าบรรทัดที่ถูกรันมีกิ่งไหนที่ยังไม่เคยถูกเลือก และนับเงื่อนไขสม่ำเสมอขึ้นไม่ว่าจะเขียนปีกกาแบบใด
+- **Branch Coverage (Experimental):** เปิดด้วย `options(covr.branch_coverage = TRUE)` เพื่อชี้ว่าบรรทัดที่ถูกรันมีกิ่งไหนที่ยังไม่เคยถูกเลือก และนับเงื่อนไขสม่ำเสมอขึ้นไม่ว่าจะเขียนปีกกาแบบใด
 
 ---
 
@@ -31,6 +31,8 @@ library(covr)
 # 1. วัด coverage ของแพ็กเกจปัจจุบัน (รันในโฟลเดอร์แพ็กเกจที่มี tests/)
 cov <- package_coverage()
 print(cov)
+
+# (ทดลอง) เปิด branch coverage ก่อนวัด: options(covr.branch_coverage = TRUE)
 
 # 2. สร้างรายงาน HTML แบบ interactive
 # report(cov)
