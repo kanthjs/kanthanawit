@@ -1,14 +1,14 @@
 ---
-title: "R Tips 42: วัด Test Coverage ของ R, C/C++, Rust และ Shiny ด้วย covr 4.0.0"
+title: "R Tips 42: วัด Test Coverage ของ R, C/C++, Rust และ Shiny ด้วย covr 4.x"
 date: 2026-12-12
-description: "covr 4.0.0 วัด Test Coverage ได้ทั้งโค้ด R, C/C++/Fortran, Rust และ Shiny App ในรายงานเดียว สร้างรายงานเร็วขึ้น และมี Branch Coverage (Experimental) ชี้กิ่งเงื่อนไขที่เทสต์ยังไม่เคยรัน"
+description: "covr 4.0.0 (ล่าสุดบน CRAN คือ 4.1.0) วัด Test Coverage ได้ทั้งโค้ด R, C/C++/Fortran, Rust และ Shiny App ในรายงานเดียว สร้างรายงานเร็วขึ้น และมี Branch Coverage (Experimental) ชี้กิ่งเงื่อนไขที่เทสต์ยังไม่เคยรัน"
 categories: [r, r-tip, testing, covr]
 draft: false
 ---
 
 เทสต์ที่เขียนไว้ครอบคลุมเส้นทางเงื่อนไข (`if`/`else`) จริงหรือไม่ และส่วนที่เป็นโค้ดภาษาอื่นหรือ Shiny App ถูกทดสอบครบหรือยัง เป็นคำถามที่ตอบไม่ได้ถ้าไม่วัด Coverage ส่วนในรุ่นก่อนหน้า โปรเจกต์ใหญ่หรือโค้ดที่แตก Child Process มักสร้างรายงานช้าหรือติดขัด
 
-**`covr` 4.0.0** (`r-lib/covr`) ปรับปรุงทั้งความเร็ว ความแม่นยำในการนับบรรทัดและเงื่อนไข และการรองรับภาษาหรือบริบทใหม่
+**`covr` 4.0.0** (`r-lib/covr`, ออก 16 พ.ย. 2026) ปรับปรุงทั้งความเร็ว ความแม่นยำในการนับบรรทัดและเงื่อนไข และการรองรับภาษาหรือบริบทใหม่
 
 ---
 
@@ -17,6 +17,10 @@ draft: false
 - **ครอบคลุม Rust และ Shiny App:** นอกจาก R และ C/C++/Fortran แล้ว วัด Coverage ของโค้ด Rust ได้ (ใช้ LLVM source-based coverage, ยังไม่รองรับบน Windows) และวัด Shiny App ได้ (แอปในแพ็กเกจรวมอยู่ใน `package_coverage()` ผ่านเทสต์ `shinytest2` ส่วนแอปนอกแพ็กเกจใช้ `shiny_app_coverage()`)
 - **สร้างรายงานเร็วขึ้น:** เขียนตารางรายงาน HTML โดยตรงและปรับการสรุปผล รองรับโปรเจกต์ที่แตก R Process หลายตัวได้เสถียรขึ้น
 - **Branch Coverage (Experimental):** เปิดด้วย `options(covr.branch_coverage = TRUE)` เพื่อชี้ว่าบรรทัดที่ถูกรันมีกิ่งไหนที่ยังไม่เคยถูกเลือก และนับเงื่อนไขสม่ำเสมอขึ้นไม่ว่าจะเขียนปีกกาแบบใด
+
+**อัปเดต 4.1.0 (CRAN, 1 ธ.ค. 2026):** แก้ปัญหาเทสต์ล้มเหลวและ NOTE ใน CRAN check ของ 4.0.0 และเพิ่มความสามารถใหม่ เช่น วัดหลายแพ็กเกจพร้อมกัน (เช่น monorepo) ด้วย `package_coverage()` ที่รับหลาย `path` และวัดแพ็กเกจที่ติดตั้งแล้วซึ่งรันโดยระบบอื่นผ่าน `instrument_packages()` / `trace_coverage()`
+
+**ข้อควรระวังเมื่อใช้ 4.1.0:** ตัวแปรสภาพแวดล้อมสำหรับกำหนดโฟลเดอร์เก็บไฟล์ trace เปลี่ยนเป็น `COVR_TRACE_DIR` (ไม่อ่าน `COVERAGE_DIR` แล้ว) และเงื่อนไขที่ซ้อนใน subset เช่น `x[if (i) 1 else 2]` ถูกนับแยกกิ่งแล้ว
 
 ---
 
@@ -47,7 +51,7 @@ percent_coverage(file_cov)
 
 ::: {.callout-warning}
 ### ข้อควรระวัง
-`covr 4.0.0` ต้องใช้ R >= 4.1.0 และมีการเปลี่ยนพฤติกรรมจาก 3.6.5 เล็กน้อย เช่น วิธีนับเงื่อนไข และยังไม่รองรับ Rust coverage บน Windows ควรทดสอบบน Branch หรือ CI ก่อนอัปเกรดในโปรเจกต์ใหญ่
+`covr` 4.x ต้องใช้ R >= 4.1.0 และมีการเปลี่ยนพฤติกรรมจาก 3.6.5 เล็กน้อย เช่น วิธีนับเงื่อนไข และยังไม่รองรับ Rust coverage บน Windows ควรทดสอบบน Branch หรือ CI ก่อนอัปเกรดในโปรเจกต์ใหญ่
 :::
 
 ---
@@ -55,4 +59,5 @@ percent_coverage(file_cov)
 ## แหล่งติดตามเพิ่มเติม
 
 - [r-lib/covr](https://github.com/r-lib/covr) — ซอร์สโค้ด คู่มือ และตัวอย่างการวัด Test Coverage
-- [covr 4.0.0](https://www.jimhester.com/post/covr-4-0-0/) — บทความสรุปการเปลี่ยนแปลงและฟีเจอร์ใหม่
+- [covr 4.0.0 (บทความประกาศ)](https://www.jimhester.com/post/covr-4-0-0/) — บทความสรุปการเปลี่ยนแปลงและฟีเจอร์ใหม่
+- [NEWS ของ covr](https://github.com/r-lib/covr/blob/main/NEWS.md) — บันทึกการเปลี่ยนแปลงรวม 4.1.0
