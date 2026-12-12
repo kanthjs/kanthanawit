@@ -1,0 +1,58 @@
+---
+title: "R Tips 41: คุมลำดับการแมป Aesthetic ใน ggplot2 ด้วย stage()"
+date: 2026-12-12
+description: "stage() แยกการแมป Aesthetic เป็น start (ก่อน Stat), after_stat (หลัง Stat) และ after_scale (หลัง Scale) ใน Layer เดียว ช่วยให้ปรับสี ความโปร่งใส หรือค่าจาก Stat ได้โดยไม่ต้องสรุปข้อมูลแยกหรือซ้อน Layer"
+categories: [r, r-tip, ggplot2, visualization]
+draft: false
+---
+
+ใน `ggplot2` ค่า Aesthetic ถูกประเมินเป็น 3 ช่วง คือ **ก่อน Stat** (`start`), **หลัง Stat** (`after_stat`) และ **หลัง Scale** (`after_scale`) เมื่อต้องการ เช่น ใช้ตัวแปรเดิมแบ่งสี แล้วปรับความโปร่งใสของสีที่ผ่าน Scale แล้ว มักลงเอยด้วยการซ้อน Layer หรือสรุปตารางแยกก่อนพล็อต
+
+**`stage()`** รวมการแมปทั้ง 3 ช่วงไว้ใน Aesthetic เดียว: `stage(start, after_stat, after_scale)`
+
+---
+
+## 1. จุดเด่น
+
+- **ปรับสีหลัง Scale ได้ใน Layer เดียว:** `after_scale = alpha(fill, 0.4)` ทำให้ขอบใช้สีเต็ม แต่พื้นโปร่งแสง โดยยังใช้ Scale สีตามปกติ
+- **ใช้ค่าที่ Stat คำนวณให้ได้ทันที:** เช่น `after_stat(count)` หรือ `after_stat(density)` ไม่ต้อง `summarise()` แยก
+- **อ่านง่ายกว่าการซ้อน Layer:** ระบุชัดว่าค่าไหนใช้ช่วงไหนของการประเมิน
+
+---
+
+## 2. ตัวอย่างการใช้งานเบื้องต้น
+
+```{r}
+#| eval: false
+library(ggplot2)
+
+set.seed(123)
+df <- data.frame(
+  group = rep(c("แปลง A", "แปลง B"), each = 120),
+  yield_val = c(rnorm(120, mean = 780, sd = 65), rnorm(120, mean = 835, sd = 50))
+)
+
+# 1. สีเต็มที่ขอบ แต่พื้นโปร่งแสง: ปรับ alpha หลัง scale ด้วย after_scale
+ggplot(df, aes(yield_val, colour = group,
+               fill = stage(group, after_scale = alpha(fill, 0.4)))) +
+  geom_density(linewidth = 0.8) +
+  labs(x = "ผลผลิต (กก./ไร่)", y = "ความหนาแน่น", fill = "แปลง", colour = "แปลง")
+
+# 2. ใช้ค่าหลัง stat: ให้สีเติมตามจำนวนนับในแต่ละ bin
+ggplot(df, aes(yield_val, fill = after_stat(count))) +
+  geom_histogram(bins = 20) +
+  facet_wrap(~group, ncol = 1) +
+  scale_fill_viridis_c(option = "mako")
+```
+
+::: {.callout-warning}
+### ข้อควรระวัง
+ตัวแปรที่ใช้กับ `after_stat()` ขึ้นกับ `stat` ของ Layer นั้น ดูรายชื่อได้ในหัวข้อ *Computed variables* ของเอกสาร `stat_*` และอย่าแมปตัวแปรแยกประเภท (Discrete) ใน `start` ไปเป็นตัวแปรต่อเนื่องใน `after_stat` บน Aesthetic เดียวกัน เพราะ Scale จะขัดกัน
+:::
+
+---
+
+## แหล่งติดตามเพิ่มเติม
+
+- [stage() reference](https://ggplot2.tidyverse.org/reference/stage.html) — เอกสารฟังก์ชัน `stage()` และลำดับการประเมิน Aesthetic
+- [ggplot2: Elegant Graphics for Data Analysis](https://ggplot2-book.org/) — เจาะลึก `after_stat()` และ `after_scale()`

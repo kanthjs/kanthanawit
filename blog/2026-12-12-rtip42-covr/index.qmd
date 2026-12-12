@@ -1,0 +1,56 @@
+---
+title: "R Tips 42: วัด Test Coverage ของ R, C/C++, Rust และ Shiny ด้วย covr 4.0.0"
+date: 2026-12-12
+description: "covr 4.0.0 วัด Test Coverage ได้ทั้งโค้ด R, C/C++/Fortran, Rust และ Shiny App ในรายงานเดียว สร้างรายงานเร็วขึ้น และมี Branch Coverage (Experimental) ชี้กิ่งเงื่อนไขที่เทสต์ยังไม่เคยรัน"
+categories: [r, r-tip, testing, covr]
+draft: false
+---
+
+เทสต์ที่เขียนไว้ครอบคลุมเส้นทางเงื่อนไข (`if`/`else`) จริงหรือไม่ และส่วนที่เป็นโค้ดภาษาอื่นหรือ Shiny App ถูกทดสอบครบหรือยัง เป็นคำถามที่ตอบไม่ได้ถ้าไม่วัด Coverage ส่วนในรุ่นก่อนหน้า โปรเจกต์ใหญ่หรือโค้ดที่แตก Child Process มักสร้างรายงานช้าหรือติดขัด
+
+**`covr` 4.0.0** (`r-lib/covr`) ปรับปรุงทั้งความเร็ว ความแม่นยำในการนับบรรทัดและเงื่อนไข และการรองรับภาษาหรือบริบทใหม่
+
+---
+
+## 1. จุดเด่นของ 4.0.0
+
+- **ครอบคลุม Rust และ Shiny App:** นอกจาก R และ C/C++/Fortran แล้ว วัด Coverage ของโค้ด Rust ได้ (ใช้ LLVM source-based coverage, ยังไม่รองรับบน Windows) และวัด Shiny App ได้
+- **สร้างรายงานเร็วขึ้น:** เขียนตารางรายงาน HTML โดยตรงและปรับการสรุปผล รองรับโปรเจกต์ที่แตก R Process หลายตัวได้เสถียรขึ้น
+- **Branch Coverage (Experimental):** ชี้ว่าบรรทัดที่ถูกรันมีกิ่งไหนที่ยังไม่เคยถูกเลือก และนับเงื่อนไขสม่ำเสมอขึ้นไม่ว่าจะเขียนปีกกาแบบใด
+
+---
+
+## 2. ตัวอย่างการใช้งานเบื้องต้น
+
+```{r}
+#| eval: false
+pak::pkg_install("covr")
+
+library(covr)
+
+# 1. วัด coverage ของแพ็กเกจปัจจุบัน (รันในโฟลเดอร์แพ็กเกจที่มี tests/)
+cov <- package_coverage()
+print(cov)
+
+# 2. สร้างรายงาน HTML แบบ interactive
+# report(cov)
+
+# 3. วัด coverage ของสคริปต์เดี่ยว
+file_cov <- file_coverage(
+  source_files = "R/my_helper.R",
+  test_files = "tests/test-my_helper.R"
+)
+percent_coverage(file_cov)
+```
+
+::: {.callout-warning}
+### ข้อควรระวัง
+`covr 4.0.0` ต้องใช้ R >= 4.1.0 และมีการเปลี่ยนพฤติกรรมจาก 3.6.5 เล็กน้อย เช่น วิธีนับเงื่อนไข และยังไม่รองรับ Rust coverage บน Windows ควรทดสอบบน Branch หรือ CI ก่อนอัปเกรดในโปรเจกต์ใหญ่
+:::
+
+---
+
+## แหล่งติดตามเพิ่มเติม
+
+- [r-lib/covr](https://github.com/r-lib/covr) — ซอร์สโค้ด คู่มือ และตัวอย่างการวัด Test Coverage
+- [covr 4.0.0](https://www.jimhester.com/post/covr-4-0-0/) — บทความสรุปการเปลี่ยนแปลงและฟีเจอร์ใหม่

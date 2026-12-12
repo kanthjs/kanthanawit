@@ -1,0 +1,62 @@
+---
+title: "R Tips 40: รันงาน Async และ Parallel อย่างสะอาดด้วย mirai"
+date: 2026-12-12
+description: "mirai แยก Main Process ออกจาก Worker อย่างชัดเจนด้วย daemons() ส่งงานแบบ Non-blocking ด้วย mirai() และกระจายงานร่วมกับ purrr::in_parallel() โดยระบุตัวแปรที่ Worker ต้องใช้ให้ชัด ลดปัญหา Worker หาตัวแปรหรือแพ็กเกจไม่เจอ"
+categories: [r, r-tip, parallel, async, mirai]
+draft: false
+---
+
+การรันวนลูปหลายพารามิเตอร์ ประเมินหลายโมเดล หรือประมวลผลไฟล์หลายชุดพร้อมกันด้วย `for` loop ธรรมดาช้า ส่วน Parallel แบบเดิมมักเจอปัญหา Worker หาตัวแปรหรือแพ็กเกจไม่เจอ และจัดการงานเบื้องหลังได้ยาก
+
+**`mirai`** (`r-lib/mirai`) จัดการ Worker ด้วย `daemons()` ส่งงานแบบ Non-blocking ด้วย `mirai()` และใช้ร่วมกับ `purrr` ผ่าน `in_parallel()` โดยต้องระบุของที่ Worker ต้องใช้อย่างชัดเจน
+
+---
+
+## 1. จุดเด่น
+
+- **แยก Main Process กับ Worker ชัดเจน:** สร้าง Worker ด้วย `daemons()` และคืนทรัพยากรด้วย `daemons(0)` ลดปัญหา Process ค้างหรือแย่งทรัพยากรโดยไม่ตั้งใจ
+- **Asynchronous ไม่บล็อก Session หลัก:** `mirai()` ส่งงานไปรันเบื้องหลัง แล้วตรวจสถานะด้วย `unresolved()` หรือรอผลด้วย `call_mirai()` ในจังหวะที่ต้องการ
+- **ใช้กับ `purrr` ได้ลื่นไหล:** `purrr::map()` ร่วมกับ `in_parallel()` กระจายงานแบบ Parallel โดยส่งตัวแปรที่จำเป็นให้ Worker ผ่านอาร์กิวเมนต์
+
+---
+
+## 2. ตัวอย่างการใช้งานเบื้องต้น
+
+```{r}
+#| eval: false
+library(mirai)
+library(purrr) # in_parallel() ต้องติดตั้งแพ็กเกจ carrier (>= 0.3.0) ด้วย
+
+# 1. เปิด daemon worker 2 ตัว
+daemons(2)
+
+# 2. ส่งงาน asynchronous 1 งาน แล้วตรวจว่าเสร็จหรือยัง
+m <- mirai({
+  Sys.sleep(0.5)
+  sum(1:100)
+})
+unresolved(m) # TRUE ขณะกำลังรัน, FALSE เมื่อพร้อมรับค่า
+call_mirai(m)$data
+
+# 3. กระจายงานหลายรอบแบบ parallel ร่วมกับ purrr
+scale_factor <- 10
+res <- map_dbl(
+  c(2, 4, 6, 8),
+  in_parallel(\(x) x * scale_factor, scale_factor = scale_factor)
+)
+res
+
+# 4. คืนทรัพยากรเมื่อเสร็จงาน
+daemons(0)
+```
+
+::: {.callout-warning}
+### ข้อควรระวัง
+Worker แต่ละตัวเป็นคนละ Process กับ Session หลัก จึงไม่แชร์ Global Environment โดยอัตโนมัติ ต้องส่งออบเจกต์และค่าที่จำเป็นให้ชัดเจน และเรียก `daemons(0)` เมื่อเสร็จงาน (ในฟังก์ชันใช้ `on.exit(daemons(0), add = TRUE)` ได้)
+:::
+
+---
+
+## แหล่งติดตามเพิ่มเติม
+
+- [r-lib/mirai](https://github.com/r-lib/mirai) — ซอร์สโค้ด Vignettes และตัวอย่างการใช้งาน `mirai` กับ `purrr`

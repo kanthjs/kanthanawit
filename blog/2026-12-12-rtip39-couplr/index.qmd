@@ -1,0 +1,71 @@
+---
+title: "R Tips 39: จับคู่ข้อมูลแบบ Global Minimum ด้วย couplr"
+date: 2026-12-12
+description: "couplr แก้ปัญหา Linear Assignment ใน C++ แบบ Exact และ Deterministic เพื่อจับคู่ 2 กลุ่มให้ระยะห่างรวมน้อยที่สุด พร้อมคุม Caliper, Block และเลือกโหมดประหยัด RAM (lazy/implicit) สำหรับข้อมูลใหญ่ รวมถึงตรวจสมดุลหลังจับคู่ได้ทันที"
+categories: [r, r-tip, matching, causal-inference, couplr]
+draft: false
+---
+
+การจับคู่ข้อมูล 2 กลุ่มใน R เช่น กลุ่มทดลองกับกลุ่มควบคุมในงาน Causal Inference, แปลงสำรวจที่ลักษณะใกล้เคียงกัน หรือจับคู่งานกับทรัพยากร มักมีปัญหา 2 อย่าง คือวิธี Greedy หรือจับคู่ทีละแถวให้ระยะห่างรวมไม่ต่ำที่สุด และเมื่อข้อมูลใหญ่ขึ้น การสร้าง Distance Matrix เต็มรูปแบบกินหน่วยความจำมหาศาล
+
+**`couplr`** (`gcol33/couplr`, บน CRAN) ใช้ตัวแก้ปัญหา Linear Assignment Problem (LAP) ที่คำนวณใน C++ แบบ Exact และ Deterministic คือได้ผลเหมือนเดิมทุกครั้งโดยไม่ต้องพึ่ง Random Seed และมีโหมดประหยัดหน่วยความจำสำหรับข้อมูลขนาดใหญ่
+
+---
+
+## 1. จุดเด่น
+
+- **หาคู่ที่ระยะห่างรวมน้อยที่สุดทั้งชุด (Global Minimum):** `match_couples()` ให้การจับคู่ที่เหมาะสมที่สุดทั้งกลุ่ม เลือก `memory_mode = "lazy"` หรือ `"implicit"` เพื่อเลี่ยง Distance Matrix เต็มรูปแบบ หรือใช้โหมด `greedy` เมื่อต้องการความเร็วเป็นหลัก
+- **คุม Caliper, Blocking และ Scaling ในคำสั่งเดียว:** กำหนดระยะห่างสูงสุดด้วย `max_distance` เพดานผลต่างรายตัวแปรด้วย `calipers` จับคู่เฉพาะในกลุ่มย่อยเดียวกันด้วย `block_id` และปรับสเกลด้วย `auto_scale = TRUE` หรือ `scale = "robust"` / `"standardize"` / `"range"`
+- **ตรวจสมดุลและต่อยอดได้:** มี `balance_diagnostics()`, `sensitivity_analysis()` (Rosenbaum bounds), `autoplot()` และ `as_matchit()` เพื่อส่งต่อให้ `cobalt` หรือ `marginaleffects`
+
+---
+
+## 2. ตัวอย่างการใช้งานเบื้องต้น
+
+```{r}
+#| eval: false
+pak::pkg_install("couplr")
+
+library(couplr)
+
+set.seed(42)
+treated <- data.frame(
+  id = paste0("T", 1:25),
+  age = rnorm(25, mean = 45, sd = 8),
+  score = rnorm(25, mean = 72, sd = 10),
+  site = sample(c("A", "B"), 25, replace = TRUE)
+)
+
+control <- data.frame(
+  id = paste0("C", 1:80),
+  age = rnorm(80, mean = 42, sd = 10),
+  score = rnorm(80, mean = 68, sd = 12),
+  site = sample(c("A", "B"), 80, replace = TRUE)
+)
+
+# 1. จับคู่ 1-to-1 ที่ระยะห่างรวมน้อยที่สุด โดยบังคับให้จับคู่ภายใน site เดียวกัน
+res <- match_couples(
+  treated = treated,
+  control = control,
+  vars = c("age", "score"),
+  block_id = "site",
+  auto_scale = TRUE
+)
+
+# 2. รวมตารางที่จับคู่แล้วและตรวจสมดุลของตัวแปรหลังจับคู่
+paired_df <- join_matched(res, treated, control)
+bal <- balance_diagnostics(res, treated, control, vars = c("age", "score"))
+print(bal)
+```
+
+::: {.callout-warning}
+### ข้อควรระวัง
+หากกำหนด `max_distance` หรือ `calipers` เข้มงวดเกินไป หรือบังคับ `block_id` ในขณะที่จำนวนหน่วยแต่ละกลุ่มไม่สมดุล บางหน่วยอาจจับคู่ไม่ได้ ควรตรวจจำนวนคู่ที่จับได้และดู `balance_diagnostics()` ก่อนนำผลไปวิเคราะห์ต่อ
+:::
+
+---
+
+## แหล่งติดตามเพิ่มเติม
+
+- [gcol33/couplr](https://github.com/gcol33/couplr) — ซอร์สโค้ด คู่มือ และตัวอย่าง Workflow การจับคู่ข้อมูล
+- [couplr บน CRAN](https://cran.r-project.org/package=couplr) — หน้าแพ็กเกจ `couplr` บน CRAN
