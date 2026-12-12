@@ -2,7 +2,8 @@
 title: "Exercise in Plant Disease Epidemiology with R"
 subtitle: "แบบฝึกหัดระบาดวิทยาโรคพืช"
 description: "นำเสนอเนื้อหา จากหนังสือ Exercises in Plant Disease Epidemiology, Second Edition โดยใช้ R เพื่อเป็นแนวทางในการเรียนรู้ด้วยการทดลองและปฏิบัติ"
-categories: [กำลังเขียน]
+categories: [อ่านออนไลน์ได้, กำลังเขียน]
+book-read: "https://kanthjs.github.io/exer_pdisease_epi_book_ed2/"
 book-repo: "https://github.com/kanthjs/exer_pdisease_epi_book_ed2"
 order: 3
 ---
@@ -12,7 +13,8 @@ order: 3
 
 ::: {.callout-note}
 ## กำลังเขียน
-เนื้อหายังไม่เสร็จและอาจเปลี่ยนได้ อ่านต้นฉบับได้บน GitHub
+เนื้อหายังไม่เสร็จและอาจเปลี่ยนได้ อ่านออนไลน์หรืออ่านต้นฉบับบน GitHub ได้
 :::
 
+[อ่านออนไลน์](https://kanthjs.github.io/exer_pdisease_epi_book_ed2/){.btn-link-out target="_blank"}
 [อ่านบน GitHub](https://github.com/kanthjs/exer_pdisease_epi_book_ed2){.btn-link-out target="_blank"}
