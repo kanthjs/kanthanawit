@@ -1,0 +1,118 @@
+---
+title: "R Tips 44: ประเมินคุณภาพข้อมูลตาม ISO/IEC 25012 ด้วย datagrade"
+date: 2026-12-15
+description: "`datagrade` ให้คะแนนคุณภาพข้อมูลตาราง 5 ด้าน 15 ตัวชี้วัดตาม ISO/IEC 25012 พร้อมเช็ก Duplicate, VIF, Outlier และกราฟวินิจฉัยในคำสั่งเดียว รองรับ 10 ล้านแถวโดยออบเจกต์รายงานยังเล็กราว 83 KB"
+categories: [r, r-tip, data-quality]
+draft: false
+---
+
+ก่อนเอาข้อมูลตารางใหม่ไปเทรนโมเดลหรือส่งต่อทีมอื่น เรามักเช็กแค่ `summary()` กับ `is.na()` แล้วข้าม ค่าผิดรูปแบบ ช่วงค่าหลุดขอบ ตัวแปรซ้ำซ้อน (multicollinearity) และแถวซ้ำจึงไปโผล่ตอนวิเคราะห์ปลายน้ำ ส่วนโค้ดเช็กที่เขียนเองก็กระจัดกระจาย และไม่มีคะแนนรวมให้เทียบข้ามเวอร์ชันของข้อมูล
+
+`datagrade` (CRAN `0.3.1`, ธันวาคม 2026) ให้คะแนนคุณภาพข้อมูลตามกรอบ **ISO/IEC 25012** (5 ลักษณะ 15 คุณสมบัติ วัดแบบ ISO/IEC 25024) ด้วย `dg_assess()` คำสั่งเดียว
+
+---
+
+## 1. ติดตั้งและประเมินแบบไม่ต้องมี spec
+
+```r
+install.packages("datagrade")
+
+library(datagrade)
+
+report <- dg_assess(ggplot2::diamonds)
+report
+```
+
+6 จาก 15 ตัวชี้วัดคำนวณได้จากตารางล้วน ๆ เช่น ความครบถ้วน (completeness) และรูปแบบสม่ำเสมอ (format consistency) ที่เหลือต้องมี "ข้อกำหนด" ว่าข้อมูลควรหน้าตาอย่างไร ถ้าไม่ให้ จะรายงานเป็น **not applicable** (`NA`) ไม่ใช่ 0 เพราะ 0 คือการอ้างว่าข้อมูลแย่ ส่วน `NA` แปลว่ายังวัดไม่ได้
+
+ออบเจกต์ `dg_report` ดึงผลได้หลายทาง:
+
+```r
+report$scores            # 5 ลักษณะ ค่า 0-1
+report$measures          # 15 คุณสมบัติ: code, value, A, B, applicable
+report$redundancy$pairs  # คู่คอลัมน์ที่สัมพันธ์กันสูง
+summary(report)$columns  # ต่อคอลัมน์: type, missing, outlier, VIF
+as.data.frame(report)    # 1 แถว สำหรับ stack หลายชุดข้อมูล
+```
+
+## 2. ประกาศกฎด้วย `dg_spec()`
+
+```r
+orders <- data.frame(
+  id     = c("AB-1001", "AB-1002", "AB-1002", "BAD-9"),
+  dept   = c("SALES", "OPS", "OPS", "HR"),
+  amount = c(250, 480, 480, 1500),
+  start  = 1:4,
+  end    = c(2, 5, 6, 3)
+)
+
+spec <- dg_spec(
+  required = c("id", "dept", "amount"),     # คอลัมน์ที่ต้องมี
+  patterns = list(id = "^[A-Z]{2}-[0-9]{4}$"), # Regex
+  domains  = list(dept = c("SALES", "OPS", "HR")),  # ค่าที่อนุญาต
+  ranges   = list(amount = c(0, 1000)),     # ช่วงตัวเลข
+  rules    = list(order = ~ start <= end)   # กฎข้ามคอลัมน์
+)
+
+rep <- dg_assess(orders, spec = spec)
+summary(rep)
+```
+
+ทุกอาร์กิวเมนต์ใน `dg_spec()` เป็น optional และแต่ละตัวเปิดตัวชี้วัดที่เกี่ยวข้อง เช่น `patterns`/`domains` เปิด syntactic accuracy, `ranges` เปิด accuracy range, `rules` เปิด semantic consistency ดูว่าตัวไหนยัง `NA` เพราะอะไรได้จาก `rep$measures` (คอลัมน์ `note`)
+
+## 3. กราฟวินิจฉัยและไฟล์ภายนอก
+
+```r
+figs <- dg_plots(rep)   # list ของ ggplot
+plot(rep)
+
+# อ่านไฟล์ตรง ๆ ได้ (.csv .tsv .txt .xls .xlsx)
+dg_assess(path = "data.csv")
+```
+
+## 4. เทียบข้อมูลสองเวอร์ชันด้วย `dg_compare()`
+
+ข้อมูลชุดเดิมที่ส่งมาทุกเดือน ใช้ `dg_compare()` ให้คะแนนทั้งสองชุดด้วย spec เดียวกันแล้วดูว่าอะไรเปลี่ยน:
+
+```r
+old <- airquality
+new <- airquality
+new$Ozone[1:40] <- NA   # sensor หยุดรายงาน
+new$Wind <- NULL        # คอลัมน์หายจากต้นทาง
+
+dg_compare(old, new)
+```
+
+ตัวชี้วัดที่เคยคำนวณได้แต่เดือนนี้คำนวณไม่ได้ จะรายงานเป็น `lost` ไม่ใช่ตกเป็น 0
+
+## 5. ขนาดข้อมูลใหญ่
+
+ผู้พัฒนาทดสอบบน `ggplot2::diamonds` ที่ขยายจำนวนแถวด้วย jitter (R 4.5.2, macOS arm64, single core):
+
+| แถว | ขนาด input | ประเมินเต็ม | ออบเจกต์รายงาน |
+|---:|---:|---:|---:|
+| 53,940 | 3.5 MB | 0.12 s | 82 KB |
+| 1,000,000 | 68 MB | 2.99 s | 83 KB |
+| 10,000,000 | 680 MB | 38.04 s | 83 KB |
+
+รายงานเก็บเฉพาะสถิติ ไม่เก็บข้อมูลดิบ ขนาดจึงคงที่ราว 83 KB ส่วนการตรวจแถวซ้ำใช้เวลาหลักบนข้อมูลใหญ่ ปิดได้ด้วย `check_duplicates = FALSE` ตัวเลขข้างต้นมาจาก README ของแพ็กเกจ ผลบนเครื่องเราอาจต่างกัน
+
+---
+
+## 6. ข้อควรระวัง
+
+- **คะแนนรวมเป็นสูตรของแพ็กเกจ:** ISO/IEC 25024 ไม่ได้กำหนดวิธีรวมคะแนนตัวชี้วัดย่อยเป็นระดับลักษณะและคะแนนรวม `datagrade` เลือกวิธีเฉลี่ยเอง อ่าน `vignette("methodology")` และ `vignette("deviations")` (ต่างจากวิทยานิพนธ์ต้นฉบับอย่างไร) ก่อนอ้างอิงเชิงวิชาการหรือ governance
+- **คะแนนสูงเพราะวัดได้น้อย:** ถ้าไม่ใส่ spec คะแนนรวมคิดจากเฉพาะตัวชี้วัดที่คำนวณได้ ควรดูจำนวน measure ที่ applicable ควบคู่ไปกับคะแนน
+- **ตัว spec คือความรู้ของคนทำงาน:** แพ็กเกจนับได้เท่าที่เราประกาศ regex ช่วงค่า และกฎ ถ้ากฎผิด คะแนนก็ผิด
+- **Outlier ไม่ถูกนับใน overall:** แสดงเป็น plausibility แยกต่างหาก (ไม่ใช่ตัวชี้วัด ISO)
+
+## สรุป
+
+- `dg_assess()` ให้คะแนน ISO/IEC 25012 พร้อม missing, duplicate, VIF, outlier ในคำสั่งเดียว
+- `dg_spec()` เปิดตัวชี้วัดที่ต้องมีข้อกำหนด ไม่มี spec = `NA` ไม่ใช่ 0
+- `dg_compare()` เทียบสองเวอร์ชัน และ `dg_plots()` สร้างกราฟวินิจฉัย
+
+## แหล่งที่มา
+
+- [datagrade บน CRAN](https://cran.r-project.org/package=datagrade)
+- [ohalukdemirhan/datagrade บน GitHub](https://github.com/ohalukdemirhan/datagrade) (README, vignettes `methodology`, `scalability`, `deviations`)
