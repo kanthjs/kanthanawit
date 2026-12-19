@@ -92,7 +92,7 @@ ggplot(moths, aes(x = Location, y = Moths, color = Lure, group = Lure)) +
 
 ### วิธีการอ่านกราฟ Interaction:
 * **เส้นขนานกัน (Parallel lines):** บ่งชี้ว่า **ไม่มี Interaction** (อิทธิพลของเหยื่อล่อคงที่ในทุกระดับความสูง)
-* **เส้นตัดกันหรือไม่ขนานกัน (Non-parallel / Crossing lines):** บ่งชี้ว่า **เกิด Interaction** เช่น เหยื่อล่อ A อาจทำงานได้ดีที่สุดที่เรือนยอด (`Top`) ในขณะที่เหยื่อล่อ B อาจได้ผลดีกว่าที่ระดับพื้นดิน (`Ground`)
+* **เส้นตัดกันหรือไม่ขนานกัน (Non-parallel / Crossing lines):** บ่งชี้ว่า **เกิด Interaction** เช่น เหยื่อล่อ A อาจทำงานได้ดีที่สุดที่เรือนยอด (`Top`) ส่วนเหยื่อล่อ B อาจได้ผลดีกว่าที่ระดับพื้นดิน (`Ground`)
 
 ---
 
@@ -101,4 +101,4 @@ ggplot(moths, aes(x = Location, y = Moths, color = Lure, group = Lure)) +
 1. กำหนดโครงสร้างการทดลองแบบ Factorial Design
 2. ตรวจสอบ Assumptions (Normality & Equal Variance) ผ่าน Residuals
 3. ประเมินค่า $p$-value ของ Interaction Term เป็นลำดับแรก
-4. หาก Interaction มีนัยสำคัญ ให้ทำการวิเคราะห์ **Simple Effects** (ทดสอบความแตกต่างของเหยื่อล่อแยกทีละระดับความสูง) แทนการแปลผลภาพรวมของ Main Effects ครับ
+4. หาก Interaction มีนัยสำคัญ ให้วิเคราะห์ **Simple Effects** (ทดสอบความแตกต่างของเหยื่อล่อแยกทีละระดับความสูง) แทนการแปลผลภาพรวมของ Main Effects ครับ

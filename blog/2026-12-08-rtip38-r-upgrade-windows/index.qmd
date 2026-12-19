@@ -54,7 +54,7 @@ write.csv(
 )
 ```
 
-การใช้ `priority = NA_character_` ช่วยคัดเฉพาะแพ็กเกจที่ผู้ใช้ติดตั้งเอง (ไม่รวม `base` และ `recommended`) ตามเอกสาร [`installed.packages`](https://search.r-project.org/R/refmans/utils/html/installed.packages.html) ทั้งนี้ metadata ที่บันทึกได้อาจไม่ครอบคลุมแหล่งที่มาของแพ็กเกจทุกตัว 100%
+การใช้ `priority = NA_character_` ช่วยคัดเฉพาะแพ็กเกจที่ผู้ใช้ติดตั้งเอง (ไม่รวม `base` และ `recommended`) ตามเอกสาร [`installed.packages`](https://search.r-project.org/R/refmans/utils/html/installed.packages.html) แต่ metadata ที่บันทึกได้อาจไม่ครอบคลุมแหล่งที่มาของแพ็กเกจทุกตัว 100%
 
 ### 2.2 การกู้คืนด้วย `pak`, `renv`, `update.packages` และ `BiocManager`
 - **`pak::pkg_install()`**: ใช้ติดตั้งจาก package specs ที่ถูกต้องได้ดี แต่รายชื่อแพ็กเกจเปล่าๆ ไม่สามารถบอกได้ว่าตัวใดมาจาก Bioconductor หรือ GitHub หากใช้แหล่งเหล่านั้นควรระบุ spec ให้ชัดหรือกู้คืนผ่าน `renv`

@@ -74,7 +74,7 @@ summary(iron_aov)
 
 ## 3. การทดสอบการเปรียบเทียบเชิงซ้อน (Post-Hoc Multiple Comparisons)
 
-เมื่อผลการทดสอบ $F$-test ในตาราง ANOVA มีนัยสำคัญ เราจะทำการทดสอบรายคู่ (Pairwise Comparisons) ต่อ เพื่อระบุคู่ที่มีความแตกต่าง โดยต้องใช้ฟังก์ชันที่มีการปรับค่า $p$-value ชดเชย (Adjustment method):
+เมื่อผลการทดสอบ $F$-test ในตาราง ANOVA มีนัยสำคัญ เราจะทดสอบรายคู่ (Pairwise Comparisons) ต่อ เพื่อระบุคู่ที่มีความแตกต่าง โดยต้องใช้ฟังก์ชันที่มีการปรับค่า $p$-value ชดเชย (Adjustment method):
 
 ### วิธีที่ 1: Tukey's Honestly Significant Difference (Tukey's HSD)
 เป็นวิธีมาตรฐานที่นิยมใช้มากที่สุดเมื่อขนาดตัวอย่างในแต่ละกลุ่มเท่ากันหรือใกล้เคียงกัน:

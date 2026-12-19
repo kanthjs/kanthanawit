@@ -96,7 +96,7 @@ t.test(chirps$cps, mu = 18)
 $$H_0: \mu_1 - \mu_2 = 0 \quad \text{vs.} \quad H_A: \mu_1 - \mu_2 \neq 0$$
 
 ### Student's $t$-test vs. Welch's $t$-test
-* **Student's Two-Sample $t$-test (Equal variance):** สมมติว่าความแปรปรวนของทั้งสองกลุ่มเท่ากัน ($\sigma_1^2 = \sigma_2^2$) จึงทำการ Pool ความแปรปรวนเข้าด้วยกัน
+* **Student's Two-Sample $t$-test (Equal variance):** สมมติว่าความแปรปรวนของทั้งสองกลุ่มเท่ากัน ($\sigma_1^2 = \sigma_2^2$) จึง Pool ความแปรปรวนเข้าด้วยกัน
 * **Welch's $t$-test (Unequal variance):** ผ่อนปรนข้อกำหนดเรื่องความแปรปรวนเท่า โดยปรับลดค่า Degrees of Freedom ผ่านสูตร Welch–Satterthwaite
 
 > **ข้อแนะนำ:** ใน R ฟังก์ชัน `t.test()` จะใช้ **Welch's $t$-test เป็นค่าเริ่มต้น (`var.equal = FALSE`)** เสมอ เพราะปลอดภัยต่อความคลาดเคลื่อน Type I Error มากกว่าเมื่อความแปรปรวนของสองกลุ่มไม่เท่ากัน

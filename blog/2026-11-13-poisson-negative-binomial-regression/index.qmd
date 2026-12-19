@@ -69,7 +69,7 @@ summary(m_pois)
 ```
 
 **ผลลัพธ์จาก Poisson Model:**
-ค่า Residual Deviance ($1342.7$) สูงกว่า Degrees of Freedom ($246$) อย่างมหาศาล แสดงถึงปัญหา **Severe Overdispersion**
+ค่า Residual Deviance ($1342.7$) สูงกว่า Degrees of Freedom ($246$) มาก แสดงถึงปัญหา **Severe Overdispersion**
 
 ---
 

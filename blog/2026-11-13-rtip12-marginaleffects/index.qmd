@@ -144,7 +144,7 @@ avg_comparisons(
 - สรุปค่าเฉลี่ยผลกระทบ (Average Marginal Effect / Risk Difference) พร้อมคำนวณ Standard Error ด้วยวิธี Delta Method ให้อัตโนมัติในเสี้ยววินาที!
 - ผลลัพธ์จะบอกชัดเจน เช่น *"พันธุ์ขาวดอกมะลิ105 มีความเสี่ยงระบาดเพิ่มขึ้นเฉลี่ย +8.5% (p < 0.001, 95% CI: 4.8% - 12.2%)"*
 
-นอกจากนี้ เรายังสามารถสลับไปดูค่าในรูปของ **Risk Ratio** หรือ **Odds Ratio** ได้ง่ายๆ แค่เพิ่มอาร์กิวเมนต์ `comparison = "ratio"` หรือ `comparison = "lnratio"` เท่านั้น!
+สลับไปดูค่าในรูปของ **Risk Ratio** หรือ **Odds Ratio** ได้ง่ายๆ แค่เพิ่มอาร์กิวเมนต์ `comparison = "ratio"` หรือ `comparison = "lnratio"` เท่านั้น!
 
 ---
 
