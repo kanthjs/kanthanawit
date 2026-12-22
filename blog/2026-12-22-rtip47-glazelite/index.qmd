@@ -1,0 +1,89 @@
+---
+title: "R Tips 47: อ่าน-เขียน JSON ความเร็วสูงด้วย glazelite"
+date: 2026-12-22
+description: "`glazelite` นำไลบรารี Glaze (C++23) มาประมวลผล JSON ใน R ด้วย API แบบ `jsonlite` (`toJSON()`, `fromJSON()`) แต่เร็วกว่า 5–10 เท่าขึ้นไป คงความแม่นยำทศนิยมแบบ round-trip และสตรีมไฟล์ขนาดใหญ่ผ่าน `read_json()`/`write_json()` ได้โดยไม่ติดขีดจำกัด string 2 GB"
+categories: [r, r-tip, json]
+draft: false
+---
+
+เวลาทำ pipeline ที่ต้องส่งออกหรืออ่านไฟล์ JSON ขนาดใหญ่ ส่งข้อมูลให้ Web/API หรือบันทึกโครงสร้างผลลัพธ์เชิงซ้อนใน R การใช้ `jsonlite` มักเจอปัญหา 3 อย่างพร้อมกัน: คอขวดด้านความเร็ว การปัดเศษเลข `double` เหลือ 4 ตำแหน่งโดยค่าเริ่มต้น และข้อจำกัดของ R ที่เก็บ string ก้อนเดียวในหน่วยความจำได้ไม่เกิน 2 GB
+
+**`glazelite`** (`ninohardt/glazelite`, CRAN ธันวาคม 2026) นำไลบรารี **`Glaze`** (C++23) มาประมวลผล JSON ใน R โดยคงชื่อฟังก์ชันและอาร์กิวเมนต์ที่คุ้นเคยอย่าง `toJSON()` และ `fromJSON()` ไว้สำหรับงานทั่วไป เพื่อให้สลับมาใช้งานได้ทันที
+
+---
+
+## 1. จุดเด่นของ `glazelite` เทียบกับ `jsonlite`
+
+| ประเด็น | `jsonlite` (ค่าเริ่มต้น) | `glazelite` |
+|---|---|---|
+| ความเร็ว | ช้าลงเมื่อเจอ vector/nested list ขนาดใหญ่ | เร็วกว่า ~5–10 เท่าขึ้นไป (และเด่นขึ้นอีกกับ nested list) |
+| ความแม่นยำทศนิยม | ปัดเลข `double` เหลือ 4 ตำแหน่งโดยค่าเริ่มต้น | เก็บเต็มความแม่นยำแบบ round-trip อ่านกลับได้ค่าเดิม |
+| ข้อมูลขนาดใหญ่ (> 2 GB) | สร้าง string เดียวในหน่วยความจำติดขีดจำกัด 2 GB | สตรีมอ่าน-เขียนลงดิสก์เป็นช่วงๆ ผ่าน `read_json()` / `write_json()` |
+| การตรวจ JSON ผิดรูปแบบ | บางกรณีตัดคืนผลลัพธ์บางส่วนเงียบๆ | แจ้ง error ทันทีเมื่อเอกสารขาดหายหรือมีส่วนเกินต่อท้าย |
+
+---
+
+## 2. ติดตั้งและแปลง R object ด้วย `toJSON()` / `fromJSON()`
+
+```r
+install.packages("glazelite")
+
+library(glazelite)
+
+# แปลง R object เป็น JSON โดยรักษาความแม่นยำของเลขทศนิยมเต็มรูปแบบ
+payload <- list(
+  run_id = 101L,
+  pi_exact = pi,
+  tags = c("r-tip", "json", "cpp23"),
+  active = TRUE
+)
+
+json_txt <- toJSON(payload, auto_unbox = TRUE, pretty = TRUE)
+cat(json_txt, "\n")
+
+# อ่าน JSON กลับเข้ามาเป็น R object
+parsed <- fromJSON(json_txt)
+str(parsed)
+```
+
+อาร์กิวเมนต์หลักอย่าง `auto_unbox` และ `pretty` ทำงานในแนวทางเดียวกับ `jsonlite` จึงย้ายโค้ดส่วน serialization/deserialization มาทดสอบได้โดยไม่ต้องรื้อโครงสร้างเดิม
+
+---
+
+## 3. สตรีมอ่าน-เขียนไฟล์และ NDJSON
+
+เมื่อข้อมูลมีขนาดใหญ่เกินกว่าจะสร้างเป็น JSON string ก้อนเดียวในหน่วยความจำ ให้เขียนและอ่านผ่านฟังก์ชันสตรีมแทน:
+
+- **เขียนไฟล์แบบสตรีม:** ใช้ `write_json()` หรือ `stream_out()` ซึ่งรองรับ R connection อย่าง `gzfile()` สำหรับบีบอัดไฟล์ระหว่างเขียนได้ด้วย
+- **อ่านไฟล์แบบสตรีม:** ใช้ `read_json()` หรือ `stream_in()` รองรับทั้งไฟล์ JSON ปกติและ Newline-delimited JSON (NDJSON)
+
+```r
+tmp_json <- tempfile(fileext = ".json")
+
+write_json(
+  data.frame(id = 1:3, score = c(91.25, 87.5, NA)),
+  path = tmp_json
+)
+
+df_back <- read_json(tmp_json)
+df_back
+```
+
+---
+
+## 4. ข้อควรระวัง
+
+- **ไม่รองรับทุกเคสพิเศษของ `jsonlite`:** เช่น `complex` vector, `raw` vector หรือ class พิเศษนอกเหนือจาก `factor`, `Date` และ Date-time (`POSIXt`) อาจคืน error แทนการแปลงให้อัตโนมัติ
+- **ตรวจ input เข้มงวด:** หากไฟล์ต้นทางถูกตัดขาดกลางคันหรือมีอักขระเกินต่อท้าย ฟังก์ชันจะโยน error ทันที ควรจัดการ error handling ให้พร้อมก่อนสลับใช้งานใน production
+- **การคอมไพล์จาก source:** ต้องใช้ R >= 4.3.0 และ C++ compiler ที่รองรับมาตรฐาน **C++23** (หากใช้ไบนารีจาก CRAN บน Windows/macOS ไม่ต้องคอมไพล์เอง)
+
+## สรุป
+
+- `glazelite` เร็วกว่า `jsonlite` ราว 5–10 เท่าขึ้นไปบนฐาน Glaze (C++23) พร้อมรักษาความแม่นยำ `double` แบบ round-trip
+- ใช้ `toJSON()` / `fromJSON()` แทนที่ในงานทั่วไปได้ทันที และใช้ `write_json()` / `read_json()` (หรือ `stream_out()` / `stream_in()`) เมื่อต้องจัดการไฟล์ขนาดใหญ่หรือ NDJSON
+- ตรวจสอบประเภทข้อมูลที่ใช้ให้ดีก่อนย้าย เพราะไม่รองรับ `complex`, `raw` และ S3/S4 class นอกเหนือจาก `factor`, `Date` และ Date-time
+
+## แหล่งที่มา
+
+- [ninohardt/glazelite บน GitHub](https://github.com/ninohardt/glazelite) — ซอร์สโค้ด รายละเอียดความแตกต่างจาก `jsonlite` และผลทดสอบประสิทธิภาพ
+- [เอกสารและคู่มือการใช้งาน glazelite](https://ninohardt.github.io/glazelite/)

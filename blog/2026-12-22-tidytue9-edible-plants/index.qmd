@@ -1,0 +1,149 @@
+---
+title: "tidyTuesday EP.9: จัดกลุ่มพืชกินได้ตามแสง น้ำ และช่วง pH ดิน"
+date: 2026-12-22
+description: "วิเคราะห์ฐานข้อมูลพืชกินได้ `edible_plants.csv` จาก TidyTuesday (2026-02-03) ด้วยการตรวจค่าสูญหาย (missingness audit) คำนวณความกว้างช่วง pH ดิน (`ph_width`) และทำ cross-tabulation ความต้องการน้ำตามกลุ่มการเพาะปลูก เพื่อช่วยคัดกรองพืชและวางแผนแปลงอย่างลดความเสี่ยง"
+categories: [r, tidytuesday, agriculture, data-visualization]
+draft: false
+---
+
+**tidyTuesday EP.9** ใช้ชุดข้อมูลจริงจากโครงการ **TidyTuesday (`rfordatascience/tidytuesday`)** ประจำวันที่ **3 กุมภาพันธ์ 2026 (Week 5)** หัวข้อ **Edible Plants Database** (ต้นทางจาก GROW Observatory / University of Dundee) ไฟล์ **`edible_plants.csv`** ซึ่งรวบรวมคุณสมบัติทางพฤกษศาสตร์และการเพาะปลูกของพืชกินได้หลากหลายชนิด
+
+---
+
+## 1. โครงสร้างข้อมูลจริงจาก `edible_plants.csv`
+
+จากการตรวจสอบ Data Dictionary บน GitHub ของ TidyTuesday คอลัมน์จริงในชุดข้อมูลประกอบด้วย:
+
+- **หมวดการปลูกและสิ่งแวดล้อม:** `taxonomic_name`, `common_name`, `cultivation` (กลุ่มการเพาะปลูก), `sunlight` (ความต้องการแสงแดด), `water` (ความต้องการน้ำ), `soil` (ประเภทดิน), `season` (ฤดูกาลเพาะปลูก)
+- **ช่วงค่าดินและอุณหภูมิ:** `preferred_ph_lower`, `preferred_ph_upper` (ช่วง pH ของดินที่เหมาะสม), `temperature_class`, `temperature_germination` (ช่วงอุณหภูมิที่เหมาะสมต่อการงอก), `temperature_growing` (ช่วงอุณหภูมิที่เหมาะสมต่อการเจริญเติบโต)
+- **ระยะเวลาและคุณค่าทางโภชนาการ:** `days_germination` (จำนวนวันที่งอก), `days_harvest` (จำนวนวันเก็บเกี่ยว), `nutritional_info`, `energy` (พลังงานต่อ 100 กรัมแบบดิบ), `sensitivities` (ความอ่อนไหว/ปัญหาที่พบบ่อย)
+
+---
+
+## 2. ทำไมต้องเริ่มจากการตรวจค่าว่างและความกว้างช่วง pH
+
+ในงานเกษตรและธุรกิจจัดหาเมล็ดพันธุ์หรือปัจจัยการผลิต ข้อผิดพลาดที่พบบ่อยคือการอ่านค่าเฉลี่ยหรือช่วงตัวเลขดิบโดยไม่ตรวจสอบโครงสร้างข้อมูลและค่าว่างก่อน โดยเฉพาะกับฐานข้อมูลพืชที่มีลักษณะ 3 อย่าง:
+
+1. **ตัวแปรเชิงช่วง (Range Fields) และความไม่สม่ำเสมอของข้อความ:** `preferred_ph_lower` และ `preferred_ph_upper` แยกขอบเขตล่าง-บนไว้แล้ว แต่คอลัมน์อย่าง `temperature_growing`, `days_harvest` และ `water` มักมีรูปแบบข้อความที่หลากหลายหรือมีค่าสูญหาย (`NA`) รวมถึงคอลัมน์ `energy` ที่บางชนิดไม่ได้บันทึกค่าไว้ การวิเคราะห์จึงต้องเริ่มจาก **Missingness Audit** และ **Range Width Calculation**
+2. **การวัดความยืดหยุ่นต่อสภาพแปลง (Ecological Breadth):** พืชที่มีช่วง `preferred_ph_upper - preferred_ph_lower` กว้าง มักปรับตัวได้หลายแปลงมากกว่าพืชที่ช่วงแคบและเจาะจง
+3. **การจับคู่ความต้องการน้ำ–แสง–ฤดูกาล (Multi-Factor Profiling):** แทนที่จะดูแค่ "พืชชนิดไหนโตเร็ว" ควรใช้ **Cross-Tabulation / Contingency Analysis** และ **Non-parametric / Distribution Summaries** เพื่อจัดกลุ่มพืชที่เข้ากันได้ในแปลงเดียวกัน
+
+---
+
+## 3. โค้ด R สำหรับการวิเคราะห์ (English Only)
+
+โค้ดด้านล่างโหลดไฟล์ `edible_plants.csv` จาก GitHub ของ TidyTuesday (`2026-02-03`) ตรวจสอบความครบถ้วนของข้อมูล คำนวณความกว้างช่วง pH ที่เหมาะสม สรุปความต้องการน้ำแยกตามกลุ่มการเพาะปลูก และสร้างกราฟแบบ Static ด้วย `ggplot2`:
+
+```r
+# Load required packages
+library(tidyverse)
+
+# 1. Load verified TidyTuesday dataset (2026-02-03) directly from GitHub
+plants_url <- "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-02-03/edible_plants.csv"
+edible_plants <- readr::read_csv(plants_url, show_col_types = FALSE)
+
+# Inspect structure and dimensions
+glimpse(edible_plants)
+
+# 2. Audit missingness across key agronomic columns
+missing_audit <- edible_plants |>
+  summarise(across(
+    c(cultivation, sunlight, water, preferred_ph_lower, preferred_ph_upper,
+      temperature_growing, days_harvest, energy, sensitivities),
+    ~ sum(is.na(.x))
+  )) |>
+  pivot_longer(everything(), names_to = "column_name", values_to = "na_count") |>
+  mutate(
+    n_total = nrow(edible_plants),
+    na_pct = round((na_count / n_total) * 100, 1)
+  ) |>
+  arrange(desc(na_pct))
+
+print(missing_audit, n = Inf)
+
+# 3. Clean pH range and compute soil pH tolerance width
+ph_tolerance <- edible_plants |>
+  filter(!is.na(preferred_ph_lower), !is.na(preferred_ph_upper)) |>
+  mutate(
+    ph_width = preferred_ph_upper - preferred_ph_lower,
+    ph_midpoint = (preferred_ph_lower + preferred_ph_upper) / 2
+  ) |>
+  filter(ph_width >= 0)
+
+ph_summary <- ph_tolerance |>
+  summarise(
+    n_species = n(),
+    median_lower = median(preferred_ph_lower),
+    median_upper = median(preferred_ph_upper),
+    median_width = median(ph_width),
+    iqr_width = IQR(ph_width)
+  )
+
+print(ph_summary)
+
+# 4. Cross-tabulate cultivation class vs. standardized water requirement
+water_profile <- edible_plants |>
+  mutate(
+    cultivation_clean = str_squish(str_to_title(cultivation)),
+    water_clean = str_squish(str_to_lower(water))
+  ) |>
+  filter(!is.na(cultivation_clean), !is.na(water_clean)) |>
+  count(cultivation_clean, water_clean, name = "n_plants") |>
+  group_by(cultivation_clean) |>
+  mutate(share_pct = round((n_plants / sum(n_plants)) * 100, 1)) |>
+  ungroup()
+
+# 5. Plot soil pH range across top cultivation classes (static ggplot2)
+top_cultivations <- ph_tolerance |>
+  count(cultivation, sort = TRUE) |>
+  filter(!is.na(cultivation)) |>
+  slice_head(n = 8) |>
+  pull(cultivation)
+
+ph_plot_df <- ph_tolerance |>
+  filter(cultivation %in% top_cultivations) |>
+  mutate(cultivation = fct_reorder(cultivation, ph_midpoint, .fun = median))
+
+ggplot(ph_plot_df, aes(y = cultivation)) +
+  geom_segment(
+    aes(x = preferred_ph_lower, xend = preferred_ph_upper, yend = cultivation),
+    color = "#2b8cbe", linewidth = 1.4, alpha = 0.55
+  ) +
+  geom_point(aes(x = ph_midpoint), color = "#084081", size = 1.8) +
+  labs(
+    title = "Preferred Soil pH Ranges Across Top Edible Plant Cultivation Classes",
+    subtitle = "Horizontal bars span lower to upper preferred pH; dots mark midpoints",
+    x = "Soil pH",
+    y = "Cultivation Class",
+    caption = "Source: TidyTuesday (2026-02-03) | edible_plants.csv (GROW Observatory)"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+```
+
+---
+
+## 4. กรอบการตีความผลลัพธ์จาก `edible_plants.csv`
+
+เนื่องจากตัวเลขสรุปจริงในแต่ละรอบขึ้นกับข้อมูลที่อ่านได้ตอนรัน (และบางคอลัมน์มีค่าว่างสูง) ตารางนี้ใช้เป็นเกณฑ์ตรวจทานก่อนสรุปผล:
+
+| ตัวชี้วัดจากโค้ด R | วิธีคำนวณ | สิ่งที่ช่วยบอกนักวิเคราะห์ |
+|---|---|---|
+| **`na_pct`** | สัดส่วนค่าว่าง (`NA`) ต่อจำนวนแถวทั้งหมด | ระบุคอลัมน์ที่ควรกันออกจากการทำโมเดลหลัก (เช่น หาก `energy` มีค่าว่างมาก ควรเลี่ยงการนำไปเป็นตัวแปรบังคับสำหรับทุกชนิด) |
+| **`ph_width`** | `preferred_ph_upper - preferred_ph_lower` | บอกความยืดหยุ่นต่อสภาพความเป็นกรด-ด่างของดิน ยิ่งกว้างยิ่งลดความเสี่ยงในการปรับสภาพดิน |
+| **`share_pct`** | สัดส่วนชนิดพืชต่อกลุ่มการเพาะปลูก | ช่วยเทียบความต้องการน้ำระหว่างกลุ่ม โดยไม่ถูกจำนวนชนิดพืชที่มากน้อยไม่เท่ากันบิดเบือน |
+
+---
+
+## 5. การนำไปใช้ประโยชน์จริง
+
+1. **การออกแบบระบบปลูกพืชร่วมและหมุนเวียน (Intercropping & Crop Planning):** การจับคู่พืชที่มีช่วง `preferred_ph_lower`–`preferred_ph_upper` ทับซ้อนกันและมีความต้องการน้ำ (`water`) ใกล้เคียงกัน ช่วยให้แปลงเกษตรใช้ระบบให้น้ำและแผนปรับ pH ดินชุดเดียวกันได้ ลดต้นทุนการจัดการรายชนิดพืช
+2. **การคัดกรองพอร์ตเมล็ดพันธุ์สำหรับพื้นที่ดินมีข้อจำกัด (Risk-Adjusted Seed Selection):** สำหรับแปลงที่ยังไม่พร้อมลงทุนปรับปรุงดินอย่างเข้มข้น ควรให้น้ำหนักกับพืชที่มี `ph_width` กว้างและมีรายการ `sensitivities` น้อย เพื่อลดความเสี่ยงผลผลิตล้มเหลวจากความแปรปรวนของหน้าดิน
+3. **การยกระดับคุณภาพข้อมูลก่อนสร้างระบบแนะนำพืช (Data Readiness for Agri-Tech):** ผลจาก `missing_audit` ชี้ให้เห็นว่าฐานข้อมูลพฤกษศาสตร์แบบ Crowdsourced/Open มักมีข้อมูลโภชนาการ (`energy`) ไม่ครบทุกชนิด ดังนั้น หากนำไปทำแอปแนะนำการปลูก ควรแยกชั้นข้อมูล "ความเหมาะสมทางสิ่งแวดล้อม" ออกจาก "คุณค่าทางโภชนาการ" และแสดงป้ายกำกับความครบถ้วนของข้อมูลให้ชัดเจนแทนการเติมค่าเฉลี่ยแบบเหมารวม
+
+## แหล่งที่มา
+
+- [TidyTuesday 2026-02-03: Edible Plants Database](https://github.com/rfordatascience/tidytuesday/tree/main/data/2026/2026-02-03) — ข้อมูลและ Data Dictionary บน GitHub (`edible_plants.csv` จาก GROW Observatory / University of Dundee)
