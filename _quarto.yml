@@ -55,6 +55,7 @@ website:
 
 format:
   html:
+    canonical-url: true
     theme:
       light: [cosmo, styles.scss]
       dark: [cosmo, styles.scss, styles-dark.scss]
