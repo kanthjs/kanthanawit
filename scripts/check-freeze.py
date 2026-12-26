@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """List blog posts that contain executable R chunks but have no _freeze cache.
 CI has no R, so such posts fail or lose output when built on GitHub Actions.
-Usage: check-freeze.py [--hook]   (--hook prints Claude Code hook JSON, silent when OK)"""
+Usage: check-freeze.py [--hook]   (exits 1 when a cache is missing; --hook prints
+Claude Code hook JSON instead, silent when OK, and always exits 0)"""
 import json, pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -25,4 +26,4 @@ if "--hook" in sys.argv:
         print(json.dumps({"systemMessage": "Posts with R chunks but no _freeze cache (CI has no R): " + ", ".join(missing) + ". Run /freeze."}))
 else:
     print("\n".join(missing) if missing else "OK: all executable posts are frozen")
-sys.exit(0)
+sys.exit(1 if missing and "--hook" not in sys.argv else 0)
