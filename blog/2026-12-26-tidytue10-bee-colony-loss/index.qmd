@@ -1,0 +1,400 @@
+---
+title: "tidyTuesday EP.10: แยกผลระหว่างรัฐกับภายในรัฐของการสูญเสียฝูงผึ้งด้วย Beta GLMM"
+date: 2026-12-26
+description: "วิเคราะห์ฝูงผึ้ง 45 รัฐของสหรัฐฯ ปี 2015–2021 (TidyTuesday 2022-01-11) ด้วย Beta GLMM ที่แยกผลระหว่างรัฐกับภายในรัฐ พบว่าไตรมาสที่ไรวารัวมากกว่าปกติของรัฐ 10 จุด มี odds ของการเสียฝูงสูงขึ้น 10% แต่ปัจจัยเครียดทุกตัวให้ผลทิศเดียวกัน และไรของไตรมาสก่อนหน้าไม่บอกอะไร จึงยังสรุปเป็นสาเหตุไม่ได้"
+categories: [tidytuesday, statistics, mixed-models, regression, agriculture]
+draft: false
+---
+
+**tidyTuesday EP.10** ใช้ชุดข้อมูล **Bee Colonies** ของ TidyTuesday ประจำวันที่ 2022-01-11 (ที่มา: USDA) รายงานจำนวนฝูงผึ้งและปัจจัยเครียดรายรัฐรายไตรมาสของสหรัฐฯ ตั้งแต่ปี 2015 ถึงกลางปี 2021
+
+ข้อมูลที่วัดหน่วยเดิมซ้ำหลายครั้งตอบได้สองคำถามที่มักถูกปนกันเป็นค่าสัมประสิทธิ์ตัวเดียว
+
+- **ระหว่างรัฐ:** รัฐที่ไรวารัว (*Varroa*) ระบาดมากโดยเฉลี่ย เสียฝูงผึ้งมากกว่ารัฐอื่นหรือไม่
+- **ภายในรัฐ:** ในรัฐเดียวกัน ไตรมาสที่ไรระบาดมากกว่าปกติของรัฐนั้น เสียฝูงมากกว่าหรือไม่
+
+บทความนี้แยกสองคำถามด้วย Beta GLMM แล้วทดสอบต่อว่าความสัมพันธ์ที่ได้หนักแน่นพอจะโทษไรวารัวหรือไม่
+
+---
+
+## 1. ข้อมูล
+
+```{r}
+#| label: setup-data
+#| message: false
+#| warning: false
+library(tidyverse)
+library(glmmTMB)
+library(DHARMa)
+
+base <- "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2022/2022-01-11/"
+
+colony <- read_csv(str_c(base, "colony.csv"), show_col_types = FALSE)
+stressor <- read_csv(str_c(base, "stressor.csv"), show_col_types = FALSE)
+
+glimpse(colony)
+count(stressor, stressor)
+```
+
+- `colony_max` คือจำนวนฝูงสูงสุดในไตรมาส และ `colony_lost` คือจำนวนฝูงที่เสียไป สัดส่วนที่ใช้วิเคราะห์คือ `colony_lost / colony_max`
+- `stress_pct` คือร้อยละของฝูงที่ได้รับผลจากปัจจัยเครียดนั้นในไตรมาส ฝูงหนึ่งเจอได้หลายปัจจัย ผลรวมจึงเกิน 100 ได้
+
+::: {.callout-warning}
+### ข้อควรระวัง: `state` มีแถวยอดรวมปนอยู่
+`United States` คือยอดรวมทั้งประเทศ และ `Other States` คือรัฐที่ไม่ได้รายงานแยก ถ้าบวกทุกแถว ฝูงผึ้งทั้งประเทศจะถูกนับสองครั้ง
+:::
+
+```{r}
+#| label: double-count
+colony |>
+  filter(year == 2016, months == "January-March") |>
+  summarise(
+    sum_all_rows = sum(colony_n, na.rm = TRUE),
+    us_row = colony_n[state == "United States"]
+  ) |>
+  knitr::kable(format.args = list(big.mark = ","))
+```
+
+---
+
+## 2. เตรียมข้อมูล
+
+กรองแถวยอดรวมออก รวมสองตาราง และแก้ชื่อ `Disesases` ที่สะกดผิดในไฟล์ต้นทาง
+
+```{r}
+#| label: prep
+quarters <- c("January-March", "April-June", "July-September", "October-December")
+
+stress <- stressor |>
+  mutate(
+    stressor = recode(stressor, "Disesases" = "Diseases"),
+    time = (year - 2015) * 4 + match(months, quarters)
+  ) |>
+  select(state, time, stressor, stress_pct)
+
+loss <- colony |>
+  filter(!state %in% c("United States", "Other States")) |>
+  mutate(
+    quarter = factor(months, quarters, paste0("Q", 1:4)),
+    time = (year - 2015) * 4 + match(months, quarters),
+    period = factor(time),
+    loss = colony_lost / colony_max
+  ) |>
+  select(state, year, quarter, time, period, colony_max, loss)
+
+varroa <- stress |>
+  filter(stressor == "Varroa mites") |>
+  select(state, time, varroa = stress_pct)
+
+bees <- loss |>
+  left_join(varroa, by = c("state", "time"))
+
+bees |>
+  filter(is.na(loss) | is.na(varroa)) |>
+  count(year, quarter) |>
+  knitr::kable(col.names = c("ปี", "ไตรมาส", "จำนวนรัฐที่ไม่มีข้อมูล"))
+
+bees <- drop_na(bees, loss, varroa)
+
+bees |>
+  summarise(rows = n(), states = n_distinct(state), min_loss = min(loss), max_loss = max(loss))
+```
+
+ไตรมาส 2 ปี 2019 หายทั้ง 45 รัฐพร้อมกัน จึงเป็นช่องว่างของรายงาน ไม่ใช่การขาดหายเฉพาะรัฐที่มีปัญหา การตัดออกจึงไม่น่าทำให้ผลเอนเอียง
+
+```{r}
+#| label: by-quarter
+bees |>
+  group_by(quarter) |>
+  summarise(loss = 100 * mean(loss), varroa = mean(varroa)) |>
+  knitr::kable(
+    digits = 1,
+    col.names = c("ไตรมาส", "เสียฝูงเฉลี่ย (%)", "ฝูงที่เจอไรวารัวเฉลี่ย (%)")
+  )
+```
+
+สองตัวแปรมีฤดูกาลไม่ตรงกัน ฝูงเสียมากสุดในไตรมาส 1 (ปลายหนาว) แต่ไรมากสุดในไตรมาส 3 โมเดลจึงต้องปรับด้วยช่วงเวลา ไม่เช่นนั้นผลของฤดูกาลจะปนอยู่ในผลของไร
+
+---
+
+## 3. แยกไรวารัวเป็นสองส่วน
+
+แต่ละค่าของไรแยกได้เป็นค่าเฉลี่ยของรัฐ กับส่วนที่เบี่ยงจากค่าเฉลี่ยนั้น หารด้วย 10 เพื่อให้อ่านผลต่อไร 10 จุดเปอร์เซ็นต์
+
+$$
+x_{it} = \underbrace{\bar{x}_i}_{\text{ระหว่างรัฐ}} + \underbrace{(x_{it} - \bar{x}_i)}_{\text{ภายในรัฐ}}
+$$
+
+```{r}
+#| label: split
+bees <- bees |>
+  group_by(state) |>
+  mutate(
+    between = mean(varroa) / 10,
+    within = varroa / 10 - between
+  ) |>
+  ungroup()
+```
+
+```{r}
+#| label: plot-between-within
+#| message: false
+#| fig-width: 9
+#| fig-height: 4.8
+#| fig-alt: "กราฟกระจายสองแผง แผงซ้ายหนึ่งจุดต่อหนึ่งรัฐ แสดงร้อยละเฉลี่ยของฝูงที่เจอไรวารัวกับร้อยละฝูงที่เสีย เส้นแนวโน้มลาดขึ้น โดยฮาวายเป็นจุดแปลกที่ไรมากสุดแต่เสียฝูงน้อย แผงขวาหนึ่งจุดต่อรัฐต่อไตรมาส แสดงส่วนที่เบี่ยงจากค่าเฉลี่ยของรัฐ เส้นแนวโน้มลาดขึ้นแต่จุดกระจายมาก"
+#| fig-cap: "ความสัมพันธ์ระหว่างไรวารัวกับการเสียฝูง แยกเป็นระหว่างรัฐและภายในรัฐ"
+panels <- c("Between states (one point per state)", "Within states (one point per state-quarter)")
+
+plot_df <- bind_rows(
+  bees |>
+    group_by(state) |>
+    summarise(x = mean(varroa), y = 100 * mean(loss)) |>
+    mutate(panel = panels[1]),
+  bees |>
+    group_by(state) |>
+    mutate(x = varroa - mean(varroa), y = 100 * (loss - mean(loss))) |>
+    ungroup() |>
+    select(state, x, y) |>
+    mutate(panel = panels[2])
+) |>
+  mutate(panel = factor(panel, panels))
+
+ggplot(plot_df, aes(x, y)) +
+  geom_point(aes(alpha = panel), color = "#1f78b4", size = 1.8) +
+  geom_smooth(method = "lm", formula = y ~ x, color = "#111827", linewidth = 0.8) +
+  geom_text(
+    data = filter(plot_df, state == "Hawaii", panel == panels[1]),
+    aes(label = state),
+    color = "#e31a1c", alpha = 1, fontface = "bold", hjust = 1, vjust = -1
+  ) +
+  scale_alpha_manual(values = c(0.9, 0.25), guide = "none") +
+  facet_wrap(~panel, scales = "free") +
+  labs(
+    title = "More varroa goes with more colony loss, between and within states",
+    subtitle = "Left: state averages  |  Right: deviations from each state's own average",
+    x = "Colonies affected by varroa mites (%, or points from state average)",
+    y = "Colonies lost (%, or points)",
+    caption = "Source: TidyTuesday 2022-01-11 (USDA)"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold"),
+    strip.text = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+```
+
+---
+
+## 4. Beta GLMM
+
+สัดส่วนฝูงที่เสียอยู่ระหว่าง 0 กับ 1 และความแปรปรวนเปลี่ยนตามค่าเฉลี่ย การใช้ `lm()` กับร้อยละจึงผิดข้อสมมติและอาจทำนายค่าติดลบได้ ข้อมูลชุดนี้ไม่มี 0 หรือ 1 พอดี จึงใช้ Beta distribution กับ logit link ได้โดยตรง
+
+ไม่ใช้ Binomial ที่ถ่วงด้วยจำนวนฝูง เพราะฝูงในรัฐเดียวกันไม่เป็นอิสระต่อกัน และจำนวนหลักล้านฝูงของแคลิฟอร์เนียจะทำให้ช่วงความเชื่อมั่นแคบเกินจริง
+
+```{r}
+#| label: models
+fit <- function(formula, data = bees) {
+  glmmTMB(formula, data = data, family = beta_family())
+}
+
+models <- list(
+  "1. รวมทุกแถว" = fit(loss ~ I(varroa / 10)),
+  "2. + ช่วงเวลา" = fit(loss ~ I(varroa / 10) + period),
+  "3. + แยกระหว่าง/ภายในรัฐ" = fit(loss ~ between + within + period + (1 | state)),
+  "4. + ผลของไรต่างกันได้ในแต่ละรัฐ" = fit(loss ~ between + within + period + (1 + within | state))
+)
+
+odds_ratios <- function(model) {
+  ci <- confint(model, parm = "beta_")
+  ci <- ci[!str_detect(rownames(ci), "Intercept|period"), , drop = FALSE]
+  as_tibble(exp(ci), rownames = "term") |>
+    rename(low = 2, high = 3, or = 4)
+}
+
+models |>
+  map(\(m) mutate(odds_ratios(m), AIC = AIC(m), converged = m$sdr$pdHess)) |>
+  list_rbind(names_to = "model") |>
+  transmute(
+    model,
+    term = recode(term, "I(varroa/10)" = "ไร (รวม)", "between" = "ระหว่างรัฐ", "within" = "ภายในรัฐ"),
+    or = sprintf("%.2f", or),
+    ci = sprintf("[%.2f, %.2f]", low, high),
+    AIC = round(AIC),
+    converged
+  ) |>
+  knitr::kable(col.names = c("โมเดล", "ตัวแปร", "OR ต่อไร +10 จุด", "95% CI", "AIC", "ลู่เข้า"))
+```
+
+แปลงผลภายในรัฐเป็นร้อยละฝูงที่เสีย โดยให้รัฐเฉลี่ยมีไรต่ำกว่าปกติ 20 จุด เท่าปกติ และสูงกว่าปกติ 20 จุด แล้วเฉลี่ยทุกช่วงเวลา
+
+```{r}
+#| label: predictions
+final <- models[[4]]
+
+grid <- expand_grid(
+  within = c(-2, 0, 2),
+  period = levels(droplevels(bees$period))
+) |>
+  mutate(between = mean(distinct(bees, state, between)$between), state = NA)
+
+grid |>
+  mutate(p = predict(final, newdata = grid, type = "response", re.form = NA)) |>
+  group_by(within) |>
+  summarise(loss = 100 * mean(p)) |>
+  mutate(within = sprintf("%+d", as.integer(within * 10))) |>
+  knitr::kable(digits = 1, col.names = c("ไรเทียบกับปกติของรัฐ (จุด)", "ฝูงที่เสีย (%)"))
+```
+
+อ่านผล:
+
+- **ภายในรัฐ:** ไตรมาสที่ไรสูงกว่าปกติของรัฐ 10 จุด มี odds ของการเสียฝูงสูงขึ้น 10% (OR 1.10, 95% CI 1.06–1.13) เมื่อเทียบไรต่ำกว่าปกติ 20 จุดกับสูงกว่าปกติ 20 จุด ฝูงที่เสียเพิ่มจาก 9.1% เป็น 12.6%
+- **ระหว่างรัฐ:** รัฐที่มีไรเฉลี่ยสูงกว่า 10 จุด มี odds สูงกว่า 17% (OR 1.17, 95% CI 1.06–1.29) ช่วงกว้างกว่าเพราะมีเพียง 45 รัฐ และรัฐต่างกันอีกหลายอย่างที่โมเดลไม่ได้ปรับ เช่น ภูมิอากาศและการขนย้ายรัง
+- **สองระดับไปทิศเดียวกัน:** ช่วงความเชื่อมั่นซ้อนกัน จึงไม่มีหลักฐานว่าต่างกันจริง ชุดข้อมูลนี้ไม่เกิด Simpson's paradox แต่จะรู้ได้ก็ต่อเมื่อแยกดูก่อน
+- **ผลของไรไม่เท่ากันทุกรัฐ:** การยอมให้ความชันต่างกันรายรัฐลด AIC ลงอีกราว 40 และทำให้ช่วงความเชื่อมั่นภายในรัฐกว้างขึ้นจาก 1.08–1.13 เป็น 1.06–1.13 โมเดลที่ 3 จึงมั่นใจเกินจริงเล็กน้อย
+
+### ตรวจโมเดล
+
+```{r}
+#| label: diagnostics
+#| message: false
+set.seed(2026)
+res <- simulateResiduals(final, n = 1000)
+
+lag1 <- bees |>
+  mutate(r = residuals(final, type = "pearson")) |>
+  select(state, time, r)
+lag1 <- inner_join(lag1, mutate(lag1, time = time + 1), by = c("state", "time"))
+
+tibble(
+  check = c("Uniformity (KS)", "Dispersion", "Outliers"),
+  p = c(
+    testUniformity(res, plot = FALSE)$p.value,
+    testDispersion(res, plot = FALSE)$p.value,
+    testOutliers(res, plot = FALSE)$p.value
+  )
+) |>
+  knitr::kable(digits = 3)
+
+cat("KS statistic:", round(testUniformity(res, plot = FALSE)$statistic, 3), "\n")
+cat("Lag-1 residual correlation:", round(cor(lag1$r.x, lag1$r.y), 3), "\n")
+
+no_hawaii <- fit(
+  loss ~ between + within + period + (1 + within | state),
+  filter(bees, state != "Hawaii")
+)
+odds_ratios(no_hawaii) |>
+  mutate(across(where(is.numeric), \(x) round(x, 2)))
+```
+
+Residual ของไตรมาสติดกันแทบไม่สัมพันธ์กัน (−0.06) จึงไม่ต้องเพิ่มโครงสร้าง autocorrelation ส่วนการทดสอบ uniformity และ outlier ได้ $p < 0.05$ แต่ KS statistic มีขนาดเพียง 0.05 ที่ตัวอย่าง 1,118 แถว การเบี่ยงเล็กน้อยก็มีนัยสำคัญได้ โมเดลจึงพอใช้กับค่าเฉลี่ย แต่ไม่ควรใช้ทำนายไตรมาสที่เสียฝูงหนักผิดปกติ
+
+ฮาวายมีไรเฉลี่ยสูงสุดแต่เสียฝูงต่ำสุดกลุ่มหนึ่ง เมื่อตัดออก OR ระหว่างรัฐขยับจาก 1.17 เป็น 1.29 ขณะที่ OR ภายในรัฐอยู่ที่ 1.10 เท่าเดิม รัฐเดียวเปลี่ยนผลระหว่างรัฐได้มาก ผลภายในรัฐจึงน่าเชื่อถือกว่า เพราะแต่ละรัฐเป็นตัวเทียบของตัวเอง
+
+---
+
+## 5. ไรวารัวเป็นตัวการจริงหรือไม่
+
+ผลภายในรัฐตัดความต่างคงที่ระหว่างรัฐออกแล้ว แต่ยังไม่ตัดสิ่งที่เปลี่ยนไปพร้อมกันในไตรมาสนั้น ถ้าไรเป็นตัวการหลัก น่าจะเห็นสองอย่าง คือไรที่สูงในไตรมาสก่อนช่วยบอกการเสียฝูงในไตรมาสถัดไป และไรเด่นกว่าปัจจัยเครียดอื่น
+
+### ทดสอบที่ 1: ใช้ไรของไตรมาสก่อนหน้า
+
+```{r}
+#| label: lag-test
+split_fit <- function(x) {
+  d <- loss |>
+    inner_join(x, by = c("state", "time")) |>
+    drop_na(loss, x) |>
+    group_by(state) |>
+    mutate(between = mean(x), within = x - between) |>
+    ungroup() |>
+    mutate(within = within / sd(within))
+  m <- fit(loss ~ between + within + period + (1 + within | state), d)
+  odds_ratios(m) |>
+    filter(term == "within") |>
+    mutate(n = nrow(d), converged = m$sdr$pdHess)
+}
+
+timing <- list(
+  "ไตรมาสเดียวกัน" = varroa,
+  "ไตรมาสก่อนหน้า" = mutate(varroa, time = time + 1)
+) |>
+  map(\(v) split_fit(rename(v, x = varroa))) |>
+  list_rbind(names_to = "timing")
+
+timing |>
+  transmute(timing, or = sprintf("%.2f", or), ci = sprintf("[%.2f, %.2f]", low, high), n, converged) |>
+  knitr::kable(col.names = c("ไรวารัวของ", "OR ภายในรัฐ ต่อ 1 SD", "95% CI", "n", "ลู่เข้า"))
+```
+
+### ทดสอบที่ 2: เทียบกับปัจจัยเครียดอื่น
+
+ใช้โมเดลเดียวกันกับปัจจัยเครียดทีละตัว ปรับหน่วยเป็นต่อ 1 SD ภายในรัฐเพื่อให้เทียบกันได้
+
+```{r}
+#| label: all-stressors
+effects <- stress |>
+  rename(x = stress_pct) |>
+  split(~stressor) |>
+  map(\(s) split_fit(select(s, state, time, x))) |>
+  list_rbind(names_to = "stressor")
+
+effects |>
+  arrange(desc(or)) |>
+  transmute(stressor, or = sprintf("%.2f", or), ci = sprintf("[%.2f, %.2f]", low, high), n, converged) |>
+  knitr::kable(col.names = c("ปัจจัยเครียด", "OR ภายในรัฐ ต่อ 1 SD", "95% CI", "n", "ลู่เข้า"))
+```
+
+```{r}
+#| label: plot-stressors
+#| fig-width: 8
+#| fig-height: 4.5
+#| fig-alt: "กราฟจุดพร้อมช่วงความเชื่อมั่น 95% ของ odds ratio ภายในรัฐต่อ 1 SD ปัจจัยเครียดในไตรมาสเดียวกันทั้งหกตัวมีค่ามากกว่า 1 โดย Other สูงสุดที่ 1.22 ตามด้วยไรวารัว 1.17 และ Unknown 1.16 ส่วนไรวารัวของไตรมาสก่อนหน้าอยู่ที่ 1.02 และช่วงคร่อม 1"
+#| fig-cap: "Odds ratio ภายในรัฐของปัจจัยเครียดแต่ละตัว และของไรวารัวในไตรมาสก่อนหน้า"
+bind_rows(
+  effects,
+  timing |> filter(timing == "ไตรมาสก่อนหน้า") |> mutate(stressor = "Varroa mites, previous quarter")
+) |>
+  mutate(
+    stressor = fct_reorder(stressor, or),
+    varroa = str_detect(stressor, "Varroa")
+  ) |>
+  ggplot(aes(or, stressor, color = varroa)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "grey50") +
+  geom_errorbar(aes(xmin = low, xmax = high), orientation = "y", width = 0.2, linewidth = 0.8) +
+  geom_point(size = 3.2) +
+  scale_color_manual(values = c("grey35", "#e31a1c"), guide = "none") +
+  labs(
+    title = "Every same-quarter stressor goes with colony loss",
+    subtitle = "Within-state odds ratio per 1 SD, with 95% CI  |  Red: varroa mites",
+    x = "Odds ratio of colony loss",
+    y = NULL,
+    caption = "Source: TidyTuesday 2022-01-11 (USDA)  |  Beta GLMM, one stressor at a time"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(plot.title = element_text(face = "bold"), panel.grid.minor = element_blank())
+```
+
+ไรวารัวไม่ผ่านทั้งสองข้อ
+
+- **เวลา:** ไรของไตรมาสก่อนหน้าแทบไม่สัมพันธ์กับการเสียฝูง (OR 1.02, 95% CI 0.97–1.06) ทั้งที่ไรในไตรมาสเดียวกันให้ OR 1.17
+- **ความจำเพาะ:** ปัจจัยเครียดทั้ง 6 ตัวสัมพันธ์กับการเสียฝูงหมด `Unknown` ซึ่งแปลว่าผู้เลี้ยงไม่รู้สาเหตุ ให้ผลเกือบเท่าไร และ `Other` (USDA รวมสภาพอากาศ การขาดอาหาร และปัญหานางพญา) ให้ค่าประมาณสูงกว่า
+
+รูปแบบนี้อธิบายได้หลายทาง: ไตรมาสที่แย่อาจแย่พร้อมกันหลายด้าน ฝูงที่อ่อนแอจากเหตุอื่นอาจมีไรมากขึ้นตาม หรือผู้เลี้ยงที่เสียฝูงมากอาจตรวจและรายงานปัจจัยเครียดละเอียดกว่า ข้อมูลชุดนี้แยกคำอธิบายเหล่านี้ออกจากกันไม่ได้
+
+ผลนี้**ไม่ได้แปลว่าไรวารัวไม่อันตราย** ร้อยละของฝูงที่เจอไรบอกแค่ว่ามีไร ไม่ได้บอกความหนาแน่นของไรต่อฝูง ฝูงที่ตายไปแล้วไม่ถูกนับต่อในไตรมาสถัดไป และผู้เลี้ยงที่พบไรมากมักกำจัดก่อน ทั้งสามข้อทำให้ผลข้ามไตรมาสดูอ่อนลงได้
+
+---
+
+## 6. ข้อสรุป
+
+1. ข้อมูลวัดซ้ำมีสองคำถามในตัวแปรเดียว แยก `mean(x)` ของหน่วยออกจาก `x - mean(x)` ก่อนใส่โมเดลเสมอ เพื่อไม่ให้ผลระหว่างหน่วยปนกับผลภายในหน่วย
+2. ใช้ Beta GLMM กับสัดส่วนที่ไม่มี 0 หรือ 1 และใส่ random slope เมื่อสนใจผลภายในหน่วย ไม่เช่นนั้นช่วงความเชื่อมั่นจะแคบเกินจริง
+3. ในรัฐเดียวกัน ไรวารัวที่สูงกว่าปกติ 10 จุดสัมพันธ์กับ odds ของการเสียฝูงที่สูงขึ้น 10% ผลนี้ไม่เปลี่ยนเมื่อตัดฮาวายออก
+4. ปัจจัยเครียดทุกตัวให้ผลทิศเดียวกัน และไรของไตรมาสก่อนหน้าไม่บอกอะไร การลองตัวแปรอื่นด้วยโมเดลเดียวกันใช้เวลาไม่นาน แต่ช่วยกันการสรุปเหตุและผลเกินข้อมูล
+
+ข้อจำกัด: ข้อมูลเป็นค่าประมาณระดับรัฐจากแบบสำรวจผู้เลี้ยง ไม่ใช่การตรวจนับไรรายฝูง ทุกรัฐมีน้ำหนักเท่ากันไม่ว่าจะมีฝูงกี่ฝูง ผลจึงเป็นของรัฐเฉลี่ย ไม่ใช่ของฝูงผึ้งเฉลี่ย และรัฐที่ไม่รายงานปัจจัยเครียดบางตัวถูกตัดออกในโมเดลของตัวนั้น จำนวนแถวจึงต่างกัน
+
+หลักการเดียวกันใช้กับงานโรคพืชได้ตรงๆ เช่น ข้อมูลร้อยละความรุนแรงของโรคจากหลายแปลงที่วัดซ้ำทุกสัปดาห์ ควรแยกว่าแปลงที่ชื้นกว่าเป็นโรคมากกว่า หรือสัปดาห์ที่ชื้นกว่าปกติของแปลงนั้นเป็นโรคมากกว่า เพราะเป็นคนละคำถาม
+
+**อ่านเพิ่มเติม:** [ข้อมูลและคำอธิบายตัวแปรของ TidyTuesday 2022-01-11](https://github.com/rfordatascience/tidytuesday/tree/main/data/2022/2022-01-11), [รายงาน Honey Bee Colonies ของ USDA](https://usda.library.cornell.edu/concern/publications/rn301137d?locale=en), [Honey bee colony loss linked to parasites, pesticides and extreme weather across the United States](https://www.nature.com/articles/s41598-022-24946-4) (Scientific Reports, 2022)
