@@ -37,6 +37,8 @@ $surfaceColorCustom:      #FFFFFF !default; // photo frames, thumbnail cards
 $inlineCodeTextCustom:    #18181B !default;
 $mutedTextColorCustom:    #52525B !default;
 $thumbBgColorCustom:      #FAF7F2 !default;
+$outputBgColorCustom:     #FAF7F2 !default; // printed R output, quieter than code
+$outputBorderColorCustom: #CFC6B8 !default;
 $onAccentColorCustom:     #18181B !default; // text on an accent button
 $accentWarmColorCustom:   #B55D2B !default;
 
@@ -133,6 +135,7 @@ hr {
 // Code & Pre ------------------------------------------------------------------
 code, kbd, samp, pre {
   font-family: $font-family-monospace;
+  font-variant-ligatures: none; // show <- and |> as typed, not as arrows
 }
 
 p code:not(.sourceCode), li code:not(.sourceCode), td code:not(.sourceCode), th code:not(.sourceCode) {
@@ -171,11 +174,11 @@ div.sourceCode {
   box-shadow: 2.5px 2.5px 0px $borderColorCustom;
 }
 
+// Output: flat, with a soft edge, so it does not read as more code to copy
 div.cell-output pre {
-  background-color: $surfaceColorCustom !important;
-  border: $borderInkWidth solid $borderColorCustom;
+  background-color: $outputBgColorCustom !important;
+  border: 1px solid $outputBorderColorCustom;
   border-radius: 12px;
-  box-shadow: 2.5px 2.5px 0px $borderColorCustom;
   padding: 1rem;
 }
 
@@ -1372,6 +1375,70 @@ body:has(.post-list) {
   }
 }
 
+// Compact hero: small photo on phones; from 768px the photo (or the holiday
+// frame that _holiday.html wraps around it) floats beside the name and intro,
+// so the task cards already show on the first screen.
+div.quarto-about-jolla {
+  padding-top: 0.75rem;
+
+  .about-image {
+    width: 9.5em !important; // Quarto writes the size inline
+    height: 9.5em !important;
+    margin-bottom: 1.1rem;
+  }
+
+  .quarto-title h1.title { font-size: clamp(2.3rem, 6vw, 2.9rem); }
+  .quarto-title p.subtitle { font-size: 1.05rem; margin: 0.35rem 0 0.75rem; }
+  #title-block-header.quarto-title-block.default { margin: 0; }
+
+  #quarto-document-content {
+    margin-top: 0;
+    padding-top: 0;
+    .home-badges { margin-top: 0.75rem; margin-bottom: 0; }
+    .home-badges p {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 0;
+    }
+  }
+
+  @media (min-width: 768px) {
+    display: block !important; // Quarto's flex column would ignore the float
+    width: 100%;
+    max-width: 760px;
+    margin: 1.5rem auto 0 !important;
+    padding-top: 1.25rem;
+
+    > .about-image,
+    > .holiday-frame {
+      float: left;
+      margin: 0.5rem 2.25rem 1.5rem 0.25rem;
+    }
+    // The ribbon is wider than the photo: leave room for it on both sides
+    > .holiday-frame { margin: 0.5rem 3rem 2.25rem 1.5rem; }
+    .holiday-ribbon { font-size: 0.66rem; }
+
+    #title-block-header.quarto-title-block.default,
+    .quarto-title,
+    .quarto-title h1.title,
+    .quarto-title p.subtitle { text-align: left !important; }
+    #title-block-header.quarto-title-block.default p.subtitle { font-size: 0.95rem; } // fits one line
+
+    #quarto-document-content {
+      max-width: none;
+      align-content: normal; // Quarto's flex-start turns main into a column beside the photo
+      text-align: left;
+      > p { text-wrap: pretty; }
+      .home-badges, .home-badges p { justify-content: flex-start; }
+      .home-badges p { gap: 0.5rem; }
+      .home-badges code { padding: 0.35em 0.75em; }
+      .home-sprouts, .home-section { clear: both; }
+    }
+  }
+}
+
 // =============================================================================
 // HOMEPAGE: latest posts and featured work (below the jolla hero)
 // =============================================================================
@@ -1381,7 +1448,7 @@ div.quarto-about-jolla #quarto-document-content .home-sprouts {
   --c-stem: #{$headingColorCustom};
   --c-leaf: #{$bodyLinkColorCustom};
   --c-grain: #{$accentWarmColorCustom};
-  margin: 2.5rem 0 -3rem 0;
+  margin: 1.5rem 0 -3rem 0;
   line-height: 0;
 
   svg { display: block; width: min(280px, 80%); height: auto; margin: 0 auto; }
