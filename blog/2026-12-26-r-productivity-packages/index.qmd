@@ -1,0 +1,279 @@
+---
+title: "ลดงานซ้ำใน R ด้วย 6 แพ็กเกจ"
+date: 2026-12-26
+description: "เลือกแพ็กเกจตามงานที่เสียเวลา ตั้งแต่รวมไฟล์ Excel ทำตาราง ไม่คำนวณซ้ำ ไปจนถึงใช้ commons เก็บสูตรที่ตรวจแล้วให้ทั้งคนและ AI เรียกใช้ พร้อมโค้ดที่รันได้"
+categories: [r, tidyverse, ai]
+draft: true
+---
+
+งานวิเคราะห์มีงานเล็กที่ต้องทำซ้ำทุกโครงการ เช่น เปิดไฟล์ทีละไฟล์ พิมพ์ตารางใหม่ รอโค้ดเดิมคำนวณอีกรอบ หรือเขียนสูตรเดิมซ้ำแล้วได้ตัวเลขไม่ตรงกัน
+
+บทความนี้เลือกมาหกแพ็กเกจ แต่ละตัวแก้งานหนึ่งอย่าง ไม่ต้องใช้ครบ เลือกจากงานที่เสียเวลาที่สุดก่อน
+
+| งานที่เสียเวลา | แพ็กเกจ | ความยาก |
+|:---|:---|:---|
+| ชื่อคอลัมน์จาก Excel รกและมีหลายไฟล์ | [`janitor`](#files) | ง่าย |
+| พิมพ์ตารางสรุปลงรายงานเอง | [`gtsummary`](#table) | ง่าย |
+| รอโค้ดเดิมคำนวณซ้ำ | [`memoise`](#cache) | ปานกลาง |
+| R เรียกฟังก์ชันผิดตัว | [`conflicted`](#conflict) | ง่าย |
+| ถามปัญหาแล้วคนอื่นรันตามไม่ได้ | [`reprex`](#reprex) | ง่าย |
+| แต่ละคนคำนวณตัวเลขเดียวกันได้ไม่เท่ากัน | [`commons`](#commons) | สูงกว่าตัวอื่น |
+
+ติดตั้งทั้งหมดได้ในครั้งเดียว
+
+```{r}
+#| label: install
+#| eval: false
+install.packages(c(
+  "tidyverse", "fs", "janitor", "gtsummary",
+  "memoise", "conflicted", "reprex", "commons"
+))
+```
+
+---
+
+## 1. รวมหลายไฟล์และจัดชื่อคอลัมน์ด้วย `janitor` {#files}
+
+โฟลเดอร์ `trials/` มีไฟล์ผลผลิตข้าวแยกตามฤดู ([dry.xlsx](trials/dry.xlsx), [wet.xlsx](trials/wet.xlsx)) หัวตารางเป็นแบบที่คนพิมพ์ใน Excel คือ `N rate (kg/ha)` และ `Grain Yield`
+
+```{r}
+#| label: files
+#| message: false
+#| warning: false
+library(tidyverse)
+library(readxl)
+
+rice <- fs::dir_ls("trials", glob = "*.xlsx") |>
+  map(read_excel) |>
+  list_rbind(names_to = "file") |>
+  janitor::clean_names() |>
+  mutate(season = fs::path_ext_remove(fs::path_file(file)), .keep = "unused")
+
+rice
+```
+
+`clean_names()` เปลี่ยนชื่อเป็น `n_rate_kg_ha` และ `grain_yield` ซึ่งพิมพ์ต่อในโค้ดได้เลย เมื่อมีไฟล์ใหม่ก็แค่วางลงในโฟลเดอร์แล้วรันซ้ำ
+
+หลังรวมไฟล์ควรตรวจว่ามีแปลงซ้ำหรือไม่
+
+```{r}
+#| label: dupes
+janitor::get_dupes(rice, season, n_rate_kg_ha, rep)
+```
+
+ได้ 0 แถว แปลว่าไม่มีแปลงซ้ำ
+
+---
+
+## 2. ทำตารางสรุปด้วย `gtsummary` {#table}
+
+```{r}
+#| label: table
+#| message: false
+#| warning: false
+library(gtsummary)
+
+rice |>
+  tbl_continuous(
+    variable = grain_yield,
+    by = season,
+    include = n_rate_kg_ha,
+    statistic = ~ "{mean} ({sd})",
+    digits = ~ 2,
+    label = n_rate_kg_ha ~ "Nitrogen (kg/ha)"
+  )
+```
+
+ตัวเลขในตารางมาจากข้อมูลโดยตรง แก้ข้อมูลแล้วรันใหม่ ตารางก็เปลี่ยนตาม จึงไม่ต้องคัดลอกตัวเลขเอง ถ้าต้องส่งเป็น Word ให้ต่อท้ายด้วย `as_flex_table()` แล้วบันทึกด้วย `flextable::save_as_docx()`
+
+---
+
+## 3. ไม่คำนวณซ้ำด้วย `memoise` {#cache}
+
+ฟังก์ชันนี้หาช่วงความเชื่อมั่นของผลต่างระหว่างฤดูด้วย bootstrap ซึ่งใช้เวลาหลายวินาที เมื่อห่อด้วย `memoise()` ผลจะถูกเก็บไว้ ถ้าเรียกด้วยข้อมูลและตัวเลือกเดิม R จะหยิบผลเก่ามาให้ทันที
+
+```{r}
+#| label: cache
+boot_diff <- function(data, times, seed) {
+  set.seed(seed)
+  replicate(times, {
+    b <- data[sample(nrow(data), replace = TRUE), ]
+    diff(tapply(b$grain_yield, b$season, mean))
+  }) |>
+    quantile(c(0.025, 0.975))
+}
+
+# ในงานจริงใช้โฟลเดอร์ของโปรเจกต์ เช่น cache_disk("cache")
+boot_diff_cached <- memoise::memoise(
+  boot_diff,
+  cache = cachem::cache_disk(file.path(tempdir(), "cache"))
+)
+
+first <- system.time(a <- boot_diff_cached(rice, 20000, seed = 1))
+second <- system.time(b <- boot_diff_cached(rice, 20000, seed = 1))
+
+c(first = first[["elapsed"]], second = second[["elapsed"]])
+identical(a, b)
+```
+
+ค่าที่เห็นเป็นวินาทีบนเครื่องผม เครื่องคุณจะต่างไป แต่รอบที่สองควรเร็วกว่ามากเสมอ
+
+::: {.callout-warning}
+## อย่าใช้กับฟังก์ชันที่อ่านไฟล์
+`memoise` ดูเฉพาะค่าที่ส่งเข้าฟังก์ชัน ถ้าส่งแค่ชื่อไฟล์แล้วเนื้อหาในไฟล์เปลี่ยน มันยังคืนผลเก่า ให้อ่านไฟล์ก่อน แล้วส่งตัวข้อมูลเข้าไปแบบตัวอย่างนี้
+:::
+
+ถ้างานมีหลายขั้นที่ต่อกัน `targets` เหมาะกว่า เพราะรู้ว่าขั้นไหนต้องรันใหม่ ดูแนวทางใน[ใช้ AI ในงานวิเคราะห์ให้ทำซ้ำได้](../2026-12-02-blog1-R-AI-3/index.qmd)
+
+---
+
+## 4. กันเรียกฟังก์ชันผิดตัวด้วย `conflicted` {#conflict}
+
+`filter()` มีทั้งใน `dplyr` และ `stats` ปกติ R จะเลือกให้เองตามลำดับที่โหลดแพ็กเกจ `conflicted` เปลี่ยนเป็นหยุดแล้วถาม
+
+```{r}
+#| label: conflicted
+#| error: true
+library(conflicted)
+
+filter(rice, season == "dry")
+```
+
+เลือกครั้งเดียวที่ต้นสคริปต์ แล้วใช้ต่อได้ตามปกติ
+
+```{r}
+#| label: conflicted-fix
+conflicts_prefer(dplyr::filter)
+
+rice |>
+  filter(season == "dry") |>
+  nrow()
+```
+
+---
+
+## 5. ถามปัญหาให้คนอื่นรันตามได้ด้วย `reprex` {#reprex}
+
+คัดลอกโค้ดที่มีปัญหา แล้วรัน `reprex::reprex()` หรือใส่โค้ดลงไปตรง ๆ
+
+```{r}
+#| label: reprex
+#| eval: false
+reprex::reprex({
+  x <- c(5.1, "6.2")
+  mean(x)
+})
+```
+
+ผลที่ได้คือโค้ดพร้อมผลลัพธ์และข้อความเตือนในก้อนเดียว คัดลอกไว้ให้วางใน GitHub ได้ทันที
+
+````text
+``` r
+x <- c(5.1, "6.2")
+mean(x)
+#> Warning in mean.default(x): argument is not numeric or logical: returning NA
+#> [1] NA
+```
+````
+
+`reprex` รันใน R ที่เปิดขึ้นมาใหม่ จึงจับได้ว่าโค้ดพึ่งตัวแปรหรือแพ็กเกจที่เราลืมบอกหรือไม่ ใช้ข้อความนี้ถาม AI ก็ได้คำตอบตรงขึ้น เพราะมันเห็นทั้งโค้ดและ error จริง
+
+---
+
+## 6. เก็บสูตรที่ตรวจแล้วไว้ที่เดียวด้วย `commons` {#commons}
+
+ถ้าถาม AI สองครั้งว่า "ผลผลิตเฉลี่ยเท่าไร" อาจได้โค้ดสองแบบ แบบหนึ่งตัดแปลงที่ไม่ได้เก็บเกี่ยวออก อีกแบบนับเป็นศูนย์ `commons` ของ Posit แก้ด้วยการให้เราเก็บสูตรที่ตรวจแล้วไว้ แล้วให้เรียกสูตรนั้นแทนการเขียนใหม่ แนวคิดเบื้องหลังอ่านได้ใน[Data Agent ที่ถูกต้องและตรวจสอบได้](../2026-12-13-posit-conf-data-agents/index.qmd)
+
+อีกข้อที่มีประโยชน์คือ **ใช้จาก R ได้โดยตรง ไม่ต้องมี AI หรือ API key**
+
+### ขั้นที่ 1: เขียนสูตรเป็นไฟล์
+
+สร้าง `measures/rice.R` เป็นฟังก์ชัน R ธรรมดาที่มีคำอธิบายและป้าย `@measure`
+
+```{r}
+#| label: show-measure
+#| echo: false
+#| results: asis
+cat("```r", readLines("measures/rice.R", encoding = "UTF-8"), "```", sep = "\n")
+```
+
+อาร์กิวเมนต์ `trial` คือชื่อแหล่งข้อมูล ซึ่ง `commons` ส่งให้เอง ส่วน `season` คือค่าที่ผู้ใช้เลือก
+
+### ขั้นที่ 2: เขียนบริบทที่ตัวเลขบอกไม่ได้
+
+สร้าง `context/rice.md`
+
+```{r}
+#| label: show-context
+#| echo: false
+#| results: asis
+cat("```markdown", readLines("context/rice.md", encoding = "UTF-8"), "```", sep = "\n")
+```
+
+### ขั้นที่ 3: รวมเข้าด้วยกันแล้วเรียกใช้
+
+```{r}
+#| label: commons
+#| message: false
+#| warning: false
+library(commons)
+
+rice_table <- rename(rice, nitrogen = n_rate_kg_ha, yield = grain_yield)
+
+rice_commons <- commons(
+  data_sources = list(trial = data_source(rice = rice_table)),
+  semantic_layer = semantic_layer("measures"),
+  context_layer = context_layer("context/rice.md")
+)
+
+rice_commons$measure("yield_by_nitrogen", list(season = "dry"))
+```
+
+จำไม่ได้ว่ามีสูตรอะไร ใช้ `$search()` ค้น และถ้าไม่มีสูตรที่ตรงก็เขียน SQL เองได้ โดยคำสั่งที่จะแก้หรือลบข้อมูลจะถูกปฏิเสธ
+
+```{r}
+#| label: commons-search
+rice_commons$search("yield nitrogen")
+```
+
+```{r}
+#| label: commons-readonly
+#| error: true
+rice_commons$run_sql("DELETE FROM rice")
+```
+
+### ขั้นที่ 4: ต่อกับ AI เมื่อพร้อม
+
+```{r}
+#| label: commons-agent
+#| eval: false
+rice_agent <- agent(
+  client = ellmer::chat("anthropic/claude-sonnet-5-6"),
+  commons = rice_commons,
+  mode = "trusted only"
+)
+
+commons_app(rice_agent)
+```
+
+ขั้นนี้ต้องมี API key และมีค่าใช้จ่ายตามผู้ให้บริการ **ผมยังไม่ได้รันขั้นนี้ในบทความ** โค้ดเขียนตามคู่มือของแพ็กเกจ โหมด `"trusted only"` ให้ AI ตอบด้วยสูตรที่เราเขียนเท่านั้น ถ้าไม่มีสูตรที่ตรงมันจะบอกว่าไม่มี เหมาะกับการเริ่มต้นที่สุด คำถามและผลลัพธ์จะถูกส่งไปยังผู้ให้บริการ AI จึงไม่ควรใช้กับข้อมูลที่ห้ามเผยแพร่
+
+::: {.callout-note}
+## ก่อนนำไปใช้กับงานสำคัญ
+ผู้พัฒนาระบุว่า `commons` ยัง[อยู่ในขั้นทดลองอย่างมาก](https://github.com/posit-dev/commons) คำสั่งอาจเปลี่ยน เวอร์ชัน 0.2.0 เพิ่งแยก `agent()` ออกจาก `commons()` ตัวอย่างนี้รันด้วยเวอร์ชัน `r packageVersion("commons")` และป้าย "เชื่อถือได้" หมายถึงมาจากสูตรของเรา ถ้าสูตรผิด คำตอบก็ผิดตาม
+:::
+
+---
+
+## เริ่มจากตัวไหนดี
+
+- **ทำงานคนเดียว ใช้ Excel เป็นหลัก:** `janitor` กับ `gtsummary` เห็นผลตั้งแต่วันแรก
+- **โค้ดใช้เวลารันนาน:** `memoise` หรือถ้าช้าเพราะข้อมูลใหญ่ ดู[duckplyr](../2026-11-02-rtips1/index.qmd)
+- **ทำงานเป็นทีม หรือให้ AI ช่วยวิเคราะห์:** เริ่มเขียนสูตรที่ใช้บ่อย 2–3 สูตรใน `commons`
+- **กังวลเรื่องคุณภาพข้อมูล:** ดู [pointblank](../2026-11-10-rtip9-pointblank/index.qmd)
+
+## อ้างอิง
+
+- [`janitor`](https://sfirke.github.io/janitor/), [`gtsummary`](https://www.danieldsjoberg.com/gtsummary/), [`memoise`](https://memoise.r-lib.org/), [`conflicted`](https://conflicted.r-lib.org/), [`reprex`](https://reprex.tidyverse.org/)
+- [`commons`](https://posit-dev.github.io/commons/) และ[ประกาศเวอร์ชัน 0.2.0](https://opensource.posit.co/blog/2026-11-19_commons-0-2-0/)
+- ข้อมูล: Gomez, K. A., & Gomez, A. A. (1984). *Statistical Procedures for Agricultural Research*, หน้า 318 ผ่านแพ็กเกจ `agridat` ชุดข้อมูล `gomez.wetdry`
