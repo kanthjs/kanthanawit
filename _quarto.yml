@@ -4,6 +4,7 @@ project:
   post-render:
     - scripts/set-og-image.ts
     - scripts/related-posts.ts
+    - scripts/page-weight.ts
   render:
     - "index.qmd"
     - "404.qmd"
