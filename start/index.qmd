@@ -30,10 +30,11 @@ description: "เลือกบทความตามงานที่กำ
 
 ## มีบล็อก แปลงย่อย หรือหลายสถานที่ {#mixed}
 
-1. [พื้นฐาน Mixed model ด้วย lme4](../blog/2026-11-13-linear-mixed-models-lme4/index.qmd): fixed effect กับ random effect ต่างกันอย่างไร
-2. [ผลผลิตข้าวแบบ Split-Split-Plot](../blog/2026-11-02-tidytue1/index.qmd): ตัวอย่างเต็มจากข้อมูลแปลงข้าวของ IRRI
-3. [วิเคราะห์การทดลองข้ามสถานที่](../blog/2026-11-02-combine_a/index.qmd): ทำอย่างไรเมื่อความแปรปรวนของแต่ละแห่งไม่เท่ากัน
-4. [เสถียรภาพพันธุ์พืช](../blog/2026-11-10-tidytue3-finlay-wilkinson/index.qmd): พันธุ์ไหนให้ผลดีในสภาพแวดล้อมแบบใด
+1. [RCBD](../blog/2026-12-26-rcbd/index.qmd): สุ่มผังแปลง วิเคราะห์ และเขียนผลของแผนที่มีบล็อก
+2. [พื้นฐาน Mixed model ด้วย lme4](../blog/2026-11-13-linear-mixed-models-lme4/index.qmd): fixed effect กับ random effect ต่างกันอย่างไร
+3. [ผลผลิตข้าวแบบ Split-Split-Plot](../blog/2026-11-02-tidytue1/index.qmd): ตัวอย่างเต็มจากข้อมูลแปลงข้าวของ IRRI
+4. [วิเคราะห์การทดลองข้ามสถานที่](../blog/2026-11-02-combine_a/index.qmd): ทำอย่างไรเมื่อความแปรปรวนของแต่ละแห่งไม่เท่ากัน
+5. [เสถียรภาพพันธุ์พืช](../blog/2026-11-10-tidytue3-finlay-wilkinson/index.qmd): พันธุ์ไหนให้ผลดีในสภาพแวดล้อมแบบใด
 
 ## หาความสัมพันธ์และจุดที่เหมาะสม {#dose}
 
