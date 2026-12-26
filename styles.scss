@@ -981,23 +981,6 @@ body:has(.post-list) {
     overflow: visible;
   }
 
-  // 1 "All" pill + top 12 topics; the rest behind the toggle
-  .quarto-listing-category.is-collapsed .category:nth-child(n + 14) {
-    display: none;
-  }
-
-  .topics-more {
-    margin-top: 0.85rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: $headingColorCustom;
-    font-size: 0.9rem;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-  }
-
   .quarto-listing-category-title {
     font-size: 1.35rem;
     font-weight: 700;
@@ -1719,6 +1702,34 @@ div.quarto-about-jolla #quarto-document-content .home-section {
     padding: 0;
     white-space: normal;
   }
+}
+
+// =============================================================================
+// RELATED POSTS (added by scripts/related-posts.ts)
+// =============================================================================
+.post-related {
+  margin-top: 3.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid $borderColorCustom;
+
+  h2 { margin-top: 0; padding: 0; border: 0; }
+
+  ul { list-style: none; margin: 0; padding: 0; }
+
+  li + li { border-top: 1px solid rgba($borderColorCustom, 0.18); }
+
+  a {
+    display: block;
+    padding: 0.7rem 0;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+
+    &:hover { text-decoration: underline; text-underline-offset: 3px; }
+  }
+
+  // The older/newer links follow directly: one rule above both is enough
+  + .post-nav { margin-top: 1.5rem; padding-top: 0; border-top: 0; }
 }
 
 // =============================================================================
