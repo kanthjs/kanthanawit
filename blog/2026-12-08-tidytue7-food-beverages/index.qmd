@@ -716,7 +716,7 @@ ggplot(rolling_vol, aes(x = Year, y = roll_sd)) +
   facet_wrap(~product, scales = "free_y", ncol = 2) +
   labs(
     title = "10-Year Rolling Volatility of Annual Log-Growth",
-    subtitle = "Rolling SD of diff(log(production)); 1950→1951 transition excluded",
+    subtitle = "Rolling SD of diff(log(production)); 1950–1951 transition excluded",
     x = "Year",
     y = "Rolling SD"
   ) +
