@@ -1,149 +1,251 @@
 ---
 title: "tidyTuesday EP.9: จัดกลุ่มพืชกินได้ตามแสง น้ำ และช่วง pH ดิน"
 date: 2026-12-22
-description: "วิเคราะห์ฐานข้อมูลพืชกินได้ `edible_plants.csv` จาก TidyTuesday (2026-02-03) ด้วยการตรวจค่าสูญหาย (missingness audit) คำนวณความกว้างช่วง pH ดิน (`ph_width`) และทำ cross-tabulation ความต้องการน้ำตามกลุ่มการเพาะปลูก เพื่อช่วยคัดกรองพืชและวางแผนแปลงอย่างลดความเสี่ยง"
+description: "วิเคราะห์ฐานข้อมูลพืชกินได้ 140 รายการจาก TidyTuesday (2026-02-03) พบว่าดิน pH 6.5 อยู่ในช่วงที่เหมาะของพืช 128 รายการ (91%) และความต้องการแสงแทบไม่บอกความต้องการน้ำ พร้อมวิธีแก้ชื่อหมวดที่สะกดไม่ตรงกันและคอลัมน์ที่ว่างเกิน 90%"
 categories: [r, tidytuesday, agriculture, data-visualization]
 draft: false
 ---
 
-**tidyTuesday EP.9** ใช้ชุดข้อมูลจริงจากโครงการ **TidyTuesday (`rfordatascience/tidytuesday`)** ประจำวันที่ **3 กุมภาพันธ์ 2026 (Week 5)** หัวข้อ **Edible Plants Database** (ต้นทางจาก GROW Observatory / University of Dundee) ไฟล์ **`edible_plants.csv`** ซึ่งรวบรวมคุณสมบัติทางพฤกษศาสตร์และการเพาะปลูกของพืชกินได้หลากหลายชนิด
+**tidyTuesday EP.9** ใช้ชุดข้อมูล **Edible Plants Database** ของ TidyTuesday ประจำวันที่ 2026-02-03 ซึ่งเป็นผลงานของโครงการ GROW Observatory รวบรวมสภาพการปลูกที่เหมาะสมของพืชกินได้
+
+คำถามคือ **ถ้าจะปลูกพืชหลายชนิดในแปลงเดียวกัน ควรปรับดินไปที่ pH เท่าไร และจัดกลุ่มพืชตามแสงกับน้ำได้อย่างไร**
 
 ---
 
-## 1. โครงสร้างข้อมูลจริงจาก `edible_plants.csv`
+## 1. ข้อมูลและค่าที่หายไป
 
-จากการตรวจสอบ Data Dictionary บน GitHub ของ TidyTuesday คอลัมน์จริงในชุดข้อมูลประกอบด้วย:
-
-- **หมวดการปลูกและสิ่งแวดล้อม:** `taxonomic_name`, `common_name`, `cultivation` (กลุ่มการเพาะปลูก), `sunlight` (ความต้องการแสงแดด), `water` (ความต้องการน้ำ), `soil` (ประเภทดิน), `season` (ฤดูกาลเพาะปลูก)
-- **ช่วงค่าดินและอุณหภูมิ:** `preferred_ph_lower`, `preferred_ph_upper` (ช่วง pH ของดินที่เหมาะสม), `temperature_class`, `temperature_germination` (ช่วงอุณหภูมิที่เหมาะสมต่อการงอก), `temperature_growing` (ช่วงอุณหภูมิที่เหมาะสมต่อการเจริญเติบโต)
-- **ระยะเวลาและคุณค่าทางโภชนาการ:** `days_germination` (จำนวนวันที่งอก), `days_harvest` (จำนวนวันเก็บเกี่ยว), `nutritional_info`, `energy` (พลังงานต่อ 100 กรัมแบบดิบ), `sensitivities` (ความอ่อนไหว/ปัญหาที่พบบ่อย)
-
----
-
-## 2. ทำไมต้องเริ่มจากการตรวจค่าว่างและความกว้างช่วง pH
-
-ในงานเกษตรและธุรกิจจัดหาเมล็ดพันธุ์หรือปัจจัยการผลิต ข้อผิดพลาดที่พบบ่อยคือการอ่านค่าเฉลี่ยหรือช่วงตัวเลขดิบโดยไม่ตรวจสอบโครงสร้างข้อมูลและค่าว่างก่อน โดยเฉพาะกับฐานข้อมูลพืชที่มีลักษณะ 3 อย่าง:
-
-1. **ตัวแปรเชิงช่วง (Range Fields) และความไม่สม่ำเสมอของข้อความ:** `preferred_ph_lower` และ `preferred_ph_upper` แยกขอบเขตล่าง-บนไว้แล้ว แต่คอลัมน์อย่าง `temperature_growing`, `days_harvest` และ `water` มักมีรูปแบบข้อความที่หลากหลายหรือมีค่าสูญหาย (`NA`) รวมถึงคอลัมน์ `energy` ที่บางชนิดไม่ได้บันทึกค่าไว้ การวิเคราะห์จึงต้องเริ่มจาก **Missingness Audit** และ **Range Width Calculation**
-2. **การวัดความยืดหยุ่นต่อสภาพแปลง (Ecological Breadth):** พืชที่มีช่วง `preferred_ph_upper - preferred_ph_lower` กว้าง มักปรับตัวได้หลายแปลงมากกว่าพืชที่ช่วงแคบและเจาะจง
-3. **การจับคู่ความต้องการน้ำ–แสง–ฤดูกาล (Multi-Factor Profiling):** แทนที่จะดูแค่ "พืชชนิดไหนโตเร็ว" ควรใช้ **Cross-Tabulation / Contingency Analysis** และ **Non-parametric / Distribution Summaries** เพื่อจัดกลุ่มพืชที่เข้ากันได้ในแปลงเดียวกัน
-
----
-
-## 3. โค้ด R สำหรับการวิเคราะห์ (English Only)
-
-โค้ดด้านล่างโหลดไฟล์ `edible_plants.csv` จาก GitHub ของ TidyTuesday (`2026-02-03`) ตรวจสอบความครบถ้วนของข้อมูล คำนวณความกว้างช่วง pH ที่เหมาะสม สรุปความต้องการน้ำแยกตามกลุ่มการเพาะปลูก และสร้างกราฟแบบ Static ด้วย `ggplot2`:
-
-```r
-# Load required packages
+```{r}
+#| label: load-data
+#| message: false
+#| warning: false
 library(tidyverse)
 
-# 1. Load verified TidyTuesday dataset (2026-02-03) directly from GitHub
 plants_url <- "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-02-03/edible_plants.csv"
-edible_plants <- readr::read_csv(plants_url, show_col_types = FALSE)
+plants_raw <- read_csv(plants_url, show_col_types = FALSE)
 
-# Inspect structure and dimensions
-glimpse(edible_plants)
-
-# 2. Audit missingness across key agronomic columns
-missing_audit <- edible_plants |>
-  summarise(across(
-    c(cultivation, sunlight, water, preferred_ph_lower, preferred_ph_upper,
-      temperature_growing, days_harvest, energy, sensitivities),
-    ~ sum(is.na(.x))
-  )) |>
-  pivot_longer(everything(), names_to = "column_name", values_to = "na_count") |>
-  mutate(
-    n_total = nrow(edible_plants),
-    na_pct = round((na_count / n_total) * 100, 1)
-  ) |>
-  arrange(desc(na_pct))
-
-print(missing_audit, n = Inf)
-
-# 3. Clean pH range and compute soil pH tolerance width
-ph_tolerance <- edible_plants |>
-  filter(!is.na(preferred_ph_lower), !is.na(preferred_ph_upper)) |>
-  mutate(
-    ph_width = preferred_ph_upper - preferred_ph_lower,
-    ph_midpoint = (preferred_ph_lower + preferred_ph_upper) / 2
-  ) |>
-  filter(ph_width >= 0)
-
-ph_summary <- ph_tolerance |>
+plants_raw |>
   summarise(
-    n_species = n(),
-    median_lower = median(preferred_ph_lower),
-    median_upper = median(preferred_ph_upper),
-    median_width = median(ph_width),
-    iqr_width = IQR(ph_width)
-  )
-
-print(ph_summary)
-
-# 4. Cross-tabulate cultivation class vs. standardized water requirement
-water_profile <- edible_plants |>
-  mutate(
-    cultivation_clean = str_squish(str_to_title(cultivation)),
-    water_clean = str_squish(str_to_lower(water))
+    rows = n(),
+    distinct_taxa = n_distinct(taxonomic_name),
+    columns = ncol(plants_raw)
   ) |>
-  filter(!is.na(cultivation_clean), !is.na(water_clean)) |>
-  count(cultivation_clean, water_clean, name = "n_plants") |>
-  group_by(cultivation_clean) |>
-  mutate(share_pct = round((n_plants / sum(n_plants)) * 100, 1)) |>
-  ungroup()
-
-# 5. Plot soil pH range across top cultivation classes (static ggplot2)
-top_cultivations <- ph_tolerance |>
-  count(cultivation, sort = TRUE) |>
-  filter(!is.na(cultivation)) |>
-  slice_head(n = 8) |>
-  pull(cultivation)
-
-ph_plot_df <- ph_tolerance |>
-  filter(cultivation %in% top_cultivations) |>
-  mutate(cultivation = fct_reorder(cultivation, ph_midpoint, .fun = median))
-
-ggplot(ph_plot_df, aes(y = cultivation)) +
-  geom_segment(
-    aes(x = preferred_ph_lower, xend = preferred_ph_upper, yend = cultivation),
-    color = "#2b8cbe", linewidth = 1.4, alpha = 0.55
-  ) +
-  geom_point(aes(x = ph_midpoint), color = "#084081", size = 1.8) +
-  labs(
-    title = "Preferred Soil pH Ranges Across Top Edible Plant Cultivation Classes",
-    subtitle = "Horizontal bars span lower to upper preferred pH; dots mark midpoints",
-    x = "Soil pH",
-    y = "Cultivation Class",
-    caption = "Source: TidyTuesday (2026-02-03) | edible_plants.csv (GROW Observatory)"
-  ) +
-  theme_minimal(base_size = 12) +
-  theme(
-    plot.title = element_text(face = "bold"),
-    panel.grid.minor = element_blank()
-  )
+  knitr::kable()
 ```
 
+ข้อมูลมี 140 รายการ แต่ชื่อวิทยาศาสตร์ไม่ซ้ำกันเพียง 123 ชื่อ เพราะพืชบางชนิดแยกเป็นหลายรายการ เช่น มันฝรั่งแยกเป็น Early และ Main crop บทความนี้จึงนับเป็น "รายการ" ไม่ใช่ "ชนิด"
+
+```{r}
+#| label: missing-audit
+plants_raw |>
+  summarise(across(everything(), \(x) sum(is.na(x)))) |>
+  pivot_longer(everything(), names_to = "column", values_to = "n_missing") |>
+  filter(n_missing > 0) |>
+  mutate(pct_missing = round(100 * n_missing / nrow(plants_raw), 1)) |>
+  arrange(desc(n_missing)) |>
+  knitr::kable()
+```
+
+แสง น้ำ และ pH มีข้อมูลครบทุกแถว จึงใช้วิเคราะห์ต่อได้ ส่วน `nutritional_info`, `energy` และ `sensitivities` ว่างกว่า 90% ใช้เปรียบเทียบหรือคัดเลือกพืชไม่ได้ ช่อง `sensitivities` ที่ว่างแปลว่าไม่ได้บันทึก ไม่ได้แปลว่าพืชนั้นไม่มีปัญหา
+
 ---
 
-## 4. กรอบการตีความผลลัพธ์จาก `edible_plants.csv`
+## 2. ทำความสะอาดชื่อหมวด
 
-เนื่องจากตัวเลขสรุปจริงในแต่ละรอบขึ้นกับข้อมูลที่อ่านได้ตอนรัน (และบางคอลัมน์มีค่าว่างสูง) ตารางนี้ใช้เป็นเกณฑ์ตรวจทานก่อนสรุปผล:
+```{r}
+#| label: dirty-labels
+plants_raw |>
+  count(water, name = "n") |>
+  arrange(str_to_lower(water)) |>
+  knitr::kable()
+```
 
-| ตัวชี้วัดจากโค้ด R | วิธีคำนวณ | สิ่งที่ช่วยบอกนักวิเคราะห์ |
-|---|---|---|
-| **`na_pct`** | สัดส่วนค่าว่าง (`NA`) ต่อจำนวนแถวทั้งหมด | ระบุคอลัมน์ที่ควรกันออกจากการทำโมเดลหลัก (เช่น หาก `energy` มีค่าว่างมาก ควรเลี่ยงการนำไปเป็นตัวแปรบังคับสำหรับทุกชนิด) |
-| **`ph_width`** | `preferred_ph_upper - preferred_ph_lower` | บอกความยืดหยุ่นต่อสภาพความเป็นกรด-ด่างของดิน ยิ่งกว้างยิ่งลดความเสี่ยงในการปรับสภาพดิน |
-| **`share_pct`** | สัดส่วนชนิดพืชต่อกลุ่มการเพาะปลูก | ช่วยเทียบความต้องการน้ำระหว่างกลุ่ม โดยไม่ถูกจำนวนชนิดพืชที่มากน้อยไม่เท่ากันบิดเบือน |
+`water` มี 8 ค่า แต่ความหมายจริงมีเพียง 5 ระดับ เพราะตัวพิมพ์เล็กใหญ่ไม่ตรงกัน คอลัมน์ `sunlight` มีปัญหาเดียวกัน ส่วน `cultivation` มีปัญหาอีก 2 แบบ:
+
+- **หมวดเดียวกันแต่ใช้คนละชื่อ:** `Brassicas` กับ `Brassica` และ `Solanum` กับ `Solanaceae`
+- **จัดหมวดผิด:** Cabbage (Spring) หรือ *Brassica oleracea* อยู่ในหมวด `Legume`
+
+```{r}
+#| label: clean-data
+water_levels <- c("very low", "low", "medium", "high", "very high")
+
+plants <- plants_raw |>
+  mutate(
+    water = factor(str_to_lower(water), levels = water_levels),
+    sunlight = sunlight |>
+      str_to_lower() |>
+      str_replace_all("\\s*/\\s*", " / "),
+    cultivation = case_when(
+      str_detect(taxonomic_name, "^Brassica ") ~ "Brassica",
+      cultivation == "Brassicas" ~ "Brassica",
+      cultivation == "Solanum" ~ "Solanaceae",
+      .default = cultivation
+    ),
+    ph_width = preferred_ph_upper - preferred_ph_lower
+  )
+
+plants |>
+  count(cultivation, sort = TRUE) |>
+  knitr::kable()
+```
+
+หมวด `Miscellaneous` มี 65 รายการ หรือ 46% ของข้อมูล หมวดนี้รวมพืชที่ไม่เกี่ยวข้องกัน ค่าสรุปของหมวดจึงตีความทางพฤกษศาสตร์ไม่ได้
 
 ---
 
-## 5. การนำไปใช้ประโยชน์จริง
+## 3. pH เท่าไรที่ปลูกพืชได้มากที่สุด
 
-1. **การออกแบบระบบปลูกพืชร่วมและหมุนเวียน (Intercropping & Crop Planning):** การจับคู่พืชที่มีช่วง `preferred_ph_lower`–`preferred_ph_upper` ทับซ้อนกันและมีความต้องการน้ำ (`water`) ใกล้เคียงกัน ช่วยให้แปลงเกษตรใช้ระบบให้น้ำและแผนปรับ pH ดินชุดเดียวกันได้ ลดต้นทุนการจัดการรายชนิดพืช
-2. **การคัดกรองพอร์ตเมล็ดพันธุ์สำหรับพื้นที่ดินมีข้อจำกัด (Risk-Adjusted Seed Selection):** สำหรับแปลงที่ยังไม่พร้อมลงทุนปรับปรุงดินอย่างเข้มข้น ควรให้น้ำหนักกับพืชที่มี `ph_width` กว้างและมีรายการ `sensitivities` น้อย เพื่อลดความเสี่ยงผลผลิตล้มเหลวจากความแปรปรวนของหน้าดิน
-3. **การยกระดับคุณภาพข้อมูลก่อนสร้างระบบแนะนำพืช (Data Readiness for Agri-Tech):** ผลจาก `missing_audit` ชี้ให้เห็นว่าฐานข้อมูลพฤกษศาสตร์แบบ Crowdsourced/Open มักมีข้อมูลโภชนาการ (`energy`) ไม่ครบทุกชนิด ดังนั้น หากนำไปทำแอปแนะนำการปลูก ควรแยกชั้นข้อมูล "ความเหมาะสมทางสิ่งแวดล้อม" ออกจาก "คุณค่าทางโภชนาการ" และแสดงป้ายกำกับความครบถ้วนของข้อมูลให้ชัดเจนแทนการเติมค่าเฉลี่ยแบบเหมารวม
+ค่ากลางของช่วง pH บอกไม่ได้ว่าพืชกี่รายการอยู่ร่วมกันได้ จึงนับตรงๆ ว่าที่ pH แต่ละค่า มีพืชกี่รายการที่ช่วงที่เหมาะสมครอบคลุมค่านั้น
+
+```{r}
+#| label: ph-coverage
+# Integer tenths avoid floating-point misses at the range limits
+lower10 <- round(plants$preferred_ph_lower * 10)
+upper10 <- round(plants$preferred_ph_upper * 10)
+
+ph_coverage <- tibble(ph10 = 45:85) |>
+  mutate(
+    ph = ph10 / 10,
+    n_plants = map_int(ph10, \(x) sum(lower10 <= x & upper10 >= x)),
+    pct = 100 * n_plants / nrow(plants)
+  )
+
+ph_coverage |>
+  filter(ph %in% c(5, 5.5, 6, 6.5, 7, 7.5, 8)) |>
+  transmute(ph, n_plants, pct = round(pct, 1)) |>
+  knitr::kable()
+```
+
+```{r}
+#| label: plot-ph-coverage
+#| fig-cap: "สัดส่วนรายการพืชที่ช่วง pH ที่เหมาะสมครอบคลุม pH ของดินแต่ละค่า"
+#| fig-alt: "กราฟเส้นแสดงสัดส่วนพืชที่เหมาะกับดินแต่ละ pH ตั้งแต่ 4.5 ถึง 8.5 สัดส่วนสูงกว่า 80% ในช่วง pH 6.0 ถึง 7.0 สูงสุดที่ pH 6.5 คือ 91% และลดเหลือ 36% ทันทีเมื่อออกนอกช่วงนี้"
+#| fig-width: 8
+#| fig-height: 4.5
+best <- slice_max(ph_coverage, pct, n = 1)
+
+ggplot(ph_coverage, aes(ph, pct)) +
+  annotate("rect", xmin = 6, xmax = 7, ymin = 0, ymax = 100,
+           fill = "#C6E7D2", alpha = 0.6) +
+  geom_line(color = "#2D5A43", linewidth = 1) +
+  geom_point(data = best, color = "#B55D2B", size = 3) +
+  geom_text(
+    data = best,
+    aes(label = paste0("pH ", ph, ": ", round(pct), "%")),
+    vjust = -1.2, color = "#B55D2B", fontface = "bold"
+  ) +
+  scale_x_continuous(breaks = seq(4.5, 8.5, 0.5)) +
+  scale_y_continuous(limits = c(0, 100), labels = \(x) paste0(x, "%")) +
+  labs(
+    title = "Most edible plants suit soil pH 6.0–7.0",
+    x = "Soil pH",
+    y = "Share of plant entries",
+    caption = "Source: TidyTuesday 2026-02-03, Edible Plants Database"
+  ) +
+  theme(plot.title = element_text(face = "bold"), panel.grid.minor = element_blank())
+```
+
+**pH 6.5 ครอบคลุมพืช 128 จาก 140 รายการ (91.4%)** และตลอดช่วง 6.0–7.0 ครอบคลุมไม่ต่ำกว่า 82% เมื่อออกนอกช่วงนี้สัดส่วนลดเหลือ 35.7% ทันที
+
+การลดแบบขั้นบันไดเกิดจากวิธีบันทึกข้อมูล ค่าขอบเขตส่วนใหญ่ปัดเป็นครั้งละ 0.5 จึงไม่ได้แปลว่าพืชตอบสนองต่อ pH แบบเปลี่ยนทันทีที่ 6.0 หรือ 7.0
+
+### พืชที่ไม่เข้ากับ pH 6.5
+
+```{r}
+#| label: ph-exceptions
+plants |>
+  filter(lower10 > 65 | upper10 < 65) |>
+  arrange(preferred_ph_lower, common_name) |>
+  select(common_name, preferred_ph_lower, preferred_ph_upper) |>
+  knitr::kable()
+```
+
+12 รายการนี้แยกได้ 2 กลุ่ม กลุ่มแรกชอบดินกรด 9 รายการ เช่น มันฝรั่ง บลูเบอร์รี และขิง ซึ่งขอบเขตบนอยู่ที่ pH 6.0 กลุ่มที่สองต้องการ pH ตั้งแต่ 7.0 ขึ้นไป 3 รายการ คือ Chilli Pepper, Bonnet Pepper และ Mint ทั้งสองกลุ่มควรแยกแปลงหรือปลูกในกระถาง
+
+---
+
+## 4. พืชกลุ่มไหนต้องการน้ำมาก
+
+```{r}
+#| label: plot-water
+#| fig-cap: "ความต้องการน้ำแยกตามหมวดพืช เฉพาะหมวดที่มีอย่างน้อย 8 รายการ ไม่รวม Miscellaneous"
+#| fig-alt: "กราฟแท่งสัดส่วนความต้องการน้ำของพืช 6 หมวด Brassica และ Cucurbit มีสัดส่วนที่ต้องการน้ำสูงหรือสูงมากราว 38 ถึง 39% ส่วน Allium ไม่มีรายการใดต้องการน้ำสูง"
+#| fig-width: 8
+#| fig-height: 4.8
+water_profile <- plants |>
+  filter(cultivation != "Miscellaneous") |>
+  add_count(cultivation, name = "n_group") |>
+  filter(n_group >= 8) |>
+  mutate(
+    group = paste0(cultivation, " (n = ", n_group, ")"),
+    group = fct_reorder(group, water %in% c("high", "very high"), .fun = mean)
+  )
+
+ggplot(water_profile, aes(y = group, fill = water)) +
+  geom_bar(position = position_fill(reverse = TRUE), width = 0.7) +
+  scale_x_continuous(labels = \(x) paste0(100 * x, "%")) +
+  scale_fill_manual(
+    values = c("very low" = "#F3E3C3", "low" = "#D9C08A", "medium" = "#B9D3C2",
+               "high" = "#4F8FB5", "very high" = "#1F4E79")
+  ) +
+  labs(
+    title = "Water demand is highest in brassicas and cucurbits",
+    x = "Share of entries in class", y = NULL, fill = "Water need",
+    caption = "Source: TidyTuesday 2026-02-03, Edible Plants Database"
+  ) +
+  theme(plot.title = element_text(face = "bold"), legend.position = "bottom",
+        panel.grid.major.y = element_blank())
+```
+
+Brassica ต้องการน้ำสูงหรือสูงมาก 9 จาก 23 รายการ (39%) Cucurbit 3 จาก 8 รายการ ส่วน Allium ไม่มีเลยจาก 9 รายการ ทุกหมวดยกเว้น Brassica มีไม่ถึง 10 รายการ รายการเดียวจึงเปลี่ยนสัดส่วนได้มากกว่า 10 จุดเปอร์เซ็นต์ ควรใช้ดูแนวโน้ม ไม่ใช่จัดอันดับ
+
+---
+
+## 5. พืชแดดจัดต้องการน้ำมากกว่าหรือไม่
+
+```{r}
+#| label: sun-water
+sun_water <- plants |>
+  mutate(
+    sun = if_else(sunlight == "full sun", "แดดเต็มวันเท่านั้น", "รับร่มเงาได้"),
+    high_water = water %in% c("high", "very high")
+  )
+
+sun_water |>
+  summarise(n = n(), n_high = sum(high_water), .by = sun) |>
+  mutate(pct_high = round(100 * n_high / n, 1)) |>
+  knitr::kable()
+
+sun_test <- fisher.test(table(sun_water$sun == "แดดเต็มวันเท่านั้น", sun_water$high_water))
+
+tibble(
+  odds_ratio = sun_test$estimate,
+  ci_low = sun_test$conf.int[1],
+  ci_high = sun_test$conf.int[2],
+  p_value = sun_test$p.value
+) |>
+  mutate(across(everything(), \(x) round(x, 2))) |>
+  knitr::kable()
+```
+
+พืชที่ต้องการแดดเต็มวันต้องการน้ำสูง 20.7% ส่วนพืชที่รับร่มเงาได้ 17.0% Odds ratio เท่ากับ 1.27 (95% CI 0.49–3.52) ข้อมูลนี้ยังไม่พบความสัมพันธ์ที่ชัดเจน แต่ช่วงความเชื่อมั่นกว้างมาก จึงสรุปไม่ได้เช่นกันว่าไม่มีความสัมพันธ์
+
+ในทางปฏิบัติ ต้องดูแสงและน้ำแยกกัน ใช้ความต้องการแสงเดาความต้องการน้ำไม่ได้
+
+---
+
+## 6. ข้อจำกัด
+
+- **ข้อมูลเป็นคำแนะนำการปลูก ไม่ใช่ผลการทดลอง** ช่วง pH บอกว่าเหมาะสม แต่ไม่บอกว่าผลผลิตลดลงเท่าไรเมื่ออยู่นอกช่วง
+- **รายการไม่เป็นอิสระต่อกันทั้งหมด** พืชชนิดเดียวกันหลายรายการมักมีค่าคล้ายกัน ผลของ Fisher's exact test จึงควรอ่านเป็นการสำรวจเบื้องต้น
+- **ฐานข้อมูลมาจากโครงการในยุโรป** พืชเขตร้อนอาจมีน้อย และระดับน้ำ เช่น "medium" ไม่มีหน่วยกำกับ ควรเทียบกับคำแนะนำในพื้นที่ก่อนใช้กับแปลงในไทย
+
+## สรุป
+
+- ปรับดินไปที่ **pH 6.5** ครอบคลุมพืชในฐานข้อมูล 128 จาก 140 รายการ
+- แยกแปลงให้พืชดินกรด เช่น มันฝรั่งและบลูเบอร์รี และพืชที่ต้องการ pH 7.0 ขึ้นไป เช่น Chilli Pepper และ Mint
+- จัดโซนให้น้ำตามพืชแต่ละรายการ เพราะแสงไม่ช่วยทำนายน้ำ และแต่ละหมวดมีความต้องการหลายระดับ
+- ตรวจชื่อหมวดและค่าว่างก่อนสรุปเสมอ ชุดนี้มีหมวดที่สะกดไม่ตรงกัน พืชที่จัดหมวดผิด และ 3 คอลัมน์ที่ว่างเกิน 90%
 
 ## แหล่งที่มา
 
-- [TidyTuesday 2026-02-03: Edible Plants Database](https://github.com/rfordatascience/tidytuesday/tree/main/data/2026/2026-02-03) — ข้อมูลและ Data Dictionary บน GitHub (`edible_plants.csv` จาก GROW Observatory / University of Dundee)
+- [TidyTuesday 2026-02-03: Edible Plants Database](https://github.com/rfordatascience/tidytuesday/tree/main/data/2026/2026-02-03) — ข้อมูลและ Data Dictionary
