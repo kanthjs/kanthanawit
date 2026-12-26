@@ -31,6 +31,7 @@ website:
 
   navbar:
     logo: images/kjs.svg
+    logo-alt: "Kanthanawit"
     tools:
       - icon: github
         aria-label: "GitHub"
@@ -68,6 +69,7 @@ format:
     grid:
       body-width: 860px
     html-math-method: mathjax
+    canonical-url: true
     lang: th
 
 knitr:

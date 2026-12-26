@@ -2,6 +2,7 @@
 title: "Kanthanawit"
 pagetitle: "Kanthanawit"
 subtitle: "Agricultural Researcher ∙ Plant Disease Epidemiology ∙ R programmer"
+description-meta: "เว็บของ Kanthanawit นักวิชาการเกษตร ศูนย์วิจัยข้าวปทุมธานี รวมบทความ R สถิติเกษตร ระบาดวิทยาโรคพืช หนังสือ และซอฟต์แวร์"
 image: images/avatar-3d-chibi.jpg
 image-alt: "Kanthanawit Avatar"
 page-layout: article

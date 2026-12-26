@@ -20,7 +20,7 @@ listing:
 ---
 
 ```{=html}
-<div class="post-filters" role="tablist" aria-label="กรองบทความ">
+<div class="post-filters" role="group" aria-label="กรองบทความ">
   <button type="button" class="post-filter active" data-filter="">ทั้งหมด</button>
   <button type="button" class="post-filter" data-filter="r-tip">R tips</button>
   <button type="button" class="post-filter" data-filter="tidytuesday">TidyTuesday</button>
@@ -36,8 +36,11 @@ listing:
   const sync = () => {
     const active = sidebarCats().find((el) => el.classList.contains("active"));
     const raw = active ? active.dataset.category || "" : "";
-    document.querySelectorAll(".post-filter").forEach((p) =>
-      p.classList.toggle("active", p.dataset.filter === raw || p.dataset.filter === decode(raw)));
+    document.querySelectorAll(".post-filter").forEach((p) => {
+      const on = p.dataset.filter === raw || p.dataset.filter === decode(raw);
+      p.classList.toggle("active", on);
+      p.setAttribute("aria-pressed", on);
+    });
   };
   window.blogFilter = (name) => {
     const el = sidebarCats().find((c) =>

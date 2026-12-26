@@ -2,7 +2,7 @@
 <div class="list book-grid">
 <% for (const item of items) { %>
 <div class="book-card" <%= metadataAttrs(item) %>>
-  <h3 class="no-anchor listing-title book-title"><a href="<%- item.path %>"><%= item.title %></a></h3>
+  <h3 aria-level="2" class="no-anchor listing-title book-title"><a href="<%- item.path %>"><%= item.title %></a></h3>
   <% if (item.categories) { %>
   <div class="listing-categories book-status">
     <% for (const category of item.categories) { %>

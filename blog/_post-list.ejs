@@ -4,20 +4,20 @@
 <div class="quarto-post post-row" <%= metadataAttrs(item) %>>
   <div class="post-row-body">
     <% if (item.date) { %><div class="listing-date post-date"><%= item.date %></div><% } %>
-    <h3 class="no-anchor listing-title post-title"><a href="<%- item.path %>"><%= item.title %></a></h3>
+    <h3 aria-level="2" class="no-anchor listing-title post-title"><a href="<%- item.path %>"><%= item.title %></a></h3>
     <% if (item.categories) { %>
     <div class="listing-categories post-tags">
       <% for (const category of item.categories) { %>
-      <div class="listing-category" onclick="window.blogFilter('<%= category %>'); return false;"><%= category %></div>
+      <div class="listing-category" role="button" tabindex="0" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }" onclick="window.blogFilter('<%= category %>'); return false;"><%= category %></div>
       <% } %>
     </div>
     <% } %>
     <% if (item.description) { %>
-    <a class="post-desc-link" href="<%- item.path %>"><div class="delink listing-description post-desc"><%= item.description %></div></a>
+    <a class="post-desc-link" tabindex="-1" href="<%- item.path %>"><div class="delink listing-description post-desc"><%= item.description.replace(/`/g, '') %></div></a>
     <% } %>
   </div>
   <% if (item.image) { %>
-  <a class="post-thumb" href="<%- item.path %>">
+  <a class="post-thumb" tabindex="-1" aria-hidden="true" href="<%- item.path %>">
     <img src="<%- item.image %>" class="thumbnail-image" alt="<%= item['image-alt'] || '' %>">
   </a>
   <% } %>

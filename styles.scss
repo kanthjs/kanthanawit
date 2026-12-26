@@ -1765,3 +1765,34 @@ div.quarto-about-trestles .about-entity .about-links {
 main.content :is(p, li, td, dd) {
   overflow-wrap: anywhere;
 }
+
+// The same for code nested in bold text or headings, which kept its own
+// `white-space` and pushed the page wider than a phone screen
+main.content :is(h1, h2, h3, h4, h5, h6) { overflow-wrap: anywhere; }
+
+main.content :is(p, li, td, dd, h1, h2, h3, h4, h5, h6) code:not(.sourceCode):not(pre code) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+// Long equations scroll inside themselves
+main.content mjx-container {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+// The heading anchor only shows on hover, but its box still widens a phone page
+@media (max-width: 767.98px) {
+  main.content .anchorjs-link { display: none; }
+}
+
+// Code blocks without a language had Bootstrap's black text, unreadable in dark
+pre code:not(.sourceCode) { color: $textColorCustom; }
+
+// "Code" toggle of folded chunks: Bootstrap grey is too faint on this page
+main.content details > summary { color: $mutedTextColorCustom; }
+
+// Quarto paints code blocks inside lists white, also in the dark theme;
+// let the frame (div.sourceCode) show through instead
+main.content :is(p, li, td) code.sourceCode { background-color: transparent; }

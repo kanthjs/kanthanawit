@@ -214,4 +214,4 @@ ggplot(result_df, aes(y = province, xdist = net_yield, fill = after_stat(x < 650
 
 * **stan-dev/posterior**: [https://github.com/stan-dev/posterior](https://github.com/stan-dev/posterior) — แพ็กเกจเจ้าของชนิดตัวแปร `rvar` ที่เปลี่ยนการคำนวณ Simulation และ Bayesian Draws ใน R ให้กลายเป็นเรื่องง่าย
 * **mjskay/ggdist**: [https://github.com/mjskay/ggdist](https://github.com/mjskay/ggdist) — แพ็กเกจ Visualizations สำหรับข้อมูลความไม่แน่นอนและการแจกแจงที่สวยงาม ทรงพลัง และยืดหยุ่นที่สุดตัวหนึ่งของจักรวาล R
-* **mitchelloharild/distributional**: [https://github.com/mitchelloharild/distributional](https://github.com/mitchelloharild/distributional) — ตัวแทนการจัดการ Vector ของ Probability Distributions แบบ Parametric ในรูปแบบ Tidy data
+* **mitchelloharawild/distributional**: [https://github.com/mitchelloharawild/distributional](https://github.com/mitchelloharawild/distributional) — ตัวแทนการจัดการ Vector ของ Probability Distributions แบบ Parametric ในรูปแบบ Tidy data

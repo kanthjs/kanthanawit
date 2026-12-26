@@ -116,4 +116,4 @@ tibblify(api_response, row_spec)
 
 ## เอกสารอ้างอิงและซอร์สโค้ด
 
-- GitHub Repository: [https://github.com/tidyverse/tibblify](https://github.com/tidyverse/tibblify)
+- GitHub Repository: [https://github.com/wranglezone/tibblify](https://github.com/wranglezone/tibblify)

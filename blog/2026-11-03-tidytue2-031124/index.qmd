@@ -273,6 +273,9 @@ AIC(mod_pois, mod_nbin)
 
 ```{r}
 #| label: dharma-pois
+#| fig-alt:
+#|   - "ฮิสโทแกรมค่าการกระจายที่จำลองจาก Poisson GLMM อยู่ราว 0.71 ถึง 1.0 ส่วนเส้นแดงของข้อมูลจริงอยู่ราว 1.12 นอกช่วงจำลองทั้งหมด แสดงว่ามี Overdispersion (p-value = 0)"
+#|   - "ฮิสโทแกรมจำนวนศูนย์ที่จำลองจาก Poisson GLMM อยู่ราว 602 ถึง 684 ส่วนเส้นแดงของข้อมูลจริงอยู่ราว 710 นอกช่วงจำลอง แสดงว่าข้อมูลมีศูนย์มากกว่าที่โมเดลคาด (p-value = 0)"
 sim_res_pois <- simulateResiduals(mod_pois)
 testDispersion(sim_res_pois)
 testZeroInflation(sim_res_pois)
@@ -284,6 +287,9 @@ testZeroInflation(sim_res_pois)
 
 ```{r}
 #| label: dharma-nbin
+#| fig-alt:
+#|   - "ฮิสโทแกรมค่าการกระจายที่จำลองจาก Negative Binomial GLMM โดยเส้นแดงของข้อมูลจริงอยู่ราว 0.88 กลางช่วงจำลอง ไม่พบ Overdispersion (p-value = 0.952)"
+#|   - "ฮิสโทแกรมจำนวนศูนย์ที่จำลองจาก Negative Binomial GLMM โดยเส้นแดงของข้อมูลจริงอยู่ราว 711 ภายในช่วงจำลอง ไม่พบ Zero-inflation (p-value = 0.528)"
 sim_res_nbin <- simulateResiduals(mod_nbin)
 testDispersion(sim_res_nbin)
 testZeroInflation(sim_res_nbin)

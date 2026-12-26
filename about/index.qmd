@@ -2,6 +2,7 @@
 title: "About Me"
 pagetitle: "About — Kanthanawit"
 subtitle: "Agricultural Researcher ∙ Plant Disease & Epidemiology ∙ R programmer"
+description-meta: "ประวัติและความสนใจของ Kanthanawit นักวิชาการเกษตร ศูนย์วิจัยข้าวปทุมธานี ด้านระบาดวิทยาโรคข้าว สถิติเกษตร และการพัฒนาเครื่องมือด้วย R"
 image: ../images/about-portrait.jpg
 image-alt: "Portrait of Kanthanawit"
 comments: false

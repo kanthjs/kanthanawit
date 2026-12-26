@@ -6,12 +6,10 @@ categories: [r, r-tip, pointblank, data-validation, data-quality, production]
 draft: false
 ---
 
-เวลาเราสั่งให้ AI ช่วยเขียนสคริปต์วิเคราะห์ข้อมูล ทำ Feature Engineering หรือเตรียมตารางป้อนเข้าโมเดล Machine Learning... สิ่งหนึ่งที่ AI มัก "มองโลกในแง่ดีเกินไป" เสมอคือ **มันมักจะสมมติว่าข้อมูลต้นทางสะอาดเอี่ยมเรียบร้อยแล้ว**
-
-หรืออย่างเก่งที่สุด AI ก็มักจะเขียนโค้ดดักข้อมูลด้วยคำสั่งดั้งเดิมอย่าง `stopifnot()` หรือ `if (any(is.na(...))) stop(...)` แบบดิบๆ:
+การตรวจข้อมูลด้วย `stopifnot()` หรือ `if (any(is.na(...))) stop(...)` หยุดสคริปต์ทันทีที่เงื่อนไขใดเงื่อนไขหนึ่งไม่ผ่าน โดยไม่บอกว่าผิดกี่แถวและแถวไหน
 
 ```r
-# ตัวอย่างโค้ดเช็กข้อมูลแบบคลาสสิกที่ AI มักเขียนให้
+# ตัวอย่างโค้ดเช็กข้อมูลแบบดั้งเดิม
 stopifnot(!any(is.na(df$lat)))
 stopifnot(all(df$severity_pct >= 0 & df$severity_pct <= 100))
 if (any(duplicated(df$plot_id))) stop("มี plot_id ซ้ำ!")
@@ -300,5 +298,4 @@ clean_results <- survey_data |>
 ## แหล่งข้อมูลและเอกสารอ้างอิง
 - [rich-iannone/pointblank GitHub Repository](https://github.com/rich-iannone/pointblank) — ซอร์สโค้ด ตัวอย่าง และ Issues
 - [pointblank Official Documentation](https://rstudio.github.io/pointblank/) — คู่มือการใช้งานอย่างละเอียดและฟังก์ชันทั้งหมดกว่า 30 รูปแบบ
-- [Data Quality in R with pointblank (Posit)](https://posit.co/blog/data-quality-with-pointblank/) — บทความแนะนำแนวคิด Data Quality Architecture
 :::

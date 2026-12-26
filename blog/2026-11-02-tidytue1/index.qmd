@@ -279,7 +279,7 @@ ggplot(rice_df, aes(x = nitro_num, y = yield, color = gen, fill = gen)) +
   <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px; border-bottom: 1px solid #E5E4DC; padding-bottom: 16px;">
     <div>
       <div style="font-weight: 600; font-size: 0.9rem; color: #2A4C39; margin-bottom: 6px;">ระดับการจัดการแปลง (Management):</div>
-      <div style="display: inline-flex; border-radius: 8px; overflow: hidden; border: 1px solid #C8C7BC; background: #fff;">
+      <div style="display: inline-flex; flex-wrap: wrap; border-radius: 8px; overflow: hidden; border: 1px solid #C8C7BC; background: #fff;">
         <button type="button" class="rice-mgmt-btn active" data-mgmt="all" style="padding: 7px 14px; font-size: 0.85rem; font-weight: 500; border: none; background: #38664D; color: #fff; cursor: pointer; transition: all 0.2s;">ค่าเฉลี่ยรวม</button>
         <button type="button" class="rice-mgmt-btn" data-mgmt="minimum" style="padding: 7px 14px; font-size: 0.85rem; font-weight: 500; border: none; border-left: 1px solid #E5E4DC; background: #fff; color: #38664D; cursor: pointer; transition: all 0.2s;">ขั้นต่ำ (Minimum)</button>
         <button type="button" class="rice-mgmt-btn" data-mgmt="optimum" style="padding: 7px 14px; font-size: 0.85rem; font-weight: 500; border: none; border-left: 1px solid #E5E4DC; background: #fff; color: #38664D; cursor: pointer; transition: all 0.2s;">เหมาะสม (Optimum)</button>
@@ -289,7 +289,7 @@ ggplot(rice_df, aes(x = nitro_num, y = yield, color = gen, fill = gen)) +
 
     <div>
       <div style="font-weight: 600; font-size: 0.9rem; color: #2A4C39; margin-bottom: 6px;">แสดงพันธุ์ข้าว:</div>
-      <div style="display: flex; gap: 14px; align-items: center; background: #fff; padding: 6px 12px; border-radius: 8px; border: 1px solid #C8C7BC;">
+      <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: #fff; padding: 6px 12px; border-radius: 8px; border: 1px solid #C8C7BC;">
         <label style="font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 6px; color: #d95f02; font-weight: 600;">
           <input type="checkbox" id="check-v1" checked style="accent-color: #d95f02; cursor: pointer;"> V1 (พันธุ์ดั้งเดิม/ทรงสูง)
         </label>

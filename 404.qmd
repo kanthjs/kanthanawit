@@ -1,6 +1,7 @@
 ---
 title: "ไม่พบหน้านี้"
 pagetitle: "404 — Kanthanawit"
+description-meta: "ไม่พบหน้าที่คุณเปิด กลับไปที่บทความ หนังสือ ซอฟต์แวร์ หรือหน้าแรกของ Kanthanawit"
 toc: false
 ---
 
