@@ -3,7 +3,7 @@ title: "ใช้ AI ในงานวิเคราะห์การทด�
 date: 2026-12-02
 description: "วางระบบวิเคราะห์ข้อมูลการทดลองเพื่อตีพิมพ์ด้วย Quarto, targets, renv, Git และ testthat โดยให้ AI ช่วยเขียนและตรวจ ส่วน R คำนวณและนักวิจัยตัดสินใจ พร้อมขั้นตอนตั้งแต่ analysis plan ถึง publication package"
 categories: [r, ai, workflow, reproducibility]
-draft: true
+draft: false
 ---
 
 งานวิเคราะห์การทดลองเพื่อตีพิมพ์ไม่ต้องการ Agent ที่วิเคราะห์แทนนักวิจัย สิ่งที่วารสารและผู้ทบทวนถามคือข้อมูลมาจากไหน วิเคราะห์อย่างไร ผลทำซ้ำได้หรือไม่ และใครตรวจแล้ว บทความนี้เป็นตอนที่ 3 ของซีรีส์ [R Workflow ยุค AI](../2026-12-02-blog1-R-AI-1/) เสนอระบบที่ AI เป็นผู้ช่วยภายใต้ workflow ที่ทำซ้ำได้ ไม่ใช่ระบบ Agent ขนาดใหญ่แบบ Mediforce ที่ออกแบบสำหรับงานกำกับดูแลเชิงองค์กร
@@ -26,7 +26,7 @@ draft: true
 
 เครื่องมือชุดนี้สอดคล้องกับแนวทางที่เผยแพร่อยู่ เช่น บทความของ Posit เรื่อง [โครงสร้างโปรเจกต์วิจัยที่ทำซ้ำได้ด้วย renv, Quarto และ GitHub](https://opensource.posit.co/blog/2026-04-13_reproducible-research-renv-quarto-github/) ที่แยกข้อมูลดิบออกจากข้อมูลที่ประมวลผล ใช้ `renv.lock` ล็อกเวอร์ชันแพ็กเกจ และใช้ Quarto สร้างต้นฉบับกับผลลัพธ์จากแหล่งเดียวกัน และบทความ [renv + targets](https://www.thorntonstatistical.com/writing/renv-targets-workflow) ที่แนะนำให้เขียนขั้นวิเคราะห์เป็นฟังก์ชันเล็กใน `R/` และตั้ง seed กลางของ `targets` พร้อมบันทึกไว้ใน statistical analysis plan
 
-ข้อจำกัดที่ควรรู้: `renv` ล็อกเฉพาะเวอร์ชันแพ็กเกจ ไม่ล็อกเวอร์ชัน R หรือไลบรารีของระบบ ถ้าต้องการเก็บถาวรระยะยาวให้เพิ่มคอนเทนเนอร์ (Docker หรือ Apptainer) และต้องรัน `renv::snapshot()` ทุกครั้งที่เปลี่ยนแพ็กเกจ ไม่เช่นนั้น lockfile จะล้าสมัย
+ข้อจำกัดที่ควรรู้: `renv` ล็อกเฉพาะเวอร์ชันแพ็กเกจ ส่วนเวอร์ชัน R แค่บันทึกไว้ใน `renv.lock` แต่ไม่ติดตั้งให้ และไม่ครอบคลุมไลบรารีของระบบ ถ้าต้องการเก็บถาวรระยะยาวให้เพิ่มคอนเทนเนอร์ (Docker หรือ Apptainer) และต้องรัน `renv::snapshot()` ทุกครั้งที่เปลี่ยนแพ็กเกจ ไม่เช่นนั้น lockfile จะล้าสมัย
 
 ## โครงสร้างโปรเจกต์
 
@@ -83,9 +83,9 @@ tar_source("R")
 list(
   tar_target(raw_file, "data/raw/trial.csv", format = "file"),
   tar_target(raw_data, import_data(raw_file)),
-  tar_target(clean_data, clean_data(raw_data)),
-  tar_target(primary_model, fit_primary_model(clean_data)),
-  tar_target(sensitivity, run_sensitivity(clean_data)),
+  tar_target(trial_data, clean_data(raw_data)),
+  tar_target(primary_model, fit_primary_model(trial_data)),
+  tar_target(sensitivity, run_sensitivity(trial_data)),
   tar_quarto(manuscript, "manuscript/manuscript.qmd")
 )
 ```
