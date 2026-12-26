@@ -1,0 +1,131 @@
+/*-- scss:rules --*/
+// Page background, text, links, tables, code
+
+// =============================================================================
+// BASE & TYPOGRAPHY
+// =============================================================================
+
+body {
+  font-family: $font-family-sans-serif;
+  font-weight: 400;
+  line-height: 1.8;
+  color: $textColorCustom;
+  background-color: $siteBgColorCustom;
+}
+
+h1, h2, h3, h4, h5, h6,
+.title, .h1, .h2, .h3, .h4 {
+  font-family: $font-family-serif;
+  color: $headingColorCustom;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+h1, .h1 {
+  font-size: 2.1rem;
+  line-height: 1.3;
+  color: $headlineColorCustom;
+}
+
+h2, .h2 {
+  font-size: 1.45rem;
+  color: $headingColorCustom;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+
+h3, .h3 {
+  font-size: 1.2rem;
+  color: lighten($headingColorCustom, 4%);
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+p, li {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.75;
+}
+
+p strong, p b, li strong, li b {
+  font-weight: 600;
+  color: $headlineColorCustom;
+}
+
+a {
+  color: $bodyLinkColorCustom;
+  transition: color 0.15s ease-in-out;
+}
+
+blockquote, .blockquote {
+  border-left: 3px solid $headingColorCustom;
+  padding-left: 1.25rem;
+  margin: 1.5rem 0;
+  color: $inlineCodeTextCustom !important;
+  font-style: italic;
+}
+
+hr {
+  border-color: $borderColorCustom;
+  opacity: 0.8;
+}
+
+// Code & Pre ------------------------------------------------------------------
+code, kbd, samp, pre {
+  font-family: $font-family-monospace;
+  font-variant-ligatures: none; // show <- and |> as typed, not as arrows
+}
+
+p code:not(.sourceCode), li code:not(.sourceCode), td code:not(.sourceCode), th code:not(.sourceCode) {
+  font-family: $font-family-monospace;
+  background-color: $surfaceColorCustom !important;
+  color: $inlineCodeTextCustom;
+  border: 1px solid rgba($borderColorCustom, 0.45);
+  padding: 0.1em 0.4em;
+  border-radius: 6px;
+  font-size: 0.88em;
+  box-shadow: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone; // wrapped code keeps its rounded ends
+}
+
+// Code inside headings: tinted pill in the site palette, not Bootstrap purple
+:is(h1, h2, h3, h4, h5, h6) code:not(.sourceCode) {
+  font-family: $font-family-monospace;
+  font-size: 0.9em;
+  color: inherit;
+  background-color: $accentMintCustom;
+  border: 1px solid rgba($borderColorCustom, 0.45);
+  border-radius: 6px;
+  padding: 0.05em 0.35em;
+}
+
+pre code {
+  font-size: 0.9rem;
+  font-family: $font-family-monospace;
+}
+
+div.sourceCode {
+  background-color: $surfaceColorCustom !important;
+  border: $borderInkWidth solid $borderColorCustom;
+  border-radius: 12px;
+  box-shadow: 2.5px 2.5px 0px $borderColorCustom;
+}
+
+// Output: flat, with a soft edge, so it does not read as more code to copy
+div.cell-output pre {
+  background-color: $outputBgColorCustom !important;
+  border: 1px solid $outputBorderColorCustom;
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+// On small screens a table wider than the page scrolls inside itself,
+// instead of making the whole page scroll sideways.
+@media (max-width: 767.98px) {
+  main.content table:not(.sourceCode table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

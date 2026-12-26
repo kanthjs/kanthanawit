@@ -63,9 +63,32 @@ website:
 format:
   html:
     canonical-url: true
+    # Order matters: later files override earlier ones. Keep both lists the same;
+    # dark only adds its palette at the end.
     theme:
-      light: [cosmo, styles.scss]
-      dark: [cosmo, styles.scss, styles-dark.scss]
+      light:
+        - cosmo
+        - styles/tokens.scss
+        - styles/base.scss
+        - styles/navigation.scss
+        - styles/about.scss
+        - styles/post.scss
+        - styles/blog-index.scss
+        - styles/cards.scss
+        - styles/home.scss
+        - styles/fixes.scss
+      dark:
+        - cosmo
+        - styles/tokens.scss
+        - styles/base.scss
+        - styles/navigation.scss
+        - styles/about.scss
+        - styles/post.scss
+        - styles/blog-index.scss
+        - styles/cards.scss
+        - styles/home.scss
+        - styles/fixes.scss
+        - styles/dark.scss
     mainfont: "IBM Plex Sans Thai Looped"
     monofont: "Fira Code"
     include-in-header:

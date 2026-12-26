@@ -1,7 +1,7 @@
 /*-- scss:defaults --*/
 
-// Dark palette. Listed after styles.scss in _quarto.yml, so these values win
-// over the `!default` ones there; every rule in styles.scss is reused as is.
+// Dark palette. Listed last in _quarto.yml, so these values win
+// over the `!default` ones in tokens.scss; every other rule is reused as is.
 $siteBgColorCustom:       #151B17;
 $sidebarBgColorCustom:    #1B221D;
 $textColorCustom:         #E3E8E0;
@@ -45,7 +45,7 @@ $accentWarmColorCustom:   #E0A07A;
   filter: brightness(1.9) saturate(0.75);
 }
 
-// Hover states in styles.scss darken the green; on a dark page go lighter
+// Hover states in the other files darken the green; on a dark page go lighter
 a:hover,
 .listing-title a:hover,
 .nav-footer a:hover {
@@ -58,6 +58,10 @@ main.content figure img {
   background-color: #F5F4EE;
   border-radius: 6px;
 }
+
+// Interactive (OJS) charts write their text in the page colour, so they need
+// the page behind them instead of their own white
+main.content svg[class*="plot-"] { background: transparent !important; }
 
 // Dark tactile adjustments
 .home-post,

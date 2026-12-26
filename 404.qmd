@@ -8,7 +8,7 @@ toc: false
 ::: {.not-found}
 ::: {.not-found-art}
 ```{=html}
-<!-- Animated broken-link illustration, adapted from svg-motion-kit's error template. Colours: styles.scss (.not-found-art). -->
+<!-- Animated broken-link illustration, adapted from svg-motion-kit's error template. Colours: styles/home.scss (.not-found-art). -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" class="smk-404" aria-hidden="true" focusable="false">
   <style>
     .smk-404 .node   { fill: var(--c-bg); stroke: var(--c-fg); stroke-width: 2.5; }

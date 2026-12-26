@@ -1,0 +1,331 @@
+/*-- scss:rules --*/
+// Parts of a post: title block, categories, callouts, contents, links at the end
+
+// =============================================================================
+// LISTINGS & BLOG POSTS (Simon Couch Style)
+// =============================================================================
+
+div.quarto-post .body h3.listing-title,
+div.quarto-post .body .listing-title.h3,
+div.quarto-post .body h3.listing-title a,
+div.quarto-post .body .listing-title.h3 a,
+.listing-title a {
+  font-family: $font-family-serif;
+  color: $headingColorCustom;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  font-weight: 500;
+
+  &:hover {
+    color: darken($headingColorCustom, 10%);
+  }
+}
+
+div.quarto-post {
+  border-bottom: 1px solid $borderColorCustom;
+  padding: 1.75rem 0;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  .metadata {
+    @media (min-width: 768px) {
+      flex: 0 0 170px;
+      max-width: 170px;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .listing-date {
+      font-family: $font-family-sans-serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: $headingColorCustom;
+      line-height: 1.4;
+      transition: color 0.15s ease-in-out;
+    }
+
+    &:hover .listing-date {
+      color: darken($headingColorCustom, 12%);
+    }
+  }
+
+  .thumbnail {
+    flex: 0 0 170px;
+    max-width: 170px;
+    margin: 0;
+
+    a {
+      display: block;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid rgba($headingColorCustom, 0.12);
+      background-color: $surfaceColorCustom;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(42, 76, 57, 0.14);
+      }
+    }
+
+    img, .thumbnail-image {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      display: block;
+      margin: 0;
+      border-radius: 7px;
+    }
+  }
+}
+
+.quarto-grid-item {
+  border: $borderInkWidth solid $borderColorCustom !important;
+  border-radius: 14px;
+  background-color: $surfaceColorCustom;
+  box-shadow: 2.5px 2.5px 0px $borderColorCustom;
+  transition: all 0.18s ease;
+
+  &:hover {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 4.5px 4.5px 0px $borderColorCustom;
+  }
+
+  .card-img-top {
+    border-radius: 12px 12px 0 0;
+    border-bottom: $borderInkWidth solid $borderColorCustom;
+  }
+}
+
+.listing-category,
+.quarto-category,
+.quarto-title .quarto-categories .quarto-category {
+  background-color: $surfaceColorCustom !important;
+  border: 1px solid $borderColorCustom !important;
+  color: $textColorCustom !important;
+  border-radius: 9999px !important;
+  font-family: $font-family-monospace;
+  text-transform: none;
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 0.18em 0.7em;
+  box-shadow: 1px 1px 0px $borderColorCustom;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background-color: $accentMintCustom !important;
+    color: $headlineColorCustom !important;
+    transform: translate(-1px, -1px);
+    box-shadow: 2px 2px 0px $borderColorCustom;
+  }
+}
+
+// Page Titles for inner pages
+#title-block-header,
+.quarto-title-block,
+#title-block-header.quarto-title-block.default {
+  text-align: left;
+  margin: 2.25rem 0 2rem 0;
+
+  .quarto-title {
+    text-align: left;
+
+    .quarto-categories {
+      justify-content: flex-start;
+    }
+  }
+
+  h1.title {
+    font-family: $font-family-serif;
+    font-weight: 700;
+    color: $headlineColorCustom;
+    font-size: clamp(1.8rem, 3.5vw, 2.3rem);
+    text-align: left;
+    margin-bottom: 0.5rem;
+  }
+
+  .description,
+  div.description,
+  .subtitle,
+  p.subtitle,
+  p.description {
+    color: $subtitleColorCustom;
+    font-size: 1.05rem;
+    font-weight: 400;
+    text-align: left;
+    display: block;
+    margin-left: 0;
+    margin-right: auto;
+  }
+}
+
+// Images throughout the site
+.figure-img, .img-fluid, img {
+  border-radius: 6px;
+}
+
+// =============================================================================
+// CALLOUTS (Clean Bento "Good to know" Style)
+// =============================================================================
+.callout {
+  border: $borderInkWidth solid $borderColorCustom !important;
+  border-radius: 12px !important;
+  box-shadow: 2.5px 2.5px 0px $borderColorCustom !important;
+  margin: 1.5rem 0 !important;
+  overflow: hidden;
+  background-color: $surfaceColorCustom !important;
+
+  .callout-header {
+    font-family: $font-family-monospace;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 0.5rem 0.9rem;
+    border-bottom: $borderInkWidth solid $borderColorCustom;
+  }
+
+  .callout-body {
+    padding: 0.9rem 1.1rem;
+    font-size: 0.98rem;
+    color: $textColorCustom;
+  }
+
+  &.callout-note {
+    .callout-header { background-color: $accentButterCustom; color: #78350F; }
+  }
+  &.callout-tip {
+    .callout-header { background-color: $accentMintCustom; color: #14532D; }
+  }
+  &.callout-warning {
+    .callout-header { background-color: #FED7AA; color: #9A3412; }
+  }
+  &.callout-important, &.callout-caution {
+    .callout-header { background-color: $accentRoseCustom; color: #991B1B; }
+  }
+}
+
+// =============================================================================
+// TABLE OF CONTENTS (right margin of posts)
+// =============================================================================
+#quarto-margin-sidebar #TOC {
+  > h2 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: $mutedTextColorCustom;
+    margin-bottom: 0.6rem;
+  }
+
+  ul { margin-bottom: 0; }
+
+  li { line-height: 1.4; }
+
+  a.nav-link {
+    font-size: 0.82rem;
+    line-height: 1.45;
+    padding: 0.32rem 0 0.32rem 0.8rem;
+    color: rgba($textColorCustom, 0.72);
+    overflow-wrap: break-word;
+
+    &:hover { color: $headingColorCustom; }
+    &.active { color: $headingColorCustom; font-weight: 600; }
+  }
+
+  ul ul a.nav-link { padding-left: 1.5rem; font-size: 0.78rem; }
+
+  // code in headings: plain text here, no pill
+  code {
+    font-size: inherit;
+    color: inherit !important;
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0;
+    white-space: normal;
+  }
+}
+
+// =============================================================================
+// RELATED POSTS (added by scripts/related-posts.ts)
+// =============================================================================
+.post-related {
+  margin-top: 3.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid $borderColorCustom;
+
+  h2 { margin-top: 0; padding: 0; border: 0; }
+
+  ul { list-style: none; margin: 0; padding: 0; }
+
+  li + li { border-top: 1px solid rgba($borderColorCustom, 0.18); }
+
+  a {
+    display: block;
+    padding: 0.7rem 0;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+
+    &:hover { text-decoration: underline; text-underline-offset: 3px; }
+  }
+
+  // The older/newer links follow directly: one rule above both is enough
+  + .post-nav { margin-top: 1.5rem; padding-top: 0; border-top: 0; }
+}
+
+// =============================================================================
+// POST NAVIGATION (older / newer, added by blog/_post-nav.html)
+// =============================================================================
+.post-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 3.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid $borderColorCustom;
+
+  a {
+    display: block;
+    padding: 0.9rem 1.05rem;
+    background-color: $cardBgColorCustom;
+    border: $borderInkWidth solid $borderColorCustom;
+    border-radius: 12px;
+    box-shadow: 2px 2px 0px $borderColorCustom;
+    text-decoration: none;
+    transition: all 0.15s ease;
+
+    &:hover { transform: translate(-1.5px, -1.5px); box-shadow: 3.5px 3.5px 0px $borderColorCustom; }
+  }
+
+  .post-nav-next { text-align: right; grid-column: 2; }
+
+  @media (max-width: 575.98px) {
+    grid-template-columns: 1fr;
+
+    .post-nav-next { grid-column: 1; }
+  }
+
+  .post-nav-label {
+    display: block;
+    font-size: 0.78rem;
+    color: $mutedTextColorCustom;
+    margin-bottom: 0.15rem;
+  }
+
+  .post-nav-title {
+    display: block;
+    font-family: $font-family-serif;
+    font-weight: 600;
+    font-size: 0.98rem;
+    line-height: 1.45;
+    color: $headlineColorCustom;
+  }
+}

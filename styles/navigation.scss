@@ -1,0 +1,128 @@
+/*-- scss:rules --*/
+// Top bar and footer
+
+// =============================================================================
+// NAVBAR (Clean Tactile Bento Style)
+// =============================================================================
+
+.navbar {
+  border-bottom: $borderInkWidth solid $borderColorCustom;
+  background-color: $siteBgColorCustom !important;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.navbar-brand {
+  font-family: $font-family-serif;
+  color: $headingColorCustom !important;
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+
+  img,
+  .navbar-logo {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin-right: 0.45rem;
+    height: 1.65rem;
+    width: auto;
+    display: inline-block;
+    vertical-align: middle;
+  }
+}
+
+.navbar .nav-link {
+  font-family: $font-family-sans-serif;
+  color: $navLinkColorCustom !important;
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  transition: all 0.15s ease-in-out;
+  margin: 0 0.15rem;
+
+  &:hover {
+    background-color: $surfaceColorCustom;
+    border-color: $borderColorCustom;
+    box-shadow: 2px 2px 0px $borderColorCustom;
+    transform: translate(-1px, -1px);
+  }
+
+  &.active {
+    background-color: $accentMintCustom !important;
+    border-color: $borderColorCustom !important;
+    color: $headlineColorCustom !important;
+    box-shadow: 2px 2px 0px $borderColorCustom;
+  }
+
+  &::after {
+    display: none;
+  }
+}
+
+.quarto-navigation-tool {
+  color: $navLinkColorCustom !important;
+  font-size: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  padding: 0.25rem 0.45rem;
+  transition: all 0.15s ease-in-out;
+
+  &:hover {
+    background-color: $surfaceColorCustom;
+    border-color: $borderColorCustom;
+    box-shadow: 2px 2px 0px $borderColorCustom;
+  }
+}
+
+// Small screens: keep brand, tools and search on one row
+@media (max-width: 991.98px) {
+  // Bootstrap's `.navbar > .container-fluid { flex-wrap: inherit }` wraps the
+  // search icon onto a second row; only wrap while the menu is open
+  .navbar > .navbar-container { flex-wrap: nowrap; }
+  .navbar > .navbar-container:has(.navbar-collapse.show, .navbar-collapse.collapsing) { flex-wrap: wrap; }
+  .navbar-brand-container { min-width: 0; }
+  .navbar-brand { font-size: 1.1rem; }
+  .navbar-brand img, .navbar-brand .navbar-logo { margin-right: 0.3rem; }
+  .navbar > .navbar-container > .quarto-navbar-tools {
+    display: flex;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    align-items: center;
+  }
+  .quarto-navigation-tool { padding: 0.2rem 0.3rem; }
+}
+
+// =============================================================================
+// FOOTER
+// =============================================================================
+
+.nav-footer {
+  border-top: 1px solid $borderColorCustom;
+  color: $footerTextColorCustom;
+  background-color: $siteBgColorCustom;
+  font-size: 0.9rem;
+  padding: 2rem 0;
+  margin-top: 3rem;
+  text-align: center;
+
+  .nav-footer-center {
+    text-align: center;
+    width: 100%;
+  }
+
+  a {
+    color: $footerTextColorCustom;
+    text-decoration: underline;
+
+    &:hover {
+      color: darken($footerTextColorCustom, 10%);
+    }
+  }
+}

@@ -55,7 +55,7 @@ about:
 
 ::: {.home-sprouts}
 ```{=html}
-<!-- Rice seedlings growing from the section's soil line. Colours: styles.scss (.home-sprouts). -->
+<!-- Rice seedlings growing from the section's soil line. Colours: styles/home.scss (.home-sprouts). -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" class="smk-sprouts" aria-hidden="true" focusable="false">
   <style>
     .smk-sprouts path { fill: none; stroke-linecap: round; }

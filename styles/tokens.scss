@@ -1,0 +1,62 @@
+/*-- scss:defaults --*/
+
+// =============================================================================
+// CLEAN TACTILE PLAYBOOK PALETTE (Warm Paper, Solid Ink Borders, Pastel Accents)
+// =============================================================================
+
+$siteBgColorCustom:       #F5EFE6 !default; // Warm drafting paper / linen canvas
+$sidebarBgColorCustom:    #FFFFFF !default;
+$textColorCustom:         #18181B !default; // Crisp deep ink
+$sidebarTextColorCustom:  #18181B !default;
+
+$headlineColorCustom:     #1B4332 !default; // Deep botanical pine / rich moss
+$headingColorCustom:      #2D5A43 !default; // Woodland foliage green
+$bodyLinkColorCustom:     #2D6A4F !default; // Crisp botanical green
+$navLinkColorCustom:      #2D5A43 !default;
+$sidebarLinkColorCustom:  #2D5A43 !default;
+$subtitleColorCustom:     #4A6353 !default; // Soft earthy sage
+$footerTextColorCustom:   #52525B !default;
+
+$buttonTextColorCustom:      #18181B !default;
+$buttonHoverTextColorCustom: #09090B !default;
+$buttonBgColorCustom:       #C6E7D2 !default; // Soft mint green
+$buttonHoverBgColorCustom:  #B5DEC3 !default;
+$borderColorCustom:         #18181B !default; // Solid crisp black border
+$cardBgColorCustom:         #FFFFFF !default; // Clean white card surface
+
+// Tactile Pastel & Outline Tokens
+$accentMintCustom:        #C6E7D2 !default; // Mint / sage active accent
+$accentLavenderCustom:    #DDD8F5 !default; // Soft periwinkle / lavender
+$accentBlueCustom:        #D2E4F9 !default; // Soft sky component blue
+$accentButterCustom:      #FEF3C7 !default; // Warm butter / callout note
+$accentRoseCustom:        #FED7D7 !default; // Soft coral / warning
+$borderInkWidth:          1.5px !default;
+
+// Colours that used to be hard-coded; named so the dark theme can swap them
+$surfaceColorCustom:      #FFFFFF !default; // photo frames, thumbnail cards
+$inlineCodeTextCustom:    #18181B !default;
+$mutedTextColorCustom:    #52525B !default;
+$thumbBgColorCustom:      #FAF7F2 !default;
+$outputBgColorCustom:     #FAF7F2 !default; // printed R output, quieter than code
+$outputBorderColorCustom: #CFC6B8 !default;
+$onAccentColorCustom:     #18181B !default; // text on an accent button
+$accentWarmColorCustom:   #B55D2B !default;
+
+// Typography ------------------------------------------------------------------
+$font-size-root: 16px;
+$font-family-serif: "IBM Plex Sans Thai Looped", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-sans-serif: "IBM Plex Sans Thai Looped", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-base: "IBM Plex Sans Thai Looped", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: "Fira Code", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+// Bootstrap / Quarto overrides ------------------------------------------------
+$body-bg: $siteBgColorCustom;
+$body-color: $textColorCustom;
+$link-color: $bodyLinkColorCustom;
+$link-hover-color: darken(saturate($bodyLinkColorCustom, 15%), 10%);
+
+$input-bg: #FFFFFF;
+$popover-bg: #FFFFFF;
+$navbar-bg: $siteBgColorCustom;
+$navbar-fg: $navLinkColorCustom;
+$code-block-bg: #FFFFFF;

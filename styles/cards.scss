@@ -1,0 +1,301 @@
+/*-- scss:rules --*/
+// Books, talks, software and featured work
+
+// =============================================================================
+// BOOKS PAGE (books/_book-list.ejs): cards with read / GitHub buttons
+// =============================================================================
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.book-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.2rem 1.3rem 1.1rem;
+  background-color: $surfaceColorCustom;
+  border: $borderInkWidth solid $borderColorCustom;
+  border-radius: 14px;
+  box-shadow: 2.5px 2.5px 0px $borderColorCustom;
+
+  .book-title {
+    margin: 0 0 0.4rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.4;
+
+    a { color: $headlineColorCustom; text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  }
+
+  .book-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.65rem;
+
+    .listing-category { cursor: default; }
+  }
+
+  .book-desc {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: $textColorCustom;
+    margin-bottom: 1rem;
+    flex-grow: 1;
+  }
+
+  .book-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    padding-top: 0.85rem;
+    border-top: 1px dashed rgba($textColorCustom, 0.3);
+  }
+
+  .book-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $headlineColorCustom;
+    background-color: $surfaceColorCustom;
+    border: $borderInkWidth solid $borderColorCustom;
+    border-radius: 9999px;
+    box-shadow: 2px 2px 0px $borderColorCustom;
+    text-decoration: none;
+    transition: all 0.15s ease;
+
+    &:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px $borderColorCustom;
+      text-decoration: none;
+    }
+
+    &:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px $borderColorCustom;
+    }
+  }
+
+  .book-btn-primary { background-color: $accentMintCustom; }
+
+  .book-btn-plain {
+    margin-left: auto;
+    padding: 0.35rem 0.2rem;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    font-weight: 500;
+    color: $mutedTextColorCustom;
+
+    &:hover { transform: none; box-shadow: none; color: $headingColorCustom; }
+  }
+}
+
+// =============================================================================
+// TALKS & POSTERS GRID
+// =============================================================================
+
+.talks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 2rem;
+  margin-top: 2rem;
+  margin-bottom: 3.5rem;
+
+  .talk-card {
+    background-color: $cardBgColorCustom;
+    border: $borderInkWidth solid $borderColorCustom;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 2.5px 2.5px 0px $borderColorCustom;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.18s ease;
+
+    &:hover {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 4.5px 4.5px 0px $borderColorCustom;
+    }
+
+    .talk-thumb {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      object-position: top;
+      background-color: $thumbBgColorCustom;
+      border-bottom: $borderInkWidth solid $borderColorCustom;
+      display: block;
+      border-radius: 0;
+      transition: opacity 0.2s ease;
+
+      &:hover {
+        opacity: 0.92;
+      }
+    }
+
+    .talk-body {
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+
+      .talk-meta {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+
+        .talk-badge,
+        .talk-badge-type {
+          font-family: $font-family-monospace;
+          font-size: 0.76rem;
+          font-weight: 600;
+          padding: 0.12rem 0.65rem;
+          border: 1px solid $borderColorCustom;
+          border-radius: 9999px;
+          color: $textColorCustom;
+        }
+
+        .talk-badge { background-color: $accentMintCustom; }
+        .talk-badge-type { background-color: $accentButterCustom; }
+      }
+
+      h3 {
+        font-family: $font-family-serif;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: $headingColorCustom;
+        margin-top: 0;
+        margin-bottom: 0.65rem;
+        line-height: 1.35;
+      }
+
+      p {
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: $textColorCustom;
+        margin-bottom: 1.25rem;
+        flex-grow: 1;
+      }
+
+      .talk-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        margin-top: auto;
+        padding-top: 0.85rem;
+        border-top: 1px dashed rgba($textColorCustom, 0.3);
+
+        .talk-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          background-color: $accentMintCustom;
+          color: $headlineColorCustom !important;
+          border: $borderInkWidth solid $borderColorCustom;
+          border-radius: 9999px;
+          box-shadow: 2px 2px 0px $borderColorCustom;
+          padding: 0.45rem 1rem;
+          font-size: 0.85rem;
+          font-weight: 600;
+          text-decoration: none;
+          transition: all 0.15s ease;
+
+          &:hover {
+            background-color: lighten($accentMintCustom, 5%);
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0px $borderColorCustom;
+            color: $headlineColorCustom !important;
+            text-decoration: none;
+          }
+        }
+
+        .talk-btn-outline {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          background-color: $surfaceColorCustom;
+          color: $headlineColorCustom !important;
+          border: $borderInkWidth solid $borderColorCustom;
+          border-radius: 9999px;
+          box-shadow: 2px 2px 0px $borderColorCustom;
+          padding: 0.45rem 1rem;
+          font-size: 0.85rem;
+          font-weight: 600;
+          text-decoration: none;
+          transition: all 0.15s ease;
+
+          &:hover {
+            background-color: $surfaceColorCustom;
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0px $borderColorCustom;
+            color: $headlineColorCustom !important;
+            text-decoration: none;
+          }
+        }
+      }
+    }
+  }
+}
+
+// =============================================================================
+// WORK CARDS (homepage "featured work" and the Software page)
+// =============================================================================
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.95rem;
+  margin: 1rem 0 2rem 0;
+  text-align: left;
+
+  p { display: contents; margin: 0; }
+
+  // .work-desc is already a block; the <br> only adds an empty line
+  .work-card br { display: none; }
+
+  .work-card {
+    display: block;
+    padding: 1.1rem 1.25rem;
+    background-color: $surfaceColorCustom;
+    border: $borderInkWidth solid $borderColorCustom;
+    border-radius: 14px;
+    box-shadow: 3px 3px 0px $borderColorCustom;
+    text-decoration: none;
+    color: $headlineColorCustom;
+    line-height: 1.45;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+
+    strong {
+      display: block;
+      font-family: $font-family-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: $headlineColorCustom;
+    }
+
+    &:hover {
+      border-color: $borderColorCustom;
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0px $borderColorCustom;
+    }
+
+    &:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px $borderColorCustom;
+    }
+
+    .work-desc {
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: rgba($textColorCustom, 0.82);
+    }
+  }
+}
