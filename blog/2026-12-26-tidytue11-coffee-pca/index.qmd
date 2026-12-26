@@ -1,0 +1,359 @@
+---
+title: "tidyTuesday EP.11: หาว่าคะแนนชิมกาแฟ 10 ข้อวัดกี่เรื่องด้วย PCA"
+date: 2026-12-26
+description: "วิเคราะห์คะแนนชิมกาแฟอาราบิกา 1,310 ตัวอย่างจาก TidyTuesday (2020-07-07) ด้วย PCA และ parallel analysis พบว่าคะแนน 10 ข้อวัดเพียง 2 เรื่อง คือคุณภาพโดยรวม (7 ข้อ) กับความไม่มีตำหนิ (3 ข้อ) และถ้าไม่ปรับสเกลก่อน ลำดับความสำคัญจะกลับกัน"
+categories: [tidytuesday, statistics, data-quality, visualization, agriculture]
+draft: false
+---
+
+**tidyTuesday EP.11** ใช้ชุดข้อมูล **Coffee Ratings** ของ TidyTuesday ประจำวันที่ 2020-07-07 (ที่มา: Coffee Quality Institute รวบรวมเมื่อมกราคม 2018) กาแฟแต่ละตัวอย่างได้คะแนน 10 ข้อ ข้อละ 0–10 รวมเป็น 100 คะแนน
+
+แบบประเมินทางประสาทสัมผัสที่มีหลายข้อมักถูกวิเคราะห์ทีละข้อ เหมือนแต่ละข้อเป็นหลักฐานอิสระ คำถามคือ **คะแนน 10 ข้อนี้ให้ข้อมูลที่ต่างกันจริงกี่เรื่อง** บทความนี้ตอบด้วย Principal Component Analysis (PCA) พร้อมวิธีเลือกจำนวนองค์ประกอบ และการตรวจว่าผลไม่ได้เกิดจากการตั้งค่า
+
+---
+
+## 1. ข้อมูล
+
+```{r}
+#| label: setup-data
+#| message: false
+#| warning: false
+library(tidyverse)
+
+url <- "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-07-07/coffee_ratings.csv"
+coffee_raw <- read_csv(url, show_col_types = FALSE)
+
+items <- c(
+  "aroma", "flavor", "aftertaste", "acidity", "body", "balance",
+  "uniformity", "clean_cup", "sweetness", "cupper_points"
+)
+
+count(coffee_raw, species)
+
+coffee_raw |>
+  slice_min(total_cup_points, n = 3) |>
+  select(total_cup_points, country_of_origin, aroma, flavor, clean_cup)
+```
+
+::: {.callout-warning}
+### ข้อควรระวัง: มีแถวที่ทุกข้อเป็น 0
+ตัวอย่างหนึ่งได้ 0 ทุกข้อ ขณะที่ตัวอย่างที่ต่ำรองลงมาได้ราว 60 คะแนน แถวนี้เป็นข้อมูลที่ไม่ได้บันทึก ไม่ใช่กาแฟที่แย่มาก ถ้าไม่ตัดออก แถวเดียวจะดึงให้ทุกข้อดูสัมพันธ์กันสูงขึ้น
+:::
+
+```{r}
+#| label: zero-row
+arabica_all <- filter(coffee_raw, species == "Arabica")
+arabica <- filter(arabica_all, total_cup_points > 0)
+
+mean_r <- function(d) {
+  r <- cor(d[items])
+  mean(r[lower.tri(r)])
+}
+
+tibble(
+  data = c("รวมแถวที่เป็น 0", "ตัดแถวที่เป็น 0"),
+  n = c(nrow(arabica_all), nrow(arabica)),
+  mean_r = c(mean_r(arabica_all), mean_r(arabica))
+) |>
+  knitr::kable(digits = 2, col.names = c("ข้อมูล", "n", "สหสัมพันธ์เฉลี่ยของทุกคู่"))
+```
+
+วิเคราะห์เฉพาะอาราบิกา เพราะโรบัสตามีเพียง 28 ตัวอย่าง และใช้แบบประเมินที่นิยามบางข้อต่างกัน
+
+---
+
+## 2. ดูการกระจายก่อนทำ PCA
+
+```{r}
+#| label: distribution
+arabica |>
+  select(all_of(items)) |>
+  pivot_longer(everything(), names_to = "item", values_to = "score") |>
+  group_by(item) |>
+  summarise(
+    mean = mean(score),
+    sd = sd(score),
+    full = 100 * mean(score == 10)
+  ) |>
+  arrange(desc(full), desc(mean)) |>
+  knitr::kable(digits = 2, col.names = c("ข้อ", "เฉลี่ย", "SD", "ได้เต็ม 10 (%)"))
+```
+
+คะแนนแบ่งเป็นสองแบบตั้งแต่ยังไม่ทำโมเดล `sweetness`, `clean_cup` และ `uniformity` ได้เต็ม 10 ถึง 86–93% ของตัวอย่าง ส่วนอีก 7 ข้อเฉลี่ยราว 7.5 และแทบไม่มีใครได้เต็ม
+
+ความต่างนี้มาจากแบบประเมิน ในแบบฟอร์มของ SCAA ที่ใช้ในยุคนั้น สามข้อแรกให้คะแนนรายถ้วย ชิม 5 ถ้วย ถ้วยที่ผ่านได้ 2 คะแนน ที่ไม่ผ่านได้ 0 จึงเป็นการนับถ้วยที่มีปัญหา ไม่ใช่การให้ระดับคุณภาพเหมือนข้ออื่น
+
+```{r}
+#| label: plot-correlation
+#| fig-width: 7.5
+#| fig-height: 6.2
+#| fig-cap: "สหสัมพันธ์ระหว่างคะแนนทั้ง 10 ข้อ"
+#| fig-alt: "ฮีตแมปสหสัมพันธ์ของคะแนน 10 ข้อ กลุ่ม flavor aftertaste balance cupper points acidity aroma body สัมพันธ์กันสูง 0.55 ถึง 0.86 ส่วน clean cup uniformity และ sweetness สัมพันธ์กันเองราว 0.4 แต่สัมพันธ์กับกลุ่มแรกไม่เกิน 0.27"
+ordered <- c(
+  "flavor", "aftertaste", "balance", "cupper_points", "acidity", "aroma", "body",
+  "clean_cup", "uniformity", "sweetness"
+)
+nice <- \(x) str_to_sentence(str_replace(x, "_", " "))
+
+cor(arabica[ordered]) |>
+  as_tibble(rownames = "a") |>
+  pivot_longer(-a, names_to = "b", values_to = "r") |>
+  mutate(
+    a = factor(nice(a), rev(nice(ordered))),
+    b = factor(nice(b), nice(ordered))
+  ) |>
+  ggplot(aes(b, a, fill = r)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = sprintf("%.2f", r), color = r > 0.6), size = 3.3) +
+  scale_fill_gradient(low = "#F7FBFF", high = "#08519C", limits = c(0, 1)) +
+  scale_color_manual(values = c("grey20", "white"), guide = "none") +
+  coord_equal() +
+  labs(
+    title = "Two blocks of scores, only weakly related to each other",
+    subtitle = "Pearson correlation, arabica samples",
+    x = NULL, y = NULL, fill = "r",
+    caption = "Source: TidyTuesday 2020-07-07 (Coffee Quality Institute)"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold"),
+    axis.text.x = element_text(angle = 40, hjust = 1),
+    panel.grid = element_blank()
+  )
+```
+
+### กับดัก: เทียบคะแนนย่อยกับคะแนนรวม
+
+คะแนนรวมคือผลบวกของทั้ง 10 ข้อ การหาว่า "ข้อไหนสัมพันธ์กับคะแนนรวมมากที่สุด" จึงมีส่วนที่ข้อนั้นสัมพันธ์กับตัวเองปนอยู่ ต้องหักข้อนั้นออกจากผลรวมก่อน
+
+```{r}
+#| label: part-whole
+total <- rowSums(arabica[items])
+
+tibble(item = items) |>
+  mutate(
+    with_self = map_dbl(item, \(i) cor(arabica[[i]], total)),
+    without_self = map_dbl(item, \(i) cor(arabica[[i]], total - arabica[[i]])),
+    gap = with_self - without_self
+  ) |>
+  arrange(desc(gap)) |>
+  knitr::kable(digits = 2, col.names = c("ข้อ", "r กับคะแนนรวม", "r เมื่อหักข้อนั้นออก", "ส่วนต่าง"))
+```
+
+`clean_cup` เปลี่ยนมากที่สุด จาก 0.61 เหลือ 0.39 เพราะมี SD สูงสุด (0.72) จึงมีน้ำหนักในผลรวมมากกว่าข้ออื่น ทั้งที่ทุกข้อเต็ม 10 เท่ากัน ส่วน `flavor` และ `aftertaste` ยังสูงสุดหลังหักตัวเองออก
+
+---
+
+## 3. PCA: กี่องค์ประกอบจึงพอ
+
+PCA หาแกนใหม่ที่เก็บความแปรปรวนของทั้ง 10 ข้อไว้ได้มากที่สุดทีละแกน ใช้ `scale. = TRUE` เพื่อให้ทุกข้อมีน้ำหนักเท่ากัน
+
+เกณฑ์ "เลือก eigenvalue ที่มากกว่า 1" มักเลือกแกนเกิน เพราะข้อมูลสุ่มล้วนก็ให้ eigenvalue แรกเกิน 1 ได้ **Parallel analysis** แก้ด้วยการสลับค่าในแต่ละข้อจนความสัมพันธ์หายไป แล้วเก็บเฉพาะแกนที่สูงกว่าเปอร์เซ็นไทล์ที่ 95 ของข้อมูลที่สลับแล้ว
+
+```{r}
+#| label: pca
+pca <- prcomp(arabica[items], scale. = TRUE)
+
+# กลับเครื่องหมายให้ค่าสูงแปลว่าคะแนนดี (เครื่องหมายของแกนใน PCA ไม่มีความหมายในตัวเอง)
+flip <- sign(colSums(pca$rotation))
+loadings <- sweep(pca$rotation, 2, flip, "*")
+scores <- sweep(pca$x, 2, flip, "*")
+
+set.seed(2026)
+shuffled <- replicate(1000, {
+  x <- apply(arabica[items], 2, sample)
+  eigen(cor(x), only.values = TRUE)$values
+})
+
+scree <- tibble(
+  pc = seq_along(items),
+  eigenvalue = pca$sdev^2,
+  threshold = apply(shuffled, 1, quantile, 0.95),
+  variance = 100 * eigenvalue / length(items),
+  cumulative = cumsum(variance)
+)
+
+scree |>
+  slice_head(n = 5) |>
+  knitr::kable(
+    digits = 2,
+    col.names = c("แกน", "Eigenvalue", "เกณฑ์จากข้อมูลสลับ", "ความแปรปรวน (%)", "สะสม (%)")
+  )
+```
+
+```{r}
+#| label: plot-scree
+#| fig-width: 7.5
+#| fig-height: 4.3
+#| fig-cap: "Eigenvalue ของข้อมูลจริงเทียบกับเกณฑ์จาก parallel analysis"
+#| fig-alt: "กราฟเส้น eigenvalue ของ 10 แกน ข้อมูลจริงเริ่มที่ 5.2 ลงมา 1.7 แล้วต่ำกว่าเส้นเกณฑ์ของข้อมูลสลับตั้งแต่แกนที่ 3 เป็นต้นไป"
+scree |>
+  select(pc, `Observed data` = eigenvalue, `Shuffled data (95th percentile)` = threshold) |>
+  pivot_longer(-pc, names_to = "series", values_to = "eigenvalue") |>
+  ggplot(aes(pc, eigenvalue, color = series, linetype = series)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.6) +
+  scale_x_continuous(breaks = 1:10) +
+  scale_color_manual(values = c("#08519C", "#d95f02")) +
+  labs(
+    title = "Only two components beat shuffled data",
+    subtitle = "Parallel analysis with 1,000 shuffles",
+    x = "Principal component", y = "Eigenvalue", color = NULL, linetype = NULL,
+    caption = "Source: TidyTuesday 2020-07-07 (Coffee Quality Institute)"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold"),
+    legend.position = "top",
+    panel.grid.minor = element_blank()
+  )
+```
+
+มีเพียง 2 แกนที่สูงกว่าเกณฑ์ รวมกันเก็บความแปรปรวนไว้ 69% แกนที่ 3 มี eigenvalue 0.62 ต่ำกว่าเกณฑ์ 1.09 ชัดเจน ข้อมูลชุดนี้เกณฑ์ "มากกว่า 1" ก็ให้ 2 แกนเช่นกัน เพราะโครงสร้างชัดและตัวอย่างมาก แต่กับข้อมูลหลักสิบตัวอย่างสองเกณฑ์มักให้คำตอบต่างกัน
+
+---
+
+## 4. สองแกนนี้คืออะไร
+
+```{r}
+#| label: loadings
+as_tibble(loadings[, 1:2], rownames = "item") |>
+  arrange(desc(PC1)) |>
+  knitr::kable(digits = 2, col.names = c("ข้อ", "PC1", "PC2"))
+```
+
+- **PC1 คือคุณภาพโดยรวม:** ทั้ง 7 ข้อมีน้ำหนักใกล้เคียงกัน (0.34–0.40) ไม่มีข้อใดเด่นออกมา กาแฟที่ได้ `aroma` สูงมักได้ `body` และ `balance` สูงด้วย
+- **PC2 คือความไม่มีตำหนิ:** `sweetness`, `clean_cup` และ `uniformity` มีน้ำหนัก 0.55–0.58 ส่วนข้ออื่นใกล้ 0
+
+ทั้ง 7 ข้อจึงไม่ใช่หลักฐานอิสระ 7 ชิ้น การทดสอบทีละข้อแล้วรายงานว่า "ต่างกันอย่างมีนัยสำคัญทั้ง 7 ด้าน" เท่ากับรายงานเรื่องเดียวกันซ้ำเกือบ 7 ครั้ง
+
+สาเหตุมีได้สองทาง คือกาแฟดีมักดีทุกด้านจริง หรือเกิด **halo effect** ที่ความประทับใจรวมของผู้ชิมดึงทุกข้อไปทางเดียวกัน ข้อมูลนี้มีคะแนนเดียวต่อตัวอย่าง ไม่มีคะแนนแยกรายผู้ชิม จึงแยกสองสาเหตุนี้ไม่ได้
+
+### ผลเปลี่ยนไหมถ้าตั้งค่าอื่น
+
+ตรวจสามทาง ได้แก่ ใช้ Spearman แทน Pearson เพราะสามข้อหลังไม่กระจายแบบปกติ, หักค่าเฉลี่ยของหน่วยงานที่ประเมินออกก่อน เพื่อดูว่าโครงสร้างมาจากความต่างระหว่างหน่วยงานหรือไม่ และทำ PCA โดยไม่ปรับสเกล
+
+```{r}
+#| label: robustness
+centered <- arabica |>
+  group_by(in_country_partner) |>
+  mutate(across(all_of(items), \(x) x - mean(x))) |>
+  ungroup()
+
+summarise_eigen <- function(m) {
+  e <- eigen(m)
+  v <- e$vectors[, 1]^2
+  tibble(
+    pc1 = 100 * e$values[1] / sum(e$values),
+    pc2 = 100 * e$values[2] / sum(e$values),
+    defect_share = 100 * sum(v[items %in% c("uniformity", "clean_cup", "sweetness")])
+  )
+}
+
+list(
+  "Pearson (ที่ใช้)" = cor(arabica[items]),
+  "Spearman" = cor(arabica[items], method = "spearman"),
+  "หักค่าเฉลี่ยของหน่วยงาน" = cor(centered[items]),
+  "ไม่ปรับสเกล" = cov(arabica[items])
+) |>
+  map(summarise_eigen) |>
+  list_rbind(names_to = "method") |>
+  knitr::kable(
+    digits = 0,
+    col.names = c("วิธี", "PC1 (%)", "PC2 (%)", "น้ำหนักของ 3 ข้อหลังใน PC1 (%)")
+  )
+```
+
+สองแถวกลางใกล้เคียงกับที่ใช้ โครงสร้างสองแกนจึงไม่ได้มาจากการกระจายที่เบ้ และไม่ได้มาจากหน่วยงานที่ให้คะแนนสูงต่ำต่างกัน
+
+แถวสุดท้ายต่างออกไปชัดเจน เมื่อไม่ปรับสเกล น้ำหนักของ 3 ข้อหลังใน PC1 เพิ่มจาก 4% เป็น 56% เพราะ PCA ไล่ตามความแปรปรวน และข้อเหล่านี้กระโดดทีละ 2 คะแนน จึงมี SD สูงกว่าแม้จะแทบไม่ต่างกันในตัวอย่างส่วนใหญ่ ทุกข้อใช้หน่วยเดียวกัน (0–10) ก็ยังต้องดู SD ก่อนตัดสินใจว่าจะปรับสเกลหรือไม่ `prcomp()` ตั้งค่าเริ่มต้นเป็นไม่ปรับ
+
+---
+
+## 5. กาแฟไทยอยู่ตรงไหน
+
+```{r}
+#| label: countries
+#| message: false
+country <- arabica |>
+  mutate(quality = scores[, 1], clean = scores[, 2]) |>
+  group_by(country_of_origin) |>
+  filter(n() >= 20) |>
+  summarise(
+    n = n(),
+    total = mean(total_cup_points),
+    se_q = sd(quality) / sqrt(n()),
+    se_c = sd(clean) / sqrt(n()),
+    quality = mean(quality),
+    clean = mean(clean)
+  ) |>
+  mutate(rank_total = min_rank(desc(total)), rank_quality = min_rank(desc(quality)))
+
+country |>
+  arrange(rank_quality) |>
+  transmute(
+    country_of_origin, n, total,
+    quality = sprintf("%.2f ± %.2f", quality, 1.96 * se_q),
+    clean = sprintf("%.2f ± %.2f", clean, 1.96 * se_c)
+  ) |>
+  knitr::kable(digits = 1, col.names = c("ประเทศ", "n", "คะแนนรวม", "PC1 (± 95% CI)", "PC2 (± 95% CI)"))
+```
+
+```{r}
+#| label: plot-countries
+#| message: false
+#| fig-width: 8.5
+#| fig-height: 6
+#| fig-cap: "ค่าเฉลี่ยของแต่ละประเทศบนสองแกน เฉพาะประเทศที่มีอย่างน้อย 20 ตัวอย่าง"
+#| fig-alt: "กราฟจุดค่าเฉลี่ยรายประเทศพร้อมช่วงความเชื่อมั่น แกน X คือคุณภาพโดยรวม เอธิโอเปียสูงสุดที่ 3.5 ตามด้วยเคนยาและยูกันดา ส่วนนิการากัว ฮอนดูรัส และเม็กซิโกต่ำสุด แกน Y คือความไม่มีตำหนิ ประเทศส่วนใหญ่อยู่ใกล้ 0 ยกเว้นฮาวายที่ −1.1 ประเทศไทยเป็นจุดสีแดงอยู่ใกล้ค่าเฉลี่ยทั้งสองแกน"
+country |>
+  mutate(
+    label = str_remove(country_of_origin, ",.*| \\(.*"),
+    label = if_else(label == "United States" & str_detect(country_of_origin, "Hawaii"), "Hawaii", label),
+    thai = label == "Thailand"
+  ) |>
+  ggplot(aes(quality, clean, color = thai)) +
+  geom_hline(yintercept = 0, color = "grey75") +
+  geom_vline(xintercept = 0, color = "grey75") +
+  geom_errorbar(aes(ymin = clean - 1.96 * se_c, ymax = clean + 1.96 * se_c), width = 0, alpha = 0.45) +
+  geom_errorbar(
+    aes(xmin = quality - 1.96 * se_q, xmax = quality + 1.96 * se_q),
+    orientation = "y", width = 0, alpha = 0.45
+  ) +
+  geom_point(size = 2.8) +
+  ggrepel::geom_text_repel(
+    aes(label = label),
+    family = "IBM Plex Sans Thai Looped", size = 3.7, seed = 1
+  ) +
+  scale_color_manual(values = c("#08519C", "#e31a1c"), guide = "none") +
+  labs(
+    title = "Countries differ in quality far more clearly than in cleanness",
+    subtitle = "Mean component scores with 95% CI, countries with 20+ samples",
+    x = "PC1: overall quality", y = "PC2: free of defects",
+    caption = "Source: TidyTuesday 2020-07-07 (Coffee Quality Institute)"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(plot.title = element_text(face = "bold"), panel.grid.minor = element_blank())
+```
+
+**กาแฟไทย 32 ตัวอย่างอยู่ใกล้ค่าเฉลี่ยทั้งสองแกน** (PC1 0.19 ± 0.63, PC2 0.23 ± 0.30) ช่วงความเชื่อมั่นคร่อม 0 ทั้งคู่ และซ้อนกับอินโดนีเซีย บราซิล และคอสตาริกา จึงยังจัดอันดับในกลุ่มนี้ไม่ได้
+
+การแยกสองแกนบอกสิ่งที่คะแนนรวมซ่อนไว้ ฮาวายกับกัวเตมาลาได้คะแนนรวมเฉลี่ย 81.8 เท่ากัน แต่ฮาวายมีคุณภาพโดยรวมสูงกว่าเล็กน้อยและเสียคะแนนจากตำหนิมากกว่าชัดเจน (PC2 −1.08 เทียบกับ 0.05) สองกรณีนี้ต้องแก้คนละจุด
+
+อ่าน PC2 ของเอธิโอเปีย (−0.67) อย่างระวัง คะแนน PC2 หักน้ำหนักเล็กน้อยจาก 7 ข้อแรกด้วย ประเทศที่คุณภาพโดยรวมสูงมากจึงถูกดึงลง โดยไม่ได้แปลว่ามีตำหนิมาก
+
+---
+
+## 6. ข้อสรุป
+
+1. คะแนนชิมกาแฟ 10 ข้อวัดได้ 2 เรื่อง คือคุณภาพโดยรวม (7 ข้อ) และความไม่มีตำหนิ (3 ข้อ) รวมกันอธิบายความแปรปรวน 69%
+2. ใช้ parallel analysis เลือกจำนวนแกน แทนการดูแค่ว่า eigenvalue เกิน 1
+3. ดู SD ของแต่ละข้อก่อนทำ PCA เสมอ แม้ใช้หน่วยเดียวกัน ในข้อมูลนี้การไม่ปรับสเกลเปลี่ยนความหมายของ PC1 ไปทั้งแกน
+4. เมื่อเทียบคะแนนย่อยกับคะแนนรวม ให้หักข้อนั้นออกจากผลรวมก่อน
+5. แถวที่เป็น 0 ทุกข้อเพียงแถวเดียว ทำให้สหสัมพันธ์เฉลี่ยเพิ่มจาก 0.41 เป็น 0.56
+
+ข้อจำกัด: ตัวอย่างเป็นกาแฟที่ส่งเข้าประเมิน ไม่ใช่ตัวอย่างสุ่มของแต่ละประเทศ ค่าเฉลี่ยรายประเทศจึงไม่ใช่คุณภาพกาแฟของทั้งประเทศ และหน่วยงานที่ประเมินมักผูกกับประเทศ ความต่างระหว่างประเทศจึงมีมาตรฐานผู้ประเมินปนอยู่ ส่วน 3 ข้อที่ได้เต็มเกือบหมดไม่ได้กระจายแบบต่อเนื่อง ผลจาก PCA เหมาะกับการสรุปโครงสร้าง ไม่ใช่การวัดที่ละเอียดของสามข้อนี้
+
+แบบประเมินคุณภาพการหุงต้มของข้าวมีลักษณะเดียวกัน เช่น ความหอม ความนุ่ม ความเหนียว และความชอบรวม ก่อนวิเคราะห์ความแปรปรวนทีละข้อ ให้ดูสหสัมพันธ์และทำ PCA ก่อน และถ้าเก็บคะแนนแยกรายผู้ชิมไว้ จะแยก halo effect ออกจากคุณภาพจริงได้ ซึ่งข้อมูลกาแฟชุดนี้ทำไม่ได้
+
+**อ่านเพิ่มเติม:** [ข้อมูลและคำอธิบายตัวแปรของ TidyTuesday 2020-07-07](https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-07-07), [Coffee Quality Database](https://github.com/jldbc/coffee-quality-database), [SCAA Cupping Protocols (2009)](http://coffeenate.com/wp-content/uploads/2011/09/PR-CUPPING-PROTOCOLS-V.21NOV2009A.pdf)
