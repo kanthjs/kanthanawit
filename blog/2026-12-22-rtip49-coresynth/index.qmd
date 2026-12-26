@@ -1,0 +1,59 @@
+---
+title: "R Tips 49: ทำ Causal Inference ข้อมูล Panel หลายวิธีด้วย coresynth"
+date: 2026-12-22
+description: "`coresynth` (1.0.1) รวมวิธีประมาณค่าผลกระทบเชิงสาเหตุบนข้อมูล Panel อย่าง Synthetic Control, Synthetic DiD, Generalized Synthetic Control, Matrix Completion และ Time-Aware Synthetic Control ไว้ใต้ interface เดียว พร้อมปรับปรุงความเร็วระดับ 6–10 เท่าในหลายโมเดล"
+categories: [r, r-tip, causal-inference]
+draft: false
+---
+
+เวลาประเมินผลนโยบาย โครงการ หรือการแทรกแซงบนข้อมูล Panel เราไม่สามารถสังเกต "โลกคู่ขนานที่ไม่มีการแทรกแซง" ของหน่วยเดียวกันในช่วงเวลาเดียวกันได้ ปัญหาที่ตามมาคือเมื่ออยากเทียบความสอดคล้องของผลลัพธ์ข้ามวิธี เช่น ระหว่าง Synthetic Control, Synthetic Difference-in-Differences (SDID) หรือ Matrix Completion มักต้องสลับไปใช้คนละแพ็กเกจ จัดรูปอินพุตใหม่ และเขียนโค้ดสรุปผลแยกกันทั้งหมด
+
+**`coresynth`** (เวอร์ชัน **`1.0.1`** บน CRAN) รวมแนวทางด้าน Synthetic Control และ Panel Causal Inference หลายตระกูลไว้ใต้รูปแบบการเรียกใช้งานที่สอดคล้องกัน พร้อมปรับปรุงประสิทธิภาพและการอนุมานในรุ่น 1.0.x
+
+---
+
+## 1. วิธีที่รองรับและความเร็วที่ปรับปรุงใน `1.0.1`
+
+แพ็กเกจเดียวรองรับการเปรียบเทียบสมมติฐานหลายแบบบนข้อมูล Panel ชุดเดียวกันโดยไม่ต้องรื้อ pipeline:
+
+- **ตระกูลวิธีที่รองรับ:** Synthetic Control, Synthetic Difference-in-Differences (SDID), Generalized Synthetic Control, Matrix Completion และ Time-Aware Synthetic Control
+- **ประสิทธิภาพรุ่น `1.0.1`:** จากการทดสอบ benchmark ของผู้พัฒนา บางกรณีของ Synthetic Difference-in-Differences เร็วขึ้นราว 6 เท่า และ Time-Aware Synthetic Control บางชุดเร็วขึ้นราว 10 เท่า
+- **Sensitivity & Method Comparison:** สลับ `method` บนข้อมูลชุดเดียวกันได้ทันที ช่วยตรวจสอบว่าข้อสรุปเชิงนโยบายไวต่อสมมติฐานของโมเดลแบบใดมากน้อยแค่ไหน
+
+---
+
+## 2. ตัวอย่างการใช้งานด้วย `scm_fit()`
+
+```r
+install.packages("coresynth")
+
+library(coresynth)
+
+# สมมติมี panel_data ที่มีคอลัมน์ y, treated, region, year
+# โดย treated เป็นตัวบ่งชี้ช่วงและหน่วยที่ได้รับการแทรกแซง
+fit_sdid <- scm_fit(
+  y ~ treated | region + year,
+  data = panel_data,
+  method = "sdid"
+)
+
+summary(fit_sdid)
+```
+
+---
+
+## 3. ข้อควรระวัง
+
+- **ตัวเลขความเร็วขึ้นกับโครงสร้างข้อมูล:** อัตราเร่ง ~6–10 เท่าจาก benchmark ของผู้พัฒนาอาจแตกต่างกันตามจำนวนหน่วย (units) จำนวนช่วงเวลา (periods) และโครงสร้าง Panel ของแต่ละงาน
+- **ความเปลี่ยนแปลงในเวอร์ชัน `1.0.x`:** มีการปรับค่าเริ่มต้นบางส่วนของการประมาณค่า หากย้ายโค้ดมาจากเวอร์ชันก่อนหน้า ไม่ควรสมมติว่าผลลัพธ์จะตรงกันทุกทศนิยมโดยไม่ตรวจสอบซ้ำ
+
+## สรุป
+
+- `coresynth` (`1.0.1`) รวม Synthetic Control, SDID, Generalized Synthetic Control, Matrix Completion และ Time-Aware Synthetic Control ไว้ใน interface เดียวอย่าง `scm_fit()`
+- ลดภาระการแปลงข้อมูลข้ามแพ็กเกจเมื่อต้องทำ sensitivity analysis หรือเทียบหลายโมเดลบนข้อมูล Panel ชุดเดียวกัน
+- ควรตรวจสอบค่าเริ่มต้นและผลลัพธ์ซ้ำทุกครั้งเมื่ออัปเกรดจากเวอร์ชันก่อนหน้า `1.0.x`
+
+## แหล่งที่มา
+
+- [coresynth บน CRAN](https://cran.r-project.org/package=coresynth) — หน้าข้อมูลแพ็กเกจและเอกสารประกอบ
+- [R Weekly](https://rweekly.org/) — แหล่งติดตามอัปเดตแพ็กเกจ R และบทความชุมชน

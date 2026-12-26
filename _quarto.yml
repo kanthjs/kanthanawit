@@ -56,6 +56,7 @@ website:
 
 format:
   html:
+    canonical-url: true
     theme:
       light: [cosmo, styles.scss]
       dark: [cosmo, styles.scss, styles-dark.scss]
@@ -69,7 +70,6 @@ format:
     grid:
       body-width: 860px
     html-math-method: mathjax
-    canonical-url: true
     lang: th
 
 knitr:
