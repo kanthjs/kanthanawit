@@ -10,7 +10,7 @@
 | `/audit-posts` | Check posts against AGENTS.md rules, optionally fix |
 | `/preview` | Build and visually verify the site |
 
-Helper scripts: `scripts/next-number.sh`, `scripts/check-freeze.py`, `scripts/audit-posts.py`.
+Helper scripts: `scripts/next-number.sh`, `scripts/check-freeze.py`, `scripts/audit-posts.py`, `scripts/make-og.py` (share image per post; run after adding a post or changing a title, commit `images/og/`).
 
 Rules of thumb
 - Never push without being asked; commit only the files for the task.
