@@ -2,7 +2,7 @@
 title: "วิเคราะห์การถดถอยแบบพหุนามและอันดับใน R"
 date: 2026-11-13
 description: "ทำความเข้าใจการขยายขอบเขตจาก Binary สู่ Multinomial Logistic Regression ด้วยแพ็กเกจ nnet และ Ordinal Regression ด้วย polr ใน MASS สำหรับข้อมูลหลายกลุ่มและจัดลำดับ"
-categories: [statistics, r, natural-resources, logistic-regression]
+categories: [statistics, regression]
 draft: false
 ---
 

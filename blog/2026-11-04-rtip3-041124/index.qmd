@@ -2,7 +2,7 @@
 title: "R Tips 03: จัดการเวอร์ชันและแพ็กเกจ R ด้วย rig และ pak"
 date: 2026-11-04
 description: "จัดการสภาพแวดล้อมภาษา R ให้เสถียรและติดตั้งแพ็กเกจได้รวดเร็วด้วย rig และ pak พร้อมเทคนิคจำลอง CRAN snapshot ย้อนหลังเพื่อลดปัญหา dependency hell"
-categories: [r, r-tip, pak, rig, devops, reproducibility]
+categories: [r-tip, reproducibility]
 draft: false
 ---
 

@@ -2,7 +2,7 @@
 title: "แผนที่ประเทศไทยแสดงจำนวนประชากรรายจังหวัด ปี 2568"
 date: 2026-10-29
 description: "สร้างแผนที่ประเทศไทย (Choropleth Map) แสดงสถิติจำนวนประชากรและบ้านรายจังหวัด ประจำปี 2568 จากข้อมูล Open Data ของกรมการปกครอง ด้วยภาษา R และ ggplot2"
-categories: [map, r]
+categories: [map, visualization]
 draft: false
 ---
 

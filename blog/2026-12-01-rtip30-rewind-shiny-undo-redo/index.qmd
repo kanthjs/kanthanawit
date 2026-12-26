@@ -2,7 +2,7 @@
 title: "R Tips 30: เพิ่ม Undo / Redo ให้แอป Shiny ด้วย rewind"
 date: 2026-12-01
 description: "เพิ่มปุ่มย้อนกลับ-ทำซ้ำ (Ctrl+Z / Ctrl+Y) ให้ Shiny app ด้วย rewind_enable() บรรทัดเดียว โดยไม่ต้องเขียน Lookup Table แมป update*Input() เอง และไม่ติด Echo loop หรือ Lazy Evaluation"
-categories: [r, r-tip, shiny, rewind]
+categories: [r-tip, shiny]
 draft: false
 ---
 

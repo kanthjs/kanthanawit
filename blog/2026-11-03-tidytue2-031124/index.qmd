@@ -2,7 +2,7 @@
 title: "tidyTuesday EP.2: วิเคราะห์ข้อมูลนับแมลงศัตรูพืชด้วย GLMM"
 date: 2026-11-03
 description: "อธิบายข้อจำกัดของการแปลงข้อมูลนับแบบดั้งเดิม และแนะนำการใช้ Generalized Linear Mixed Models (GLMM) จัดการข้อมูลนับและการกระจายตัวแบบ Overdispersion อย่างถูกต้อง"
-categories: [research, statistics, r, tidytuesday, entomology, glmm]
+categories: [tidytuesday, statistics, count-data, mixed-models, agriculture]
 draft: false
 ---
 

@@ -2,7 +2,7 @@
 title: "ทดสอบสมมติฐานความแปรปรวนด้วย F-test"
 date: 2026-11-13
 description: "ทำความเข้าใจการเปรียบเทียบความแปรปรวนระหว่างสองประชากรด้วย F-distribution และฟังก์ชัน var.test ใน R เพื่อตรวจสอบข้อตกลงเบื้องต้นก่อนการวิเคราะห์สถิติ"
-categories: [statistics, r, natural-resources, hypothesis-testing]
+categories: [statistics, hypothesis-testing]
 draft: false
 ---
 

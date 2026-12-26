@@ -2,7 +2,7 @@
 title: "R Tips 42: วัด Test Coverage ของ R, C/C++, Rust และ Shiny ด้วย covr 4.x"
 date: 2026-12-12
 description: "covr 4.0.0 (ล่าสุดบน CRAN คือ 4.1.0) วัด Test Coverage ได้ทั้งโค้ด R, C/C++/Fortran, Rust และ Shiny App ในรายงานเดียว สร้างรายงานเร็วขึ้น และมี Branch Coverage (Experimental) ชี้กิ่งเงื่อนไขที่เทสต์ยังไม่เคยรัน"
-categories: [r, r-tip, testing, covr]
+categories: [r-tip, r-programming]
 draft: false
 ---
 

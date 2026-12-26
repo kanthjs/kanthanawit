@@ -2,7 +2,7 @@
 title: "ประมาณค่าการแจกแจงทวินามด้วยการแจกแจงปกติ"
 date: 2026-11-13
 description: "ทำความเข้าใจเงื่อนไข Normal Approximation for Binomial Distribution การใช้ Continuity Correction และการคำนวณความน่าจะเป็นของข้อมูลนับและสัดส่วนใน R"
-categories: [statistics, r, natural-resources, probability]
+categories: [statistics, hypothesis-testing]
 draft: false
 ---
 

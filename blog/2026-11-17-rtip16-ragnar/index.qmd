@@ -2,7 +2,7 @@
 title: "R Tips 16: ค้นหาและจัดกลุ่มข้อมูลด้วย \"ความหมาย\" แทน Regex และ Fuzzy Join ด้วย ragnar"
 date: 2026-11-17
 description: "สร้างระบบค้นหาและจับคู่ข้อมูลข้อความด้วย Semantic Search + BM25 Hybrid Search ในไฟล์ DuckDB ก้อนเดียว ไม่ต้องตั้งเซิร์ฟเวอร์ภายนอก ด้วยแพ็กเกจ ragnar จากทีม Tidyverse"
-categories: [r, r-tip, ragnar, semantic-search, vector-embeddings, duckdb, rag, ellmer, tidyverse, nlp]
+categories: [r-tip, ai, data-wrangling]
 draft: false
 ---
 

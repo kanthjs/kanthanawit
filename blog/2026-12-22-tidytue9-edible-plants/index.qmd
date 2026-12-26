@@ -2,7 +2,7 @@
 title: "tidyTuesday EP.9: จัดกลุ่มพืชกินได้ตามแสง น้ำ และช่วง pH ดิน"
 date: 2026-12-22
 description: "วิเคราะห์ฐานข้อมูลพืชกินได้ 140 รายการจาก TidyTuesday (2026-02-03) พบว่าดิน pH 6.5 อยู่ในช่วงที่เหมาะของพืช 128 รายการ (91%) และความต้องการแสงแทบไม่บอกความต้องการน้ำ พร้อมวิธีแก้ชื่อหมวดที่สะกดไม่ตรงกันและคอลัมน์ที่ว่างเกิน 90%"
-categories: [r, tidytuesday, agriculture, data-visualization]
+categories: [tidytuesday, visualization, agriculture]
 draft: false
 ---
 

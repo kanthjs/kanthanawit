@@ -2,7 +2,7 @@
 title: "R Tips 08: เร่งความเร็ว for loop ระดับ C ด้วย quickr"
 date: 2026-11-09
 description: "เพิ่มความเร็วของ for loop ใน R ให้เทียบเท่า Machine Code โดยไม่ต้องเขียน C++ หรือ Rcpp ด้วยคอมไพเลอร์ quickr เพียงแค่ประกาศ declare()"
-categories: [r, r-tip, performance, quickr, compiler, fortran]
+categories: [r-tip, performance, r-programming]
 draft: false
 ---
 

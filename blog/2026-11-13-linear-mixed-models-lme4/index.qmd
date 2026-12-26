@@ -2,7 +2,7 @@
 title: "วิเคราะห์โมเดลเชิงเส้นแบบผสมด้วย lme4 ใน R"
 date: 2026-11-13
 description: "ทำความเข้าใจ Linear Mixed-Effects Models (LMM) การผสาน Fixed Effects และ Random Effects เพื่อจัดการข้อมูลแบบกลุ่ม (Clustered Data) ด้วยฟังก์ชัน lmer ใน R"
-categories: [statistics, r, natural-resources, mixed-models, lme4]
+categories: [statistics, mixed-models]
 draft: false
 ---
 

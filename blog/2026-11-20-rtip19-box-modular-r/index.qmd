@@ -2,7 +2,7 @@
 title: "R Tips 19: จัดโครงสร้างโค้ดแบบโมดูลและควบคุมการ Import ด้วย box"
 date: 2026-11-20
 description: "แก้ปัญหา Function Masking และ Search Path รกจากการใช้ library() แบบเหวี่ยงแห ด้วยแพ็กเกจ box ที่ช่วยจัดโครงสร้างโค้ด R แบบโมดูล นำเข้าเฉพาะฟังก์ชันที่จำเป็น และเรียกใช้ข้ามสคริปต์ได้อย่างเป็นระบบ"
-categories: [r, r-tip, box, modular-programming, clean-code]
+categories: [r-tip, r-programming]
 draft: false
 ---
 

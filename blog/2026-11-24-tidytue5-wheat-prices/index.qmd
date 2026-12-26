@@ -2,7 +2,7 @@
 title: "tidyTuesday EP.5: แยกวัฏจักรภูมิอากาศออกจากราคาข้าวสาลี 370 ปีด้วย Spectral Analysis"
 date: 2026-11-24
 description: "วิเคราะห์อนุกรมเวลาราคาข้าวสาลียุโรป 370 ปีจาก tseries::bev เพื่อแยกแนวโน้มเงินเฟ้อออกจากความผันผวนของสภาพอากาศ การแปลง Log-transformation ช่วยรักษาเสถียรภาพความแปรปรวน (CV คงที่ ~18–25%) และ Spectral Analysis เผยคาบวัฏจักรเด่นที่ 15–17 ปี, 11 ปี (จุดดับบนดวงอาทิตย์) และ 5.3 ปี"
-categories: [research, statistics, r, tidytuesday, agriculture, time-series, spectral-analysis]
+categories: [tidytuesday, statistics, time-series, agriculture]
 draft: false
 ---
 

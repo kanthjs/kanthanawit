@@ -2,7 +2,7 @@
 title: "R Tips 09: ตรวจสอบคุณภาพข้อมูลอัตโนมัติด้วย pointblank"
 date: 2026-11-10
 description: "สร้างระบบตรวจสอบความถูกต้องของข้อมูล (Data Validation) แบบมืออาชีพด้วย pointblank พร้อมระบบกักกันแถวข้อมูลที่มีปัญหาและการสแกนโครงสร้างตาราง"
-categories: [r, r-tip, pointblank, data-validation, data-quality, production]
+categories: [r-tip, data-quality]
 draft: false
 ---
 

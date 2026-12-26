@@ -2,7 +2,7 @@
 title: "R Tips 18: พัฒนา Modern Shiny Dashboard ด้วย UI และคอมโพเนนต์จาก bslib"
 date: 2026-11-19
 description: "แก้ปัญหาเลย์เอาต์ที่ปรับแต่งยากและไม่ responsive ของ Shiny แบบดั้งเดิม ด้วยการใช้ bslib จัดโครงสร้าง UI แบบ Card-based, Value Box และคอมโพเนนต์อย่าง input_task_button() ช่วยสร้างแดชบอร์ดที่ทันสมัยและรองรับ Dark Mode ได้ทันทีโดยไม่ต้องเขียน CSS"
-categories: [r, r-tip, shiny, bslib, dashboard]
+categories: [r-tip, shiny]
 draft: false
 ---
 

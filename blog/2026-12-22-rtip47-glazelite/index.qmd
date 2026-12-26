@@ -2,7 +2,7 @@
 title: "R Tips 47: อ่าน-เขียน JSON ความเร็วสูงด้วย glazelite"
 date: 2026-12-22
 description: "`glazelite` นำไลบรารี Glaze (C++23) มาประมวลผล JSON ใน R ด้วย API แบบ `jsonlite` (`toJSON()`, `fromJSON()`) แต่เร็วกว่า 5–10 เท่าขึ้นไป คงความแม่นยำทศนิยมแบบ round-trip และสตรีมไฟล์ขนาดใหญ่ผ่าน `read_json()`/`write_json()` ได้โดยไม่ติดขีดจำกัด string 2 GB"
-categories: [r, r-tip, json]
+categories: [r-tip, performance, data-wrangling]
 draft: false
 ---
 

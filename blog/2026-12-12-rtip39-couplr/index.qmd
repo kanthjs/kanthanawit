@@ -2,7 +2,7 @@
 title: "R Tips 39: จับคู่ข้อมูลแบบ Global Minimum ด้วย couplr"
 date: 2026-12-12
 description: "couplr แก้ปัญหา Linear Assignment ใน C++ แบบ Exact และ Deterministic เพื่อจับคู่ 2 กลุ่มให้ระยะห่างรวมน้อยที่สุด พร้อมคุม Caliper, Block และเลือกโหมดประหยัด RAM (lazy/implicit) สำหรับข้อมูลใหญ่ รวมถึงตรวจสมดุลหลังจับคู่ได้ทันที"
-categories: [r, r-tip, matching, causal-inference, couplr]
+categories: [r-tip, statistics, experimental-design]
 draft: false
 ---
 

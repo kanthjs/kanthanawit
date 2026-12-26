@@ -2,7 +2,7 @@
 title: "คัดเลือกตัวแปรในแบบจำลองด้วย All Subsets และ Stepwise"
 date: 2026-11-13
 description: "แนวทางการคัดเลือกตัวแปรอิสระในแบบจำลองการถดถอยพหุคูณด้วยวิธี All Subsets Regression ผ่านแพ็กเกจ leaps และ Stepwise Selection ด้วยเกณฑ์ AIC ใน R"
-categories: [statistics, r, natural-resources, regression]
+categories: [statistics, regression]
 draft: false
 ---
 

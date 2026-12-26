@@ -2,7 +2,7 @@
 title: "คำนวณขนาดตัวอย่างและ Statistical Power ด้วย power.t.test"
 date: 2026-11-13
 description: "ทำความเข้าใจหลักการวางแผนขนาดตัวอย่าง การควบคุมความผิดพลาด Type I และ Type II และการคำนวณ Statistical Power ในงานวิจัยด้วยฟังก์ชัน power.t.test ใน R"
-categories: [statistics, r, natural-resources, power-analysis]
+categories: [statistics, experimental-design, hypothesis-testing]
 draft: false
 ---
 

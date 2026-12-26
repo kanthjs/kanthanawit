@@ -2,7 +2,7 @@
 title: "R Tips 40: รันงาน Async และ Parallel อย่างสะอาดด้วย mirai"
 date: 2026-12-12
 description: "mirai แยก Main Process ออกจาก Worker อย่างชัดเจนด้วย daemons() ส่งงานแบบ Non-blocking ด้วย mirai() และกระจายงานร่วมกับ purrr::in_parallel() โดยระบุตัวแปรที่ Worker ต้องใช้ให้ชัด ลดปัญหา Worker หาตัวแปรหรือแพ็กเกจไม่เจอ"
-categories: [r, r-tip, parallel, async, mirai]
+categories: [r-tip, performance]
 draft: false
 ---
 

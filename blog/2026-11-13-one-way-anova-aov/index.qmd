@@ -2,7 +2,7 @@
 title: "วิเคราะห์ความแปรปรวนทางเดียวด้วย aov ใน R"
 date: 2026-11-13
 description: "ทำความเข้าใจหลักการจำแนกความแปรปรวน One-Way ANOVA การทดสอบ F-test และการเปรียบเทียบเชิงซ้อนพหุคูณ (Multiple Comparisons) ใน R ด้วยชุดข้อมูลสิ่งแวดล้อม"
-categories: [statistics, r, natural-resources, anova]
+categories: [statistics, experimental-design, hypothesis-testing]
 draft: false
 ---
 

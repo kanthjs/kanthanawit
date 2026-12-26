@@ -2,7 +2,7 @@
 title: "ทดสอบสมมติฐานสัดส่วนด้วย prop.test"
 date: 2026-11-13
 description: "แนวทางการอนุมานสถิติสำหรับข้อมูลสัดส่วนแบบ One-sample และ Two-sample Proportion Test พร้อมการคำนวณช่วงความเชื่อมั่นและตัวอย่างโค้ดใน R ด้วย prop.test"
-categories: [statistics, r, natural-resources, hypothesis-testing]
+categories: [statistics, hypothesis-testing]
 draft: false
 ---
 

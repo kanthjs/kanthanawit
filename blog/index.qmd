@@ -63,20 +63,6 @@ listing:
       rest.sort((a, b) => count(b) - count(a)).forEach((el) => container.appendChild(el));
       container.querySelectorAll(".quarto-category-count")
         .forEach((c) => { c.textContent = c.textContent.replace(/[()]/g, ""); });
-      // Show the top topics only, with a toggle for the rest
-      const TOP = 12;
-      if (rest.length > TOP) {
-        container.classList.add("is-collapsed");
-        const more = document.createElement("button");
-        more.type = "button";
-        more.className = "topics-more";
-        more.textContent = `ดูทั้งหมด (${rest.length})`;
-        more.addEventListener("click", () => {
-          const collapsed = container.classList.toggle("is-collapsed");
-          more.textContent = collapsed ? `ดูทั้งหมด (${rest.length})` : "ย่อ";
-        });
-        container.after(more);
-      }
     }
     setTimeout(sync, 50);
   });

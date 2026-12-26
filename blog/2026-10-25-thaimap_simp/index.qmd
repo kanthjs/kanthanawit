@@ -2,7 +2,7 @@
 title: "วาดแผนที่จังหวัดไทยด้วย ggplot2 และ ggspatial"
 date: 2026-10-25
 description: "ลดขนาด geometry ของแผนที่จังหวัดจาก GADM ด้วย rmapshaper แล้ววาดด้วย ggplot2 พร้อม scale bar และสัญลักษณ์ทิศเหนือจาก ggspatial"
-categories: [map, r]
+categories: [map, visualization]
 draft: true
 ---
 

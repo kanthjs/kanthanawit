@@ -2,7 +2,7 @@
 title: "สื่อสารผลลัพธ์ทางสถิติด้วยการแสดงผลข้อมูลและตาราง"
 date: 2026-11-13
 description: "แนวทางการเลือกเครื่องมือสื่อสารระหว่างตาราง แผนภาพ และแดชบอร์ด กลยุทธ์การออกแบบกราฟที่เข้าใจได้ในตัวเอง (Stand-alone Figures) และการสร้างงานที่ทำซ้ำได้ใน R"
-categories: [statistics, r, data-visualization, ggplot2, communication]
+categories: [statistics, reporting, visualization]
 draft: false
 ---
 

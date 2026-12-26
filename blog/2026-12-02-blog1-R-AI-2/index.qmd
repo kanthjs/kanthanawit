@@ -2,7 +2,7 @@
 title: "จัดโครงสร้างโปรเจกต์ R ให้ทำงานกับ AI ได้ปลอดภัย"
 date: 2026-12-02
 description: "จัดโครงสร้างโปรเจกต์ R ด้วย AGENTS.md, Skill, renv, ฟังก์ชันใน R/ และ test หลายระดับ เพื่อให้ผลงานของ AI ถูกตรวจโดยเครื่องมือก่อนถึงมือคน พร้อมวิธีห่อโค้ด R เดิมเป็น tool ให้ Agent เรียกใช้"
-categories: [r, ai, workflow]
+categories: [ai, reproducibility]
 draft: false
 ---
 

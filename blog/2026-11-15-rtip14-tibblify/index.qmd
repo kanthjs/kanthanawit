@@ -2,7 +2,7 @@
 title: "R Tips 14: แปลง Nested Lists และ JSON ให้เป็น Tibble ด้วย tibblify"
 date: 2026-11-15
 description: "แก้ปัญหาการแปลง Nested List และ API Responses ที่ช้าและพังง่ายเมื่อเจอข้อมูลแหว่ง ด้วยแพ็กเกจ tibblify ที่ประมวลผลระดับ C พร้อมระบบกำหนด Schema แบบตายตัว"
-categories: [r, r-tip, tidyverse, data-wrangling, json]
+categories: [r-tip, data-wrangling]
 draft: false
 ---
 

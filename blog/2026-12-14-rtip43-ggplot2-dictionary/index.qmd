@@ -2,7 +2,7 @@
 title: "R Tips 43: ให้ Codebook ตั้งชื่อแกนแทนเราด้วย labs(dictionary =)"
 date: 2026-12-14
 description: "ggplot2 4.0.0 ขึ้นไปผูกป้ายแกนและ legend กับ \"ชื่อตัวแปร\" ได้โดยตรงผ่าน `labs(dictionary = )` หรือ attribute `\"label\"` ของคอลัมน์ ใช้ codebook ชุดเดียวได้ทุกกราฟ และป้ายตามไปเองเมื่อสลับ aesthetic"
-categories: [r, r-tip, ggplot2, visualization]
+categories: [r-tip, visualization]
 draft: false
 ---
 

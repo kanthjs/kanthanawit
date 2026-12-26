@@ -2,7 +2,7 @@
 title: "R Tips 23: ประเมินและทดสอบความแม่นยำของ LLM ด้วย vitals"
 date: 2026-11-24
 description: "เปลี่ยนการทดสอบ LLM และ AI Agent จากการสุ่มตรวจด้วยตามาเป็นระบบวัดผลตัวเลขที่แน่นอน ด้วยแพ็กเกจ vitals จาก Posit กำหนดชุดข้อมูลทดสอบ Solver และ Scorer เพื่อรัน Eval และตรวจจับความแม่นยำทุกครั้งที่ปรับ Prompt หรือเปลี่ยนโมเดล"
-categories: [r, r-tip, llm, vitals, ellmer, tidyverse, testthat, ai-evals]
+categories: [r-tip, ai]
 draft: false
 ---
 

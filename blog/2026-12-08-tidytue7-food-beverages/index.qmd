@@ -2,7 +2,7 @@
 title: "tidyTuesday EP.7: เปรียบเทียบแนวโน้มการแปรรูปอาหารและเครื่องดื่มอิตาลีข้ามหน่วยวัด"
 date: 2026-12-08
 description: "วิเคราะห์สถิติการผลิตอาหารและเครื่องดื่มระยะยาวของอิตาลี (Istat) จาก TidyTuesday (2026-05-05) โดยปรับฐานดัชนีร่วมกันในช่วงปี 1951–1955 ใช้ CAGR และ CV แทนค่าดิบ พร้อมแยกช่วงปีงบประมาณ (<1951) และปีปฏิทิน (1951+) และคงค่า NA ไว้ในกราฟ"
-categories: [r, tidytuesday, agriculture, time-series, data-visualization]
+categories: [tidytuesday, time-series, visualization, agriculture]
 draft: false
 ---
 

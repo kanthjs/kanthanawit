@@ -3,7 +3,7 @@
 title: "Post title"
 date: 2026-01-01
 description: "One or two sentences shown in the blog list."
-categories: [research]   # e.g. research, tutorial, notes
+categories: [statistics] # pick from the list in AGENTS.md
 image: /images/cover.jpg # optional
 ---
 

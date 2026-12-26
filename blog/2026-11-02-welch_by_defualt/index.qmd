@@ -2,7 +2,7 @@
 title: "เปรียบเทียบค่าเฉลี่ยด้วย Welch Test เป็นค่าเริ่มต้น"
 date: 2026-11-02
 description: "เหตุผลที่ควรเลือกใช้ Welch t-test และ Welch ANOVA เป็นค่าเริ่มต้นสำหรับการเปรียบเทียบค่าเฉลี่ย โดยไม่จำเป็นต้องทดสอบความเท่ากันของความแปรปรวนล่วงหน้า"
-categories: [research, statistics, r]
+categories: [statistics, hypothesis-testing]
 draft: false
 ---
 

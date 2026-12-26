@@ -2,7 +2,7 @@
 title: "R Tips 37: เข้ารหัสไฟล์และข้อความแบบ Streaming ด้วย agecrypt"
 date: 2026-12-08
 description: "agecrypt นำมาตรฐานการเข้ารหัส age v1 (X25519 และ Passphrase) มาสู่ R ผ่านโค้ด C ในตัวโดยไม่ต้องพึ่งไลบรารีภายนอก ช่วยเข้ารหัสและถอดรหัสไฟล์ขนาดใหญ่แบบ Streaming ในหน่วยความจำคงที่ รวมถึงข้อความและ Raw Vector ได้อย่างปลอดภัย"
-categories: [r, r-tip, security, encryption, agecrypt]
+categories: [r-tip, r-programming]
 draft: false
 ---
 

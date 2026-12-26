@@ -2,7 +2,7 @@
 title: "ลดงานซ้ำใน R ด้วย 6 แพ็กเกจ"
 date: 2026-12-26
 description: "เลือกแพ็กเกจตามงานที่เสียเวลา ตั้งแต่รวมไฟล์ Excel ทำตาราง ไม่คำนวณซ้ำ ไปจนถึงใช้ commons เก็บสูตรที่ตรวจแล้วให้ทั้งคนและ AI เรียกใช้ พร้อมโค้ดที่รันได้"
-categories: [r, tidyverse, ai]
+categories: [data-wrangling, data-quality, reporting, ai]
 draft: false
 ---
 

@@ -2,7 +2,7 @@
 title: "จัดการข้อมูลนับที่มีศูนย์จำนวนมากด้วย Zero-Inflated Models"
 date: 2026-11-13
 description: "ทำความเข้าใจโครงสร้างข้อมูลนับที่มีค่าศูนย์มากผิดปกติ (Excess Zeros) การแยกประเภทศูนย์ และการสร้างแบบจำลอง ZIP และ ZINB ด้วยฟังก์ชัน zeroinfl ใน R"
-categories: [statistics, r, natural-resources, count-data, glm]
+categories: [statistics, regression, count-data]
 draft: false
 ---
 

@@ -2,7 +2,7 @@
 title: "R Tips 25: เก็บและตรวจ Data Dictionary ด้วย data-dict.yaml และ datadict"
 date: 2026-11-26
 description: "นิยาม Data Dictionary มาตรฐานเดียวในไฟล์ data-dict.yaml เพื่ออธิบายโครงสร้างตาราง ชนิดข้อมูล ข้อจำกัด และความสัมพันธ์ พร้อมตรวจสอบความถูกต้องกับข้อมูลจริงและสร้างรายงาน HTML อัตโนมัติด้วยแพ็กเกจ datadict"
-categories: [r, r-tip, tidyverse, datadict, data-validation, parquet, yaml]
+categories: [r-tip, data-quality]
 draft: false
 ---
 

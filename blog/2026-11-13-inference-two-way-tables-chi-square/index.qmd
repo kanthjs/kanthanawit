@@ -2,7 +2,7 @@
 title: "วิเคราะห์ตารางการณ์จรด้วย Chi-Square Test"
 date: 2026-11-13
 description: "ทำความเข้าใจการทดสอบความเป็นอิสระระหว่างตัวแปรกลุ่มด้วย Two-Way Contingency Table การคำนวณ Expected Counts และการวิเคราะห์ใน R ด้วยฟังก์ชัน chisq.test"
-categories: [statistics, r, natural-resources, hypothesis-testing]
+categories: [statistics, hypothesis-testing, count-data]
 draft: false
 ---
 

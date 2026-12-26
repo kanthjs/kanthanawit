@@ -2,7 +2,7 @@
 title: "วิเคราะห์ข้อมูลนับด้วย Poisson และ Negative Binomial"
 date: 2026-11-13
 description: "ทำความเข้าใจการสร้างแบบจำลองถดถอยสำหรับข้อมูลนับ (Count Data) การรับมือกับปัญหา Overdispersion ด้วย Negative Binomial ผ่านฟังก์ชัน glm และ glm.nb ใน R"
-categories: [statistics, r, natural-resources, count-data, glm]
+categories: [statistics, regression, count-data]
 draft: false
 ---
 

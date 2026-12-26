@@ -19,6 +19,13 @@ def frontmatter(text):
             fm[k.strip()] = v.strip().strip('"')
     return fm, m.group(2)
 
+# Allowed categories; described in AGENTS.md section 4
+TAGS = set("""
+r-tip tidytuesday statistics hypothesis-testing experimental-design regression
+mixed-models count-data time-series agriculture data-wrangling data-quality
+visualization map reporting ai shiny performance reproducibility r-programming
+""".split())
+
 def sentences(s):
     return [x for x in re.split(r"(?<=[.!?])\s+|\s{2,}", s) if x.strip()]
 
@@ -35,6 +42,9 @@ for q in targets:
     if "tidytuesday" in cats and not TITLE_TT.match(title): issues.append("title≠'tidyTuesday EP.n: …'")
     if not desc: issues.append("no description")
     elif len(sentences(desc)) > 3: issues.append(f"description {len(sentences(desc))} sentences (>3)")
+    tags = [t.strip() for t in cats.split("]")[0].strip("[ ").split(",") if t.strip()]
+    if not tags: issues.append("no categories")
+    if unknown := [t for t in tags if t not in TAGS]: issues.append("unknown tag: " + ", ".join(unknown))
     if "date" not in fm: issues.append("no date")
     first = next((l for l in body.splitlines() if l.strip() and not l.startswith(("#", "```", ":::"))), "")
     if CLICHE.match(first.lstrip("*")): issues.append("cliché opening")

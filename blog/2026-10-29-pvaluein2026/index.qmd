@@ -2,7 +2,7 @@
 title: "ตีความและรายงาน p-value ให้ถูกต้องตามแนวทาง ASA"
 date: 2026-10-29
 description: "สรุปนิยาม p-value ตามแถลงการณ์ ASA ความเข้าใจผิดที่พบบ่อย และมาตรฐานการรายงานค่า p จริงพร้อมตัวอย่างการเขียนผล"
-categories: [research, statistics]
+categories: [statistics, hypothesis-testing, reporting]
 draft: false
 ---
 

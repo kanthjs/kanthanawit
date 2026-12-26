@@ -2,7 +2,7 @@
 title: "สร้างแบบจำลองถดถอยโลจิสติกด้วย glm ใน R"
 date: 2026-11-13
 description: "ทำความเข้าใจ Binary Logistic Regression การแปลงค่าด้วยฟังก์ชัน Logit การประมาณค่า Odds Ratio และการทำนายความน่าจะเป็นของเหตุการณ์ใน R ด้วยฟังก์ชัน glm"
-categories: [statistics, r, natural-resources, logistic-regression, glm]
+categories: [statistics, regression]
 draft: false
 ---
 

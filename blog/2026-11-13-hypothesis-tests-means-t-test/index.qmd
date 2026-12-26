@@ -2,7 +2,7 @@
 title: "ทดสอบสมมติฐานค่าเฉลี่ยด้วย t-test"
 date: 2026-11-13
 description: "ทำความเข้าใจหลักการทดสอบสมมติฐานและการอนุมานค่าเฉลี่ยประชากรด้วย One-sample, Two-sample และ Paired t-test พร้อมตัวอย่างการวิเคราะห์ด้วย R"
-categories: [statistics, r, natural-resources, hypothesis-testing]
+categories: [statistics, hypothesis-testing]
 draft: false
 ---
 

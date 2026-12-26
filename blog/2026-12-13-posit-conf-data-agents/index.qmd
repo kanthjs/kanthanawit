@@ -2,7 +2,7 @@
 title: "Data Agent ที่ถูกต้องและตรวจสอบได้ ด้วย Posit Assistant และ commons"
 date: 2026-12-13
 description: "สรุปคีย์โน้ต posit::conf(2026) ว่าทำไม Vibe Analysis ถึงอันตราย และ Posit แก้ด้วย Posit Assistant กับแพ็กเกจ commons ที่ให้ Agent เรียกใช้ Trusted Code พร้อมระบบป้ายความน่าเชื่อถือสามระดับ"
-categories: [r, ai, posit-conf, data-agent]
+categories: [ai, data-quality]
 draft: false
 ---
 

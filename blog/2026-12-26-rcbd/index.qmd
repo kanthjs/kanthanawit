@@ -2,7 +2,7 @@
 title: "วิเคราะห์การทดลองแบบ RCBD ด้วย R"
 date: 2026-12-26
 description: "วางผังและวิเคราะห์การทดลองแบบสุ่มในบล็อกสมบูรณ์ (RCBD) ด้วย lm และ emmeans จากแปลงทดลองปุ๋ยจริง 48 แปลง ใส่บล็อกในโมเดลแล้วความคลาดเคลื่อนลดลง 20% และสรุปผลของปุ๋ยได้ชัดขึ้น"
-categories: [statistics, r, agriculture, anova]
+categories: [statistics, experimental-design, agriculture]
 draft: false
 ---
 

@@ -2,7 +2,7 @@
 title: "วิเคราะห์ความแปรปรวนสองทางและ Interaction ด้วย aov"
 date: 2026-11-13
 description: "ทำความเข้าใจ Two-Way ANOVA การวิเคราะห์อิทธิพลหลัก (Main Effects) ปฏิสัมพันธ์ร่วม (Interaction Effect) และการพล็อตกราฟ Interaction ใน R ด้วยชุดข้อมูลดักแมลง"
-categories: [statistics, r, natural-resources, anova]
+categories: [statistics, experimental-design]
 draft: false
 ---
 

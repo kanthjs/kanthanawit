@@ -2,7 +2,7 @@
 title: "tidyTuesday EP.6: วิเคราะห์การเปลี่ยนผ่านภาคปศุสัตว์นิวซีแลนด์ 90 ปี"
 date: 2026-12-01
 description: "วิเคราะห์สถิติการผลิตเกษตรนิวซีแลนด์ (1935–2024) พบว่าแกะพุ่งถึงจุดสูงสุด 70 ล้านตัวในปี 1982 แล้วลดลงกว่า 66% ขณะที่โคนมเพิ่มขึ้น 82% ตั้งแต่ปี 1971 การดูเพียง % ระหว่างปีแรกกับปีสุดท้ายหรือเส้นถดถอยเชิงเส้นจึงซ่อนจุดหักเหของแนวโน้มไว้"
-categories: [research, statistics, r, tidytuesday, agriculture, time-series]
+categories: [tidytuesday, statistics, time-series, agriculture]
 draft: false
 ---
 

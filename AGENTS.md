@@ -31,9 +31,17 @@
 title: "R Tips 12: ..."
 date: YYYY-MM-DD
 description: "สรุปเนื้อๆ กระชับ ไม่เกินสามประโยค"
-categories: [r, r-tip]
+categories: [r-tip, data-wrangling]
 ---
 ```
+
+**`categories`**: เลือก 1-5 แท็กจากรายการนี้เท่านั้น (หน้า Blog ใช้กรอง และ "อ่านต่อ" ใช้จับคู่บทความ)
+- ชุดบทความ: `r-tip`, `tidytuesday`
+- สถิติ: `statistics` (ใส่กับบทความสถิติทุกเรื่อง), `hypothesis-testing`, `experimental-design`, `regression`, `mixed-models`, `count-data`, `time-series`
+- งานข้อมูล: `data-wrangling`, `data-quality`, `visualization`, `map`, `reporting`
+- เครื่องมือ: `ai`, `shiny`, `performance`, `reproducibility`, `r-programming`
+- สาขา: `agriculture`
+- ไม่ใช้ชื่อแพ็กเกจเป็นแท็ก (ช่องค้นหาหาเจออยู่แล้ว) ถ้าจำเป็นต้องเพิ่มแท็ก ให้แก้ `TAGS` ใน `scripts/audit-posts.py` ด้วย
 
 ### 5. แนวทางการเขียนเนื้อหา (Tone & Content Guidelines)
 - **ห้ามขึ้นต้นด้วยบทนำแบบคลิเช่ (Cliché)** เช่น:

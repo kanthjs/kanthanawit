@@ -2,7 +2,7 @@
 title: "ใช้ AI ในงานวิเคราะห์การทดลองเพื่อตีพิมพ์ให้ทำซ้ำได้"
 date: 2026-12-02
 description: "วางระบบวิเคราะห์ข้อมูลการทดลองเพื่อตีพิมพ์ด้วย Quarto, targets, renv, Git และ testthat โดยให้ AI ช่วยเขียนและตรวจ ส่วน R คำนวณและนักวิจัยตัดสินใจ พร้อมขั้นตอนตั้งแต่ analysis plan ถึง publication package"
-categories: [r, ai, workflow, reproducibility]
+categories: [ai, reproducibility, experimental-design]
 draft: false
 ---
 

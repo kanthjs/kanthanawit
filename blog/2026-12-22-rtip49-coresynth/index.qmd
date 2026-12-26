@@ -2,7 +2,7 @@
 title: "R Tips 49: ทำ Causal Inference ข้อมูล Panel หลายวิธีด้วย coresynth"
 date: 2026-12-22
 description: "`coresynth` (1.0.1) รวมวิธีประมาณค่าผลกระทบเชิงสาเหตุบนข้อมูล Panel อย่าง Synthetic Control, Synthetic DiD, Generalized Synthetic Control, Matrix Completion และ Time-Aware Synthetic Control ไว้ใต้ interface เดียว พร้อมปรับปรุงความเร็วระดับ 6–10 เท่าในหลายโมเดล"
-categories: [r, r-tip, causal-inference]
+categories: [r-tip, statistics, experimental-design]
 draft: false
 ---
 

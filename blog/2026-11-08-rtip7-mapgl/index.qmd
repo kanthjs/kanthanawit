@@ -2,7 +2,7 @@
 title: "R Tips 07: แสดงผลแผนที่ขนาดใหญ่ความเร็วสูงด้วย mapgl"
 date: 2026-11-08
 description: "พล็อตข้อมูลพิกัดขนาดใหญ่แบบลื่นไหลระดับ 60 FPS ด้วยการประมวลผลผ่าน GPU ด้วย mapgl พร้อมรองรับแผนที่ 3D และข้อมูลแบบ cloud-native PMTiles"
-categories: [r, r-tip, mapgl, maplibre, pmtiles, spatial, gis, webgl]
+categories: [r-tip, map, visualization, performance]
 draft: false
 ---
 

@@ -2,7 +2,7 @@
 title: "R Tips 44: ประเมินคุณภาพข้อมูลตาม ISO/IEC 25012 ด้วย datagrade"
 date: 2026-12-15
 description: "`datagrade` ให้คะแนนคุณภาพข้อมูลตาราง 5 ด้าน 15 ตัวชี้วัดตาม ISO/IEC 25012 พร้อมเช็ก Duplicate, VIF, Outlier และกราฟวินิจฉัยในคำสั่งเดียว รองรับ 10 ล้านแถวโดยออบเจกต์รายงานยังเล็กราว 83 KB"
-categories: [r, r-tip, data-quality]
+categories: [r-tip, data-quality]
 draft: false
 ---
 

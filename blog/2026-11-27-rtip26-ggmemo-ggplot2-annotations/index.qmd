@@ -2,7 +2,7 @@
 title: "R Tips 26: ชี้จุดสำคัญและคำนวณส่วนต่างบน ggplot2 ด้วย ggmemo"
 date: 2026-11-27
 description: "ลดโค้ดคำนวณพิกัด x/y และส่วนต่างด้วยมือเมื่อต้องทำ Annotation บนกราฟ ggplot2 ด้วยแพ็กเกจ ggmemo ใช้เพียงฟังก์ชัน annotate_callout() ชี้จุดสำคัญและ annotate_change() แสดงเปอร์เซ็นต์หรือค่าเปลี่ยนข้ามจุดโดยอ้างอิงจากแถวข้อมูลโดยตรง"
-categories: [r, r-tip, ggplot2, ggmemo, data-visualization]
+categories: [r-tip, visualization]
 draft: false
 ---
 

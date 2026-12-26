@@ -2,7 +2,7 @@
 title: "ทำนายและสอบเทียบโมเดลเชิงเส้นแบบผสมใน R"
 date: 2026-11-13
 description: "ทำความเข้าใจการทำนายค่าด้วย Mixed Models ทั้งระดับประชากร (Population-level) และระดับกลุ่มย่อย (Subject-specific BLUPs) พร้อมแนวทางการสอบเทียบแบบจำลองใน R"
-categories: [statistics, r, natural-resources, mixed-models, lme4]
+categories: [statistics, mixed-models]
 draft: false
 ---
 

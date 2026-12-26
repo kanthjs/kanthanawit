@@ -2,7 +2,7 @@
 title: "R Tips 04: สกัดข้อความและรูปภาพเป็น Tibble ด้วย ellmer"
 date: 2026-11-05
 description: "เชื่อมต่อ LLM เข้ากับกระบวนการทำงานใน R เพื่อดึงข้อมูลจากเอกสาร รูปภาพ และ PDF ให้ออกมาเป็นโครงสร้าง tibble แบบ type-safe ด้วยแพ็กเกจ ellmer"
-categories: [r, r-tip, ellmer, llm, tidyverse]
+categories: [r-tip, ai, data-wrangling]
 draft: false
 ---
 

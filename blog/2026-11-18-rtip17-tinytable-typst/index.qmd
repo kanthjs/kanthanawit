@@ -2,7 +2,7 @@
 title: "R Tips 17: สร้างตารางและเรนเดอร์ PDF ความเร็วสูงด้วย tinytable และ Typst"
 date: 2026-11-18
 description: "แก้ปัญหาความล่าช้าและการจัดฟอนต์ภาษาไทยที่ยุ่งยากของ LaTeX ด้วยการผสาน tinytable แพ็กเกจตารางแบบ Zero-dependency เข้ากับเอนจิน Typst บน Quarto เพื่อเรนเดอร์ตาราง publication-ready ออกเป็น HTML และ PDF ความเร็วสูงด้วยโค้ดชุดเดียว"
-categories: [r, r-tip, tinytable, typst, quarto, reporting]
+categories: [r-tip, reporting]
 draft: false
 ---
 

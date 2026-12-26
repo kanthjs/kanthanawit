@@ -2,7 +2,7 @@
 title: "วินิจฉัยข้อตกลงแบบจำลองการถดถอยด้วย Residual Plots"
 date: 2026-11-13
 description: "แนวทางการตรวจวินิจฉัย Regression Diagnostics เช็กความเป็นเส้นตรง ความแปรปรวนคงที่ การแจกแจงปกติ และวิธีแก้ไขปัญหาข้อมูลด้วย Data Transformation ใน R"
-categories: [statistics, r, natural-resources, regression]
+categories: [statistics, regression]
 draft: false
 ---
 

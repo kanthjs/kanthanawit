@@ -2,7 +2,7 @@
 title: "จัดรูปแบบและตรวจบั๊กโค้ด R ด้วย Air และ Jarl"
 date: 2026-11-06
 description: "แนะนำเครื่องมือสมัยใหม่สำหรับจัดฟอร์แมตโค้ดและตรวจจับข้อผิดพลาดในภาษา R ด้วยความเร็วสูง เพื่อยกระดับคุณภาพโค้ดให้สะอาดและเป็นระเบียบ"
-categories: [r, air, jarl, linter, formatter]
+categories: [r-programming]
 # image: /images/writing/first-post.jpg
 draft: false            # remove this line to publish
 ---

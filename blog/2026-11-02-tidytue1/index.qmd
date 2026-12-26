@@ -2,7 +2,7 @@
 title: "tidyTuesday EP.1: วิเคราะห์ผลผลิตข้าวแบบ Split-Split-Plot"
 date: 2026-11-02
 description: "วิเคราะห์การทดลองผลผลิตข้าวแบบ Split-Split-Plot ด้วย Linear Mixed-Effects Model พร้อมแนวทางการประเมินอัตราปุ๋ยไนโตรเจนด้วย Polynomial Response Curve แทนการเปรียบเทียบรายคู่"
-categories: [research, statistics, r, tidytuesday, agriculture]
+categories: [tidytuesday, statistics, experimental-design, mixed-models, agriculture]
 draft: false
 ---
 

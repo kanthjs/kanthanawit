@@ -2,7 +2,7 @@
 title: "R Tips 41: คุมลำดับการแมป Aesthetic ใน ggplot2 ด้วย stage()"
 date: 2026-12-12
 description: "stage() แยกการแมป Aesthetic เป็น start (ก่อน Stat), after_stat (หลัง Stat) และ after_scale (หลัง Scale) ใน Layer เดียว ช่วยให้ปรับสี ความโปร่งใส หรือค่าจาก Stat ได้โดยไม่ต้องสรุปข้อมูลแยกหรือซ้อน Layer"
-categories: [r, r-tip, ggplot2, visualization]
+categories: [r-tip, visualization]
 draft: false
 ---
 

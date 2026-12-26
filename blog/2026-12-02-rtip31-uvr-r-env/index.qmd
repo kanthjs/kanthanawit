@@ -2,7 +2,7 @@
 title: "R Tips 31: จัดการเวอร์ชัน R, Lockfile และ Library แยกโปรเจกต์ด้วย uvr"
 date: 2026-12-02
 description: "รวมการจัดการเวอร์ชัน R รายโปรเจกต์, ไฟล์ Lockfile (uvr.lock), Isolated Library และสคริปต์แบบ Standalone ไว้ในเครื่องมือสาย Rust ตัวเดียวสไตล์ uv ด้วย nbafrank/uvr และแพ็กเกจคู่หู uvr-r"
-categories: [r, r-tip, uvr, package-management]
+categories: [r-tip, reproducibility]
 draft: false
 ---
 

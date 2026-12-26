@@ -2,7 +2,7 @@
 title: "R Tips 38: อัปเกรด R บน Windows และย้ายแพ็กเกจอย่างถูกวิธี"
 date: 2026-12-08
 description: "แยกแยะการอัปเกรด R ระดับ Patch และ Minor บน Windows เพื่อจัดการ user library และ Rtools อย่างถูกต้อง พร้อมแนวทางสำรอง inventory ของแพ็กเกจ ใช้ renv::restore() และทดสอบโปรเจกต์ก่อนลบ R รุ่นเดิม"
-categories: [r, r-tip, windows, renv, rtools]
+categories: [r-tip, reproducibility]
 draft: false
 ---
 

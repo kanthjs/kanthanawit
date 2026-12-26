@@ -2,7 +2,7 @@
 title: "R Tips 34: ค้นข้อมูลดาวเทียมจาก STAC เป็น tibble ด้วย stacr"
 date: 2026-12-05
 description: "stacr ห่อ rstac ให้ค้นหาภาพถ่ายดาวเทียมจาก STAC Catalog (Planetary Computer, Earth Search, USGS) ด้วย Tidy Pipe ได้ผลเป็น tibble พร้อมดู Footprint บนแผนที่และเชื่อม gdalcubes ได้ทันที"
-categories: [r, r-tip, stacr, stac, remote-sensing]
+categories: [r-tip, map, data-wrangling]
 draft: false
 ---
 

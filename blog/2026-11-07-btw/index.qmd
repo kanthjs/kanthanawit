@@ -2,7 +2,7 @@
 title: "เชื่อมต่อบริบท R Session สู่ AI ด้วย btw และ mcptools"
 date: 2026-11-07
 description: "ช่วยให้ AI Assistant เข้าถึงตัวแปรและโครงสร้างข้อมูลใน R Session ได้โดยตรงผ่าน btw และ mcptools ป้องกันปัญหา AI สร้างชื่อคอลัมน์ที่ไม่ตรงกับความเป็นจริง"
-categories: [r, ai, btw, mcptools, ellmer, llm]
+categories: [ai]
 execute:
   eval: false
 draft: false

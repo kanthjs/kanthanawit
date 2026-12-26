@@ -2,7 +2,7 @@
 title: "ถอดรหัส 3 วัฒนธรรมแห่งสถิติ (ตอนที่ 2): การผงาดของ Machine Learning และศิลปะการเลือกใช้"
 date: 2026-11-12
 description: "เมื่อกล่องดำทำนายได้แม่นยำกว่าสมการ เจาะลึกวัฒนธรรม Machine Learning และการผสาน 3 วัฒนธรรมอย่างลงตัวในฐานะ Pragmatic Data Practitioner จาก Modern Statistics with R"
-categories: [statistics, data-science, machine-learning, artificial-intelligence, r]
+categories: [statistics, regression]
 draft: false
 ---
 

@@ -2,7 +2,7 @@
 title: "วิเคราะห์ความแปรปรวนร่วมด้วย ANCOVA ใน R"
 date: 2026-11-13
 description: "ทำความเข้าใจหลักการผสมผสาน ANOVA และ Regression ด้วย ANCOVA การทดสอบข้อตกลง Homogeneity of Slopes และการเปรียบเทียบค่าเฉลี่ยปรับปรุง (Adjusted Means) ใน R"
-categories: [statistics, r, natural-resources, anova, regression]
+categories: [statistics, experimental-design, regression]
 draft: false
 ---
 

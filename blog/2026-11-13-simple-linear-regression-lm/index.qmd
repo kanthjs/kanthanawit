@@ -2,7 +2,7 @@
 title: "สร้างแบบจำลองการถดถอยเชิงเส้นอย่างง่ายด้วย lm"
 date: 2026-11-13
 description: "ทำความเข้าใจความสัมพันธ์ของตัวแปรต่อเนื่องด้วยสหสัมพันธ์ (Correlation) และการสร้างสมการการถดถอยเชิงเส้นอย่างง่าย (Simple Linear Regression) ใน R พร้อมการแปลผลทางสถิติ"
-categories: [statistics, r, natural-resources, regression]
+categories: [statistics, regression]
 draft: false
 ---
 

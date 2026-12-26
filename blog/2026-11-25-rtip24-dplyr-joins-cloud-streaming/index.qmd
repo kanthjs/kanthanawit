@@ -2,7 +2,7 @@
 title: "R Tips 24: ป้องกันแถวบวมใน dplyr Joins และดึงข้อมูล Cloud แบบ Streaming"
 date: 2026-11-25
 description: "ป้องกันปัญหาการเชื่อมตารางที่ขยายจำนวนแถวแบบไม่รู้ตัว (Many-to-Many Explosion) ด้วยอาร์กิวเมนต์ relationship = และ join_by() ใน dplyr พร้อมแนวทางดึงข้อมูลขนาดใหญ่แบบ Streaming ผ่าน httr2, DuckDB และ Parquet โดยไม่เปลือง RAM"
-categories: [r, r-tip, tidyverse, dplyr, duckdb, httr2, parquet, data-wrangling]
+categories: [r-tip, data-wrangling, performance]
 draft: false
 ---
 

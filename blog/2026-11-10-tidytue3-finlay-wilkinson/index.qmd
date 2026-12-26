@@ -2,7 +2,7 @@
 title: "tidyTuesday EP.3: ประเมินเสถียรภาพพันธุ์พืชด้วย Finlay–Wilkinson Regression"
 date: 2026-11-10
 description: "วิเคราะห์เสถียรภาพการให้ผลผลิตและปฏิสัมพันธ์ระหว่างพันธุกรรมกับสภาพแวดล้อม (GxE) ด้วย Finlay–Wilkinson Joint Regression และแบบจำลอง Eberhart–Russell ผ่านข้อมูลจริงใน R"
-categories: [research, statistics, r, tidytuesday, agriculture, plant-breeding, gxe]
+categories: [tidytuesday, statistics, experimental-design, regression, agriculture]
 draft: false
 ---
 

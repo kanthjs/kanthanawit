@@ -2,7 +2,7 @@
 title: "วิเคราะห์การถดถอยพหุคูณด้วย lm ใน R"
 date: 2026-11-13
 description: "ทำความเข้าใจแบบจำลอง Multiple Linear Regression การใส่ตัวแปรตามหลายตัวแปร การจัดการตัวแปรจัดประเภท (Dummy Variables) และการแปลผล Adjusted R-squared ใน R"
-categories: [statistics, r, natural-resources, regression]
+categories: [statistics, regression]
 draft: false
 ---
 

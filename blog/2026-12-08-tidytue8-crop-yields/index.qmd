@@ -2,7 +2,7 @@
 title: "tidyTuesday EP.8: ทดสอบการไล่ทันของผลผลิตพืชทั่วโลกด้วย Beta-Convergence"
 date: 2026-12-08
 description: "ใช้ข้อมูลผลผลิตพืช FAO ปี 1961–2018 (TidyTuesday 2020-09-01) ทดสอบว่าประเทศที่ผลผลิตต่ำไล่ทันประเทศผลผลิตสูงหรือไม่ พบว่าในรูปอัตราเติบโตสัมพัทธ์ข้าวและข้าวสาลีมีการไล่ทันเล็กน้อย แต่ในรูป t/ha ต่อปี ประเทศผลผลิตสูงได้เพิ่มมากกว่า ช่องว่างสัมบูรณ์จึงไม่แคบลง"
-categories: [r, tidytuesday, agriculture, regression, data-visualization]
+categories: [tidytuesday, statistics, regression, agriculture]
 draft: false
 ---
 

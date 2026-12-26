@@ -2,7 +2,7 @@
 title: "R Tips 20: จัดข้อความและสีเฉพาะคำใน ggplot2 ด้วย marquee"
 date: 2026-11-21
 description: "แก้ปัญหาความยุ่งเหยิงของ HTML tag ในการแต่งข้อความกราฟ ด้วยแพ็กเกจ marquee จาก r-lib ที่รองรับ Markdown เต็มรูปแบบ ช่วยให้จัดย่อหน้า ตัดคำอัตโนมัติ และย้อมสีเฉพาะคำใน Title, Subtitle รวมถึง Legend ได้อย่างสวยงามและเป็นระเบียบ"
-categories: [r, r-tip, ggplot2, marquee, data-visualization]
+categories: [r-tip, visualization]
 draft: false
 ---
 

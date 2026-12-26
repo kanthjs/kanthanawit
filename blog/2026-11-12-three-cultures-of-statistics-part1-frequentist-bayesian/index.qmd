@@ -2,7 +2,7 @@
 title: "ถอดรหัส 3 วัฒนธรรมแห่งสถิติ (ตอนที่ 1): ศึกปรัชญา Frequentist vs. Bayesian"
 date: 2026-11-12
 description: "สำรวจรอยแยกทางญาณวิทยาของสถิติกระแสหลัก เมื่อ 'ความน่าจะเป็น' และ 'ความจริง' ถูกนิยามต่างกัน จากหนังสือ Modern Statistics with R โดย Måns Thulin"
-categories: [statistics, data-science, philosophy, bayesian, r]
+categories: [statistics, hypothesis-testing]
 draft: false
 ---
 

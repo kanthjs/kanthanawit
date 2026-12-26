@@ -2,7 +2,7 @@
 title: "R Workflow ยุค AI: Agent เสนอ R คำนวณ คนตัดสินใจ"
 date: 2026-12-02
 description: "สรุปแนวคิด Trusted Mini Agent จากงาน R+AI 2026 ว่าควรแบ่งงานระหว่าง AI Agent สคริปต์ R และมนุษย์อย่างไร พร้อมกรอบ 9 คุณสมบัติสำหรับประเมินระบบ Agent ที่ตรวจสอบย้อนหลังได้"
-categories: [r, ai, workflow]
+categories: [ai, reproducibility]
 draft: false
 ---
 

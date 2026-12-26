@@ -2,7 +2,7 @@
 title: "R Tips 10: จัดการวันและเวลาอย่างแม่นยำด้วย clock"
 date: 2026-11-10
 description: "แก้ไขปัญหาและข้อผิดพลาดในการคำนวณวันและเวลาด้วยแพ็กเกจ clock ที่ทำงานด้วย C++ ช่วยจัดการเขตเวลา วันที่ผิดรูป และปฏิทินงบประมาณได้อย่างแม่นยำ"
-categories: [r, r-tip, clock, lubridate, date-time, time-series, production]
+categories: [r-tip, data-wrangling, time-series]
 draft: false
 ---
 

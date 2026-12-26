@@ -2,7 +2,7 @@
 title: "R Tips 33: ส่อง dplyr Pipeline ทุกขั้นด้วย logrittr"
 date: 2026-12-05
 description: "ใช้ Pipe %>=% จาก logrittr พิมพ์ Log จำนวนแถว คอลัมน์ที่เพิ่ม/หาย และเวลาของแต่ละขั้นใน dplyr Pipeline โดยไม่ต้องแทรก nrow() หรือ glimpse() ในโค้ด"
-categories: [r, r-tip, logrittr, dplyr]
+categories: [r-tip, data-wrangling, data-quality]
 draft: false
 ---
 
