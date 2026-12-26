@@ -45,8 +45,6 @@ website:
         aria-label: "RSS feed"
         href: blog/index.xml
     right:
-      - text: "Start here"
-        href: start/index.qmd
       - text: "About"
         href: about/index.qmd
       - text: "Blog"

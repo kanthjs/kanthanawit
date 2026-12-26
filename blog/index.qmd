@@ -19,7 +19,7 @@ listing:
     title: "Kanth with R"
 ---
 
-มาครั้งแรก ดู[บทความเรียงตามงานที่ต้องทำ](../start/index.qmd)
+หาเรื่องตามงานที่กำลังทำ ดู[บทความเรียงตามงาน](../start/index.qmd)
 
 ```{=html}
 <div class="post-filters" role="group" aria-label="กรองบทความ">
