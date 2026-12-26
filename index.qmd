@@ -121,6 +121,19 @@ about:
 :::
 
 ::: {.home-section}
+## กำลังทำอะไรอยู่
+
+::: {.work-grid .home-tasks}
+[**วางแผนการทดลอง**[ต้องเก็บกี่ตัวอย่าง]{.work-desc}](start/index.qmd#plan){.work-card}
+[**เปรียบเทียบทรีตเมนต์**[t-test และ ANOVA]{.work-desc}](start/index.qmd#compare){.work-card}
+[**วิเคราะห์แปลงทดลอง**[บล็อก แปลงย่อย หลายสถานที่]{.work-desc}](start/index.qmd#mixed){.work-card}
+[**เขียนรายงานผล**[p-value กราฟ และตาราง]{.work-desc}](start/index.qmd#report){.work-card}
+:::
+
+[ดูทุกหัวข้อ →](start/index.qmd){.home-more}
+:::
+
+::: {.home-section}
 ## บทความล่าสุด
 
 ::: {#home-posts}

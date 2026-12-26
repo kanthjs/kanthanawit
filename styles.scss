@@ -1796,3 +1796,13 @@ main.content details > summary { color: $mutedTextColorCustom; }
 // Quarto paints code blocks inside lists white, also in the dark theme;
 // let the frame (div.sourceCode) show through instead
 main.content :is(p, li, td) code.sourceCode { background-color: transparent; }
+
+// A table that ends a section needs air before the next heading
+main.content table + section {
+  margin-top: 2.5rem;
+}
+
+// Four task cards on the homepage: 2 x 2, so no card is left alone on a row
+@media (min-width: 576px) {
+  .work-grid.home-tasks { grid-template-columns: repeat(2, 1fr); }
+}

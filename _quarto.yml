@@ -5,6 +5,7 @@ project:
     - "index.qmd"
     - "404.qmd"
     - "about/index.qmd"
+    - "start/index.qmd"
     - "talks/index.qmd"
     - "r-packages/**/*.qmd"
     - "books/**/*.qmd"
@@ -40,6 +41,8 @@ website:
         aria-label: "RSS feed"
         href: blog/index.xml
     right:
+      - text: "Start here"
+        href: start/index.qmd
       - text: "About"
         href: about/index.qmd
       - text: "Blog"
