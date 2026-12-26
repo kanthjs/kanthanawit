@@ -69,6 +69,7 @@ crops_long |>
 ```{r}
 #| label: prep
 crop_labels <- c(rice = "ข้าว", wheat = "ข้าวสาลี", maize = "ข้าวโพด")
+crop_labels_en <- c(rice = "Rice", wheat = "Wheat", maize = "Maize") # สำหรับกราฟ
 
 panel <- crops_long |>
   filter(!is.na(code), crop %in% names(crop_labels)) |>
@@ -201,9 +202,9 @@ plot_df <- country_trends |>
     metric = factor(
       metric,
       levels = c("rel_gain", "abs_gain"),
-      labels = c("อัตราเติบโตสัมพัทธ์ (% ต่อปี)", "ผลผลิตที่เพิ่ม (t/ha ต่อปี)")
+      labels = c("Relative growth (% per year)", "Absolute gain (t/ha per year)")
     ),
-    crop_th = factor(crop_labels[as.character(crop)], levels = crop_labels)
+    crop_en = factor(crop_labels_en[as.character(crop)], levels = crop_labels_en)
   )
 
 thailand <- plot_df |> filter(entity == "Thailand")
@@ -220,20 +221,20 @@ ggplot(plot_df, aes(y0, gain)) +
   geom_point(data = thailand, color = "#e31a1c", size = 3) +
   geom_text(
     data = thailand,
-    label = "ไทย",
+    label = "Thailand",
     color = "#e31a1c",
     vjust = -1,
     family = "IBM Plex Sans Thai Looped",
     fontface = "bold"
   ) +
   scale_x_log10() +
-  facet_grid(metric ~ crop_th, scales = "free_y", switch = "y") +
+  facet_grid(metric ~ crop_en, scales = "free_y", switch = "y") +
   labs(
-    title = "ไล่ทันในแง่ % แต่ไม่ใช่ในแง่ t/ha",
-    subtitle = "แต่ละจุดคือหนึ่งประเทศ  |  เส้นดำ = เส้นถดถอย  |  จุดแดง = ไทย",
-    x = "ผลผลิตเริ่มต้น 1961–1963 (t/ha, สเกล log)",
+    title = "Catching up in %, but not in t/ha",
+    subtitle = "Each point is a country  |  Black line: regression  |  Red point: Thailand",
+    x = "Initial yield, 1961–1963 (t/ha, log scale)",
     y = NULL,
-    caption = "ที่มา: TidyTuesday 2020-09-01 (Our World in Data / FAO)"
+    caption = "Source: TidyTuesday 2020-09-01 (Our World in Data / FAO)"
   ) +
   theme_minimal(base_size = 12, base_family = "IBM Plex Sans Thai Looped") +
   theme(
@@ -273,15 +274,15 @@ ggplot(sigma_df, aes(year, sd_log, color = crop)) +
   geom_line(linewidth = 1) +
   scale_color_manual(
     values = c(rice = "#1f78b4", wheat = "#ff7f00", maize = "#33a02c"),
-    labels = crop_labels
+    labels = crop_labels_en
   ) +
   labs(
-    title = "ความกระจายของผลผลิตระหว่างประเทศไม่แคบลง",
-    subtitle = "SD ของ log(t/ha) ระหว่างประเทศที่มีข้อมูลครบ 58 ปี",
+    title = "Yield dispersion between countries has not narrowed",
+    subtitle = "SD of log(t/ha) across countries with all 58 years of data",
     x = NULL,
-    y = "SD ของ log(yield)",
+    y = "SD of log(yield)",
     color = NULL,
-    caption = "ที่มา: TidyTuesday 2020-09-01 (Our World in Data / FAO)"
+    caption = "Source: TidyTuesday 2020-09-01 (Our World in Data / FAO)"
   ) +
   theme_minimal(base_size = 12, base_family = "IBM Plex Sans Thai Looped") +
   theme(

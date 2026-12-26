@@ -118,8 +118,8 @@ server <- function(input, output, session) {
       geom_point(size = 3.5, color = "#2980b9", alpha = 0.8) +
       geom_smooth(method = "lm", se = FALSE, color = "#e74c3c", linetype = "dashed") +
       labs(
-        x = "น้ำหนักเครื่องจักร / ปัจจัยการผลิต",
-        y = "ผลผลิตเฉลี่ย (ตัน/ไร่)"
+        x = "Machine weight / input",
+        y = "Mean yield (t/rai)"
       ) +
       theme_minimal(base_size = 14)
   })

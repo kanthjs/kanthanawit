@@ -49,6 +49,19 @@
       )
       ggplot2::update_geom_defaults("text", list(family = font_name))
       ggplot2::update_geom_defaults("label", list(family = font_name))
+      # Complete themes called in a post, e.g. theme_minimal(base_size = 13),
+      # replace theme_set() above, so give them the same default font
+      ns <- asNamespace("ggplot2")
+      for (name in grep("^theme_(grey|gray|bw|linedraw|light|dark|minimal|classic|void)$", ls(ns), value = TRUE)) {
+        fun <- get(name, envir = ns)
+        formals(fun)$base_family <- font_name
+        envs <- list(ns, if ("package:ggplot2" %in% search()) as.environment("package:ggplot2"))
+        for (env in Filter(Negate(is.null), envs)) {
+          unlockBinding(name, env)
+          assign(name, fun, envir = env)
+          lockBinding(name, env)
+        }
+      }
     }, silent = TRUE)
   }
 }

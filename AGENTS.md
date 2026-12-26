@@ -55,4 +55,5 @@ categories: [r-tip, data-wrangling]
 ### 6. มาตรฐานแบบอักษร (Typography & Font Guidelines)
 - **เนื้อหาและหน้าเว็บทั้งหมด**: ใช้ `IBM Plex Sans Thai Looped` (ครอบคลุมทั้งตัวเนื้อหา หัวข้อ เมนู บัตรบทความ และส่วนประกอบ UI ทั้งหมด)
 - **กราฟและรูปภาพทางสถิติ (R / ggplot2)**: ใช้ `IBM Plex Sans Thai Looped` เสมอ (ตั้งค่าอัตโนมัติผ่าน `.Rprofile` ด้วย `showtext` และ `base_family = "IBM Plex Sans Thai Looped"`)
+- **ข้อความบนกราฟเป็นภาษาอังกฤษทั้งหมด**: ชื่อกราฟ แกน legend ป้ายกำกับ และ caption ในรูป ส่วนเนื้อหา คำบรรยายใต้รูป และ `fig-alt` เป็นภาษาไทย (อักษรกรีกและลูกศรไม่มีในฟอนต์ ให้เขียนเป็นคำแทน)
 - **โค้ดทั้งหมด (Code blocks & Inline code)**: ใช้ `Fira Code` เท่านั้น

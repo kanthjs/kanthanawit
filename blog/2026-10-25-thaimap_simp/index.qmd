@@ -81,7 +81,7 @@ ggplot(data = th_map_ready) +
   theme_void() + # ตัดแกนละติจูด/ลองจิจูดและตารางพื้นหลังออกให้ดูสะอาดตา
   labs(
     title = "Thailand",
-    caption = "ที่มาข้อมูล: GADM"
+    caption = "Source: GADM"
   )
 ```
 ---

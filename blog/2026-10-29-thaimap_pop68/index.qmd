@@ -180,12 +180,12 @@ ggplot(th_pop_map) +
     option = "plasma",
     direction = -1,
     labels = label_number(suffix = "M", accuracy = 0.5),
-    name = "ประชากร\n(ล้านคน)"
+    name = "Population\n(millions)"
   ) +
   labs(
-    title = "จำนวนประชากรรายจังหวัดของประเทศไทย (พ.ศ. 2568)",
-    subtitle = "ข้อมูลสถิติจากสำนักบริหารการทะเบียน กรมการปกครอง",
-    caption = "แหล่งข้อมูล: สำนักบริหารการทะเบียน กรมการปกครอง (DOPA) | แผนที่: GADM"
+    title = "Population of Thailand by province, 2025",
+    subtitle = "Registered population, Department of Provincial Administration",
+    caption = "Data: Bureau of Registration Administration, DOPA | Map: GADM"
   ) +
   theme_void() +
   theme(

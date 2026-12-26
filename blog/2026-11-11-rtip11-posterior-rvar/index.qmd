@@ -74,7 +74,7 @@ library(dplyr)
 # 1. สร้างตัวแปรสุ่ม (Random Variables) จากการจำลอง 4,000 รอบ (Draws)
 # สมมติจำลองผลผลิตพื้นฐาน (กก./ไร่) และเปอร์เซ็นต์ความเสียหายของ 3 พื้นที่
 sim_df <- tibble(
-  province = c("ปทุมธานี", "อยุธยา", "สุพรรณบุรี"),
+  province = c("Pathum Thani", "Ayutthaya", "Suphan Buri"),
   
   # ใช้ rdo() ห่อฟังก์ชันสุ่มปกติของ R ให้กลายเป็นก้อน rvar ทันที!
   base_yield = c(
@@ -166,13 +166,13 @@ ggplot(result_df, aes(y = province, xdist = net_yield, fill = after_stat(x < 650
   geom_vline(xintercept = 650, linetype = "dashed", color = "#c0392b", linewidth = 0.8) +
   scale_fill_manual(
     values = c("FALSE" = "#2ecc71", "TRUE" = "#e74c3c"),
-    labels = c("FALSE" = "ปลอดภัย (>= 650)", "TRUE" = "เสี่ยงวิกฤต (< 650)"),
-    name = "สถานะความเสี่ยง"
+    labels = c("FALSE" = "Safe (>= 650)", "TRUE" = "At risk (< 650)"),
+    name = "Risk"
   ) +
   labs(
-    title = "การกระจายตัวของผลผลิตสุทธิคาดการณ์และพื้นที่เสี่ยงวิกฤต (< 650 กก./ไร่)",
-    subtitle = "Monte Carlo Simulation 4,000 รอบ จำลองผ่าน rvar และพล็อตด้วย stat_halfeye()",
-    x = "ผลผลิตสุทธิคาดการณ์ (กก./ไร่)",
+    title = "Predicted net yield and areas at risk (< 650 kg/rai)",
+    subtitle = "4,000 Monte Carlo draws with rvar, plotted with stat_halfeye()",
+    x = "Predicted net yield (kg/rai)",
     y = NULL,
     caption = "Source: Simulation model with posterior::rvar & ggdist"
   ) +

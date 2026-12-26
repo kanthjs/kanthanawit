@@ -82,10 +82,10 @@ ggplot(moths, aes(x = Location, y = Moths, color = Lure, group = Lure)) +
   stat_summary(fun = mean, geom = "line", linewidth = 1) +
   stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
   labs(
-    title = "Interaction ระหว่างตำแหน่งของกับดักและชนิดของเหยื่อล่อแมลง",
-    x = "ตำแหน่งบนต้นไม้ (Location)",
-    y = "จำนวนแมลงที่จับได้เฉลี่ย (Mean Moth Count)",
-    color = "ชนิดของเหยื่อล่อ (Lure)"
+    title = "Interaction between trap location and lure type",
+    x = "Location in tree",
+    y = "Mean moth count",
+    color = "Lure"
   ) +
   theme_minimal()
 ```

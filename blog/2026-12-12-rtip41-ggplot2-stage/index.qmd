@@ -28,7 +28,7 @@ library(ggplot2)
 
 set.seed(123)
 df <- data.frame(
-  group = rep(c("แปลง A", "แปลง B"), each = 120),
+  group = rep(c("Plot A", "Plot B"), each = 120),
   yield_val = c(rnorm(120, mean = 780, sd = 65), rnorm(120, mean = 835, sd = 50))
 )
 
@@ -36,7 +36,7 @@ df <- data.frame(
 ggplot(df, aes(yield_val, colour = group,
                fill = stage(group, after_scale = alpha(fill, 0.4)))) +
   geom_density(linewidth = 0.8) +
-  labs(x = "ผลผลิต (กก./ไร่)", y = "ความหนาแน่น", fill = "แปลง", colour = "แปลง")
+  labs(x = "Yield (kg/rai)", y = "Density", fill = "Plot", colour = "Plot")
 
 # 2. ใช้ค่าหลัง stat: ให้สีเติมตามจำนวนนับในแต่ละ bin
 ggplot(df, aes(yield_val, fill = after_stat(count))) +

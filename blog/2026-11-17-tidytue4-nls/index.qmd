@@ -156,9 +156,9 @@ $$Y = A - (A - Y_0) \cdot e^{-k X}$$
 ggplot(k_df, aes(x = potassium, y = yield)) +
   geom_point(size = 3, alpha = 0.75, color = "grey20") +
   labs(
-    title = "ผลผลิตฝ้ายสัมพัทธ์ตามระดับโพแทสเซียมในดิน",
-    x = "โพแทสเซียมในดิน (ppm)",
-    y = "ผลผลิตฝ้ายสัมพัทธ์ (%)",
+    title = "Relative cotton yield by soil potassium",
+    x = "Soil potassium (ppm)",
+    y = "Relative cotton yield (%)",
     caption = "Data: agridat::cate.potassium (n = 24)"
   ) +
   theme_minimal(base_size = 12)
@@ -305,9 +305,9 @@ grid_k <- tibble(potassium = seq(min(k_df$potassium), max(k_df$potassium), lengt
       model_type,
       levels = c("Quadratic", "Mitscherlich", "Linear-Plateau"),
       labels = c(
-        "Quadratic (พาราโบลา — หัวกลับลง)",
-        "Mitscherlich (เข้าสู่จุดอิ่มตัว)",
-        "Linear-Plateau (หักเข้าเพดาน)"
+        "Quadratic (turns down)",
+        "Mitscherlich (saturates)",
+        "Linear-Plateau (breaks to a plateau)"
       )
     )
   )
@@ -331,20 +331,20 @@ ggplot() +
     aes(x = potassium, y = pred_yield, color = model_type, linetype = model_type),
     linewidth = 1.2
   ) +
-  scale_color_brewer(palette = "Dark2", name = "รูปแบบสมการ (Model)") +
+  scale_color_brewer(palette = "Dark2", name = "Model") +
   scale_linetype_manual(
     values = c("solid", "dashed", "dotdash"),
-    name = "รูปแบบสมการ (Model)"
+    name = "Model"
   ) +
   labs(
-    title = "ผลผลิตฝ้ายสัมพัทธ์ต่อโพแทสเซียมในดิน: Quadratic vs. Mitscherlich vs. Linear-Plateau",
+    title = "Cotton yield vs. soil potassium: Quadratic, Mitscherlich and Linear-Plateau",
     subtitle = paste0(
-      "Quadratic ขึ้นยอดที่ ", round(x_opt_quad), " ppm แล้วโค้งลง ",
-      "ส่วน Linear-Plateau หักเข้าเพดานที่ ", round(xc_lp), " ppm\n",
-      "เส้นจุดสีเทา = เพดาน Mitscherlich (A = ", round(A_hat, 1), "%)"
+      "Quadratic peaks at ", round(x_opt_quad), " ppm and then falls; ",
+      "Linear-Plateau levels off at ", round(xc_lp), " ppm\n",
+      "Grey dotted line: Mitscherlich ceiling (A = ", round(A_hat, 1), "%)"
     ),
-    x = "โพแทสเซียมในดิน (ppm)",
-    y = "ผลผลิตฝ้ายสัมพัทธ์ (%)",
+    x = "Soil potassium (ppm)",
+    y = "Relative cotton yield (%)",
     caption = "Data: Cate & Nelson (1971) via agridat::cate.potassium (n = 24)\ntidyTuesday EP.4 | Nonlinear Regression in R"
   ) +
   theme_minimal(base_size = 13) +
@@ -391,10 +391,10 @@ ggplot(resid_df, aes(x = potassium, y = residual)) +
   facet_wrap(~ model) +
   labs(
     title = "Residual Diagnostics: Quadratic vs. Mitscherlich vs. Linear-Plateau",
-    subtitle = "ดูว่า residual ของแต่ละโมเดลมี pattern ตามระดับ K หรือกระจายสุ่มรอบศูนย์",
-    x = "โพแทสเซียมในดิน (ppm)",
-    y = "ค่าเหลือ (Residuals)",
-    caption = "เส้นสีม่วง = LOESS smoother ของ residuals"
+    subtitle = "Do the residuals follow a pattern along K, or scatter randomly around zero?",
+    x = "Soil potassium (ppm)",
+    y = "Residuals",
+    caption = "Purple line: LOESS smoother of the residuals"
   ) +
   theme_minimal(base_size = 12) +
   theme(
@@ -491,8 +491,8 @@ grid_turnip <- tibble(density = seq(0.5, max(turnip_df$density) * 1.3, length.ou
       model_type,
       levels = c("Quadratic", "Asymptotic", "Michaelis-Menten"),
       labels = c(
-        "Quadratic (พาราโบลา)",
-        "Asymptotic (เพดานอิ่มตัว)",
+        "Quadratic",
+        "Asymptotic (saturates)",
         "Michaelis-Menten"
       )
     )
@@ -517,20 +517,20 @@ ggplot() +
     "text",
     x = max(turnip_df$density) * 0.5,
     y = A_turnip + (max(turnip_df$yield) - min(turnip_df$yield)) * 0.06,
-    label = paste0("เพดานผลผลิต (A = ", round(A_turnip, 2), " lb/plot)"),
+    label = paste0("Yield ceiling (A = ", round(A_turnip, 2), " lb/plot)"),
     color = "#1b9e77", fontface = "bold", size = 3.8
   ) +
-  scale_color_brewer(palette = "Dark2", name = "รูปแบบสมการ (Model)") +
+  scale_color_brewer(palette = "Dark2", name = "Model") +
   scale_linetype_manual(
     values = c("solid", "dashed", "dotdash"),
-    name = "รูปแบบสมการ (Model)"
+    name = "Model"
   ) +
   labs(
-    title = "Mead Turnip: เปรียบเทียบ Yield-Density Curves — Asymptotic NLS vs. Quadratic",
-    subtitle = "Quadratic ทำนายผลผลิตลดลงที่ความหนาแน่นสูง ทั้งที่จริงแล้วผลผลิตรวมแค่นิ่ง (Plateau)",
-    x = "ความหนาแน่นต้นหัวผักกาด (ต้น/ตร.ฟุต)",
-    y = "ผลผลิตรวม (ปอนด์/แปลง)",
-    caption = "Data: mead.turnip จาก {agridat} | tidyTuesday EP.4"
+    title = "Mead turnip yield-density curves: asymptotic NLS vs. quadratic",
+    subtitle = "The quadratic predicts a drop at high density, but total yield only levels off",
+    x = "Turnip density (plants/sq ft)",
+    y = "Total yield (lb/plot)",
+    caption = "Data: agridat::mead.turnip | tidyTuesday EP.4"
   ) +
   theme_minimal(base_size = 13) +
   theme(
@@ -587,11 +587,11 @@ ggplot() +
     linewidth = 1.2, color = "#1b9e77"
   ) +
   labs(
-    title = "ผลผลิตต่อต้น (Yield per Plant) ลดลงตามความหนาแน่น — Holliday Inverse Model",
-    subtitle = "กฎการแข่งขันภายในประชากรพืช: ยิ่งต้นพืชแน่นขึ้น แต่ละต้นยิ่งได้ทรัพยากรน้อยลง",
-    x = "ความหนาแน่น (ต้น/ตร.ฟุต)",
-    y = "ผลผลิตต่อต้น (ปอนด์/ต้น)",
-    caption = "เส้นสีเขียว = Holliday Inverse Model: 1/w = a + b·d"
+    title = "Yield per plant falls with density: Holliday inverse model",
+    subtitle = "Competition within the crop: the denser the stand, the less each plant gets",
+    x = "Density (plants/sq ft)",
+    y = "Yield per plant (lb/plant)",
+    caption = "Green line: Holliday inverse model, 1/w = a + b·d"
   ) +
   theme_minimal(base_size = 13) +
   theme(
@@ -628,19 +628,19 @@ print(model_comp_turnip)
 viewof A = Inputs.range([60, 120], {
   value: 96.4,
   step: 0.1,
-  label: html`<b>เพดานผลผลิต (A, %):</b>`
+  label: html`<b>Yield plateau (A, %):</b>`
 })
 
 viewof Y0 = Inputs.range([-60, 80], {
   value: -47,
   step: 1,
-  label: html`<b>ค่าตัดแกน Y (Y₀, %):</b>`
+  label: html`<b>Y intercept (Y₀, %):</b>`
 })
 
 viewof k = Inputs.range([0.01, 0.15], {
   value: 0.046,
   step: 0.001,
-  label: html`<b>ค่าคงที่การตอบสนอง (k):</b>`
+  label: html`<b>Response constant (k):</b>`
 })
 ```
 
@@ -693,7 +693,7 @@ curveData = {
     points.push({
       x,
       yield: calcQuad.b0 + calcQuad.b1 * x + calcQuad.b2 * x * x,
-      model: "2. Quadratic (พาราโบลา)"
+      model: "2. Quadratic (parabola)"
     });
   }
   return points.filter(d => d.yield >= 0);
@@ -723,17 +723,17 @@ Plot.plot({
   width: 760,
   height: 420,
   grid: true,
-  x: { label: "โพแทสเซียมในดิน (ppm)", domain: [0, 250] },
-  y: { label: "ผลผลิตฝ้ายสัมพัทธ์ (%)", domain: [0, Math.max(A * 1.18, 100)] },
+  x: { label: "Soil potassium (ppm)", domain: [0, 250] },
+  y: { label: "Relative cotton yield (%)", domain: [0, Math.max(A * 1.18, 100)] },
   color: {
-    domain: ["1. Mitscherlich (Plateau)", "2. Quadratic (พาราโบลา)"],
+    domain: ["1. Mitscherlich (Plateau)", "2. Quadratic (parabola)"],
     range: ["#1b9e77", "#d95f02"],
     legend: true
   },
   marks: [
     Plot.rectX([{ x1: xMin, x2: xMax }], { x1: "x1", x2: "x2", fill: "#999", fillOpacity: 0.06 }),
     Plot.ruleY([A], { stroke: "#1b9e77", strokeDasharray: "4,4", strokeWidth: 1.5 }),
-    Plot.text([{ x: 235, y: A }], { x: "x", y: "y", text: [`เพดาน A = ${A.toFixed(1)}%`], dy: -8, fill: "#1b9e77", fontWeight: "bold" }),
+    Plot.text([{ x: 235, y: A }], { x: "x", y: "y", text: [`Plateau A = ${A.toFixed(1)}%`], dy: -8, fill: "#1b9e77", fontWeight: "bold" }),
     Plot.ruleX([calcX95], { stroke: "#1b9e77", strokeDasharray: "3,3", strokeWidth: 1.2 }),
     Plot.text([{ x: calcX95, y: 5 }], { x: "x", y: "y", text: [`X₉₅ = ${calcX95.toFixed(1)}`], dx: 38, fill: "#1b9e77", fontWeight: "bold" }),
     Plot.line(curveData, { x: "x", y: "yield", stroke: "model", strokeWidth: 2.5 }),

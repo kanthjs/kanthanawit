@@ -92,9 +92,9 @@ ggplot(elm, aes(x = DIA, y = suppressed)) +
   geom_point(alpha = 0.3, size = 2) +
   stat_smooth(method = "glm", method.args = list(family = "binomial"), color = "red", se = TRUE) +
   labs(
-    title = "ความน่าจะเป็นที่ต้นไม้จะถูกบดบังเรือนยอดตามขนาดเส้นผ่านศูนย์กลาง",
-    x = "Diameter at Breast Height (นิ้ว)",
-    y = "ความน่าจะเป็น (Probability)"
+    title = "Probability that a tree is overtopped, by stem diameter",
+    x = "Diameter at breast height (in)",
+    y = "Probability"
   ) +
   theme_minimal()
 ```

@@ -331,7 +331,7 @@ ggplot(plot_df, aes(x = env_mean, y = yield, color = gen)) +
     fontface = "bold",
     color = "#D95F02"
   ) +
-  scale_color_brewer(palette = "Dark2", name = "สายพันธุ์ (Genotype)") +
+  scale_color_brewer(palette = "Dark2", name = "Genotype") +
   scale_x_continuous(
     breaks = seq(60, 180, by = 20),
     expand = expansion(mult = c(0.03, 0.05))
@@ -341,11 +341,11 @@ ggplot(plot_df, aes(x = env_mean, y = yield, color = gen)) +
     expand = expansion(mult = c(0.03, 0.05))
   ) +
   labs(
-    title = "การวิเคราะห์เสถียรภาพพันธุ์พืชด้วย Finlay–Wilkinson Joint Regression",
-    subtitle = "จุดตัดของเส้นกราฟแสดงภาวะ Crossover G×E: พันธุ์ที่ชนะในพื้นที่อุดมสมบูรณ์อาจแพ้ในพื้นที่แล้ง",
-    x = "ศักยภาพของสภาพแวดล้อม (ค่าเฉลี่ยผลผลิตของทุกพันธุ์ในสภาพแวดล้อมนั้น, bu/ac)",
-    y = "ผลผลิตของแต่ละสายพันธุ์ (bu/ac)",
-    caption = "Source: Ronald Fisher (1935) & Yates & Cochran (1938) via {agridat} | tidyTuesday EP.3\nเส้นประสีเทาคือค่าเฉลี่ยของทุกสายพันธุ์ (b = 1.0)"
+    title = "Genotype stability by Finlay–Wilkinson joint regression",
+    subtitle = "Crossing lines show crossover G×E: the best genotype on good sites can lose on poor ones",
+    x = "Environment index (mean yield of all genotypes, bu/ac)",
+    y = "Genotype yield (bu/ac)",
+    caption = "Source: Ronald Fisher (1935) & Yates & Cochran (1938) via {agridat} | tidyTuesday EP.3\nGrey dashed line: mean of all genotypes (b = 1.0)"
   ) +
   theme_minimal(base_size = 13) +
   theme(

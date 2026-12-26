@@ -59,11 +59,11 @@ ggplot(df, aes(x = stage, y = score, fill = group)) +
     values = c("Baseline" = "#95a5a6", "Improved" = "#16a085")
   ) +
   labs(
-    title = "แนวโน้มคะแนนประสิทธิภาพหลังปรับปรุงกระบวนการ",
+    title = "Performance score after the process change",
     # ไฮไลต์สีคำสำคัญใน Subtitle ให้ตรงกับสีแท่งกราฟโดยไม่ต้องพึ่งพากล่อง Legend
-    subtitle = "เปรียบเทียบผลลัพธ์ระหว่างช่วง {#95a5a6 **Baseline**} กับช่วง {#16a085 **Improved**}",
+    subtitle = "Results in the {#95a5a6 **Baseline**} and {#16a085 **Improved**} phases",
     x = NULL,
-    y = "คะแนนเฉลี่ย"
+    y = "Mean score"
   ) +
   theme_minimal(base_size = 13) +
   theme(
@@ -94,9 +94,9 @@ annotation_df <- data.frame(
   x = 1.2,
   y = 85,
   note = paste(
-    "### ข้อสังเกตสำคัญ",
-    "- อัตราการเติบโตเพิ่มขึ้น **+25.6%** หลังเข้าสู่ Phase 3",
-    "- การปรับปรุงรอบที่ 2 ส่งผลต่อคะแนนอย่างมีนัยสำคัญ",
+    "### Key points",
+    "- Growth rose **+25.6%** after entering Phase 3",
+    "- The second round of changes raised the score significantly",
     sep = "\n"
   )
 )
@@ -133,8 +133,8 @@ ggplot(df, aes(x = stage, y = score)) +
 ggplot(mpg, aes(x = displ, y = hwy, colour = drv)) +
   geom_point(alpha = 0.7, size = 2) +
   labs(
-    title = "ความสัมพันธ์ระหว่างขนาดเครื่องยนต์กับอัตราสิ้นเปลืองน้ำมัน",
-    colour = "ระบบขับเคลื่อน: {.4 ขับเคลื่อน 4 ล้อ (4)}, {.f ขับเคลื่อนล้อหน้า (f)} และ {.r ขับเคลื่อนล้อหลัง (r)}"
+    title = "Engine size and fuel economy",
+    colour = "Drive train: {.4 four-wheel (4)}, {.f front-wheel (f)} and {.r rear-wheel (r)}"
   ) +
   guides(
     colour = guide_marquee()

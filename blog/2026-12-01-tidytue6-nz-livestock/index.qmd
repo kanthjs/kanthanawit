@@ -145,11 +145,11 @@ ggplot(nz, aes(year_ended_june, value)) +
     labels = scales::label_number(scale_cut = scales::cut_short_scale())
   ) +
   labs(
-    title = "จุดหักเหของภาคปศุสัตว์นิวซีแลนด์",
-    subtitle = "เส้นประ = เส้นถดถอยเชิงเส้น  |  จุดดำ = ค่าสูงสุดของช่วงข้อมูล",
-    x = "ปีสิ้นสุดรอบการผลิต (มิถุนายน)",
+    title = "Turning points in New Zealand livestock",
+    subtitle = "Dashed line: linear trend  |  Black point: series maximum",
+    x = "Year ending June",
     y = NULL,
-    caption = "ที่มา: TidyTuesday 2026-02-17 (Figure.NZ)"
+    caption = "Source: TidyTuesday 2026-02-17 (Figure.NZ)"
   ) +
   theme_minimal(base_size = 12, base_family = "IBM Plex Sans Thai Looped") +
   theme(

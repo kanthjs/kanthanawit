@@ -95,9 +95,9 @@ ggplot(cwd, aes(x = TreeDensity, y = cwd_obs)) +
   geom_point(size = 3, color = "darkgreen") +
   geom_smooth(method = "lm", se = TRUE, color = "blue") +
   labs(
-    title = "ความสัมพันธ์ระหว่างความหนาแน่นของต้นไม้และเศษซากไม้ริมทะเลสาบ",
-    x = "Tree Density (ต้น/เฮกแตร์)",
-    y = "Coarse Woody Debris (ตร.ม./กม.)"
+    title = "Tree density and coarse woody debris along lake shores",
+    x = "Tree density (trees/ha)",
+    y = "Coarse woody debris (m²/km)"
   ) +
   theme_minimal()
 ```

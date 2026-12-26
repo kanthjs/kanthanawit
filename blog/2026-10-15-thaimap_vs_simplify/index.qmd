@@ -87,11 +87,11 @@ ggplot(data = th_prov_data) +
   scale_fill_viridis_c(
     option = "YlGn",
     direction = -1,
-    name = "ดัชนีผลผลิต (กก./ไร่)"
+    name = "Yield index (kg/rai)"
   ) +
   labs(
-    title = "แผนที่แสดงดัชนีผลผลิตจำลองรายจังหวัด (77 จังหวัด)",
-    subtitle = "ขอบเขตการปกครองจากฐานข้อมูล GADM v4.1",
+    title = "Simulated yield index by province (77 provinces)",
+    subtitle = "Administrative boundaries from GADM v4.1",
     caption = "Source: GADM via geodata R package"
   ) +
   theme_void() +
@@ -165,7 +165,7 @@ p1 <- th_amphoe_full |>
   ) |>
   ggplot() +
   geom_sf(fill = "#e5f5e0", color = "#006d2c", linewidth = 0.3) +
-  labs(title = paste("Original (ทั้งประเทศ:", size_before, ")")) +
+  labs(title = paste("Original (full map:", size_before, ")")) +
   theme_void() +
   theme(plot.title = element_text(face = "bold", hjust = 0.5))
 
@@ -175,7 +175,7 @@ p2 <- th_amphoe_sim |>
   ) |>
   ggplot() +
   geom_sf(fill = "#e5f5e0", color = "#006d2c", linewidth = 0.3) +
-  labs(title = paste("Simplified keep = 0.05 (ทั้งประเทศ:", size_after, ")")) +
+  labs(title = paste("Simplified, keep 0.05 (full map:", size_after, ")")) +
   theme_void() +
   theme(plot.title = element_text(face = "bold", hjust = 0.5))
 

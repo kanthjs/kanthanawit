@@ -98,10 +98,10 @@ ggplot(fish_sub, aes(x = Length1, y = Weight, color = Species)) +
   geom_point(size = 3, alpha = 0.7) +
   geom_line(aes(y = predict(ancova_lm)), linewidth = 1) +
   labs(
-    title = "ANCOVA: เส้นถดถอยคู่ขนานของน้ำหนักปลาควบคุมด้วยความยาว",
-    x = "ความยาวปลา (Length1, ซม.)",
-    y = "น้ำหนักปลา (Weight, กรัม)",
-    color = "ชนิดพันธุ์ปลา"
+    title = "ANCOVA: parallel lines of fish weight adjusted for length",
+    x = "Fish length (Length1, cm)",
+    y = "Fish weight (g)",
+    color = "Species"
   ) +
   theme_minimal()
 ```

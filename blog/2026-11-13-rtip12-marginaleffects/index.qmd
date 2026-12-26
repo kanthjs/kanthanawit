@@ -180,12 +180,12 @@ plot_predictions(
 ) +
   scale_y_continuous(labels = scales::percent_format()) +
   labs(
-    title = "แบบจำลองความน่าจะเป็นในการเกิดโรคระบาดตามอุณหภูมิและความชื้นสัมพัทธ์",
-    subtitle = "ประเมินจาก Logistic Regression ด้วย poly(temp_c, 2) * humidity_pct",
-    x = "อุณหภูมิเฉลี่ย (°C)",
-    y = "โอกาสการระบาดคาดการณ์ (%)",
-    color = "ความชื้น (%)",
-    fill = "ความชื้น (%)"
+    title = "Predicted probability of an outbreak by temperature and relative humidity",
+    subtitle = "Logistic regression with poly(temp_c, 2) * humidity_pct",
+    x = "Mean temperature (°C)",
+    y = "Predicted outbreak probability (%)",
+    color = "Humidity (%)",
+    fill = "Humidity (%)"
   ) +
   theme_minimal(base_size = 12) +
   theme(legend.position = "bottom")

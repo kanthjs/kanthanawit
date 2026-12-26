@@ -52,7 +52,7 @@ ggplot(econ, aes(x = date, y = unemp_rate)) +
   annotate_callout(
     econ,
     where = date == as.Date("1982-12-01"),
-    label = "ช่วงเศรษฐกิจถดถอย",
+    label = "Recession",
     nudge = c(1800, 0.7),
     family = "IBM Plex Sans Thai Looped"
   ) +
@@ -66,9 +66,9 @@ ggplot(econ, aes(x = date, y = unemp_rate)) +
     family = "IBM Plex Sans Thai Looped"
   ) +
   labs(
-    title = "อัตราการว่างงานในสหรัฐอเมริกา (1967–2015)",
+    title = "US unemployment rate (1967–2015)",
     x = NULL,
-    y = "อัตราการว่างงาน (%)"
+    y = "Unemployment rate (%)"
   ) +
   theme_minimal(base_size = 12, base_family = "IBM Plex Sans Thai Looped")
 ```
@@ -126,14 +126,14 @@ ggplot(quarterly, aes(x = quarter, y = revenue, group = 1)) +
   annotate_callout(
     quarterly,
     where = revenue == max(revenue),
-    label = "รายได้สูงสุด",
+    label = "Highest revenue",
     position = "top-left",
     family = "IBM Plex Sans Thai Looped"
   ) +
   labs(
-    title = "รายได้รายไตรมาสและการเปลี่ยนแปลงช่วงสำคัญ",
+    title = "Quarterly revenue and key changes",
     x = NULL,
-    y = "รายได้ (ล้านบาท)"
+    y = "Revenue (million baht)"
   ) +
   theme_minimal(base_size = 12, base_family = "IBM Plex Sans Thai Looped")
 ```

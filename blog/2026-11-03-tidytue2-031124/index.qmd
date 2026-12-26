@@ -171,21 +171,21 @@ worm_df <- beall.webworms |>
     spray = factor(
       spray,
       levels = c("N", "Y"),
-      labels = c("ไม่พ่นสาร (No Spray)", "พ่นสาร (Spray)")
+      labels = c("No spray", "Spray")
     ),
     lead = factor(
       lead,
       levels = c("N", "Y"),
-      labels = c("ไม่ใช้เหยื่อ (No Lead)", "ใช้เหยื่อ (Lead)")
+      labels = c("No lead", "Lead")
     ),
     trt_label = factor(
       trt,
       levels = c("T1", "T2", "T3", "T4"),
       labels = c(
-        "T1: Control (ไม่พ่น/ไม่ใช้เหยื่อ)",
-        "T2: พ่นสารอย่างเดียว",
-        "T3: ใช้เหยื่ออย่างเดียว",
-        "T4: พ่นสาร + ใช้เหยื่อ"
+        "T1: Control",
+        "T2: Spray only",
+        "T3: Lead only",
+        "T4: Spray + Lead"
       )
     )
   )
@@ -373,18 +373,18 @@ ggplot() +
     stroke = 1.3
   ) +
   scale_color_manual(
-    values = c("ไม่ใช้เหยื่อ (No Lead)" = "#D95F02", "ใช้เหยื่อ (Lead)" = "#1B9E77"),
-    name = "การใช้เหยื่อพิษ (Lead)"
+    values = c("No lead" = "#D95F02", "Lead" = "#1B9E77"),
+    name = "Lead arsenate"
   ) +
   scale_fill_manual(
-    values = c("ไม่ใช้เหยื่อ (No Lead)" = "#D95F02", "ใช้เหยื่อ (Lead)" = "#1B9E77"),
-    name = "การใช้เหยื่อพิษ (Lead)"
+    values = c("No lead" = "#D95F02", "Lead" = "#1B9E77"),
+    name = "Lead arsenate"
   ) +
   labs(
-    title = "ประสิทธิภาพการควบคุมหนอนใยผักกาด: ค่าจริงเทียบกับ Negative Binomial GLMM",
-    subtitle = "จุดจางแสดงจำนวนแมลงรายแปลงย่อย (n = 1,300) | จุดทึบและแขนแสดงค่าคาดหมายพร้อม 95% Asymmetric CI",
-    x = "การพ่นสารสัมผัสตาย (Contact Spray Treatment)",
-    y = "จำนวนหนอนศัตรูพืชที่ตรวจพบต่อแปลงย่อย (ตัว)",
+    title = "Webworm control: observed counts vs. negative binomial GLMM",
+    subtitle = "Faint points: counts per plot (n = 1,300) | Solid points and bars: estimated means with 95% CI",
+    x = "Contact spray",
+    y = "Webworms per plot",
     caption = "Source: Geoffrey Beall (1940) via {agridat} | Analysis: tidyTuesday EP.2"
   ) +
   theme_minimal(base_size = 13) +
@@ -551,18 +551,18 @@ ggplot() +
     color = "#1B261D"
   ) +
   scale_color_manual(
-    values = c("ไม่ใช้เหยื่อ (No Lead)" = "#D95F02", "ใช้เหยื่อ (Lead)" = "#1B9E77"),
-    name = "การใช้เหยื่อพิษ (Lead)"
+    values = c("No lead" = "#D95F02", "Lead" = "#1B9E77"),
+    name = "Lead arsenate"
   ) +
   scale_fill_manual(
-    values = c("ไม่ใช้เหยื่อ (No Lead)" = "#D95F02", "ใช้เหยื่อ (Lead)" = "#1B9E77"),
-    name = "การใช้เหยื่อพิษ (Lead)"
+    values = c("No lead" = "#D95F02", "Lead" = "#1B9E77"),
+    name = "Lead arsenate"
   ) +
   labs(
-    title = "การเปรียบเทียบประสิทธิภาพทรีตเมนต์และตัวอักษรแสดงกลุ่มนัยสำคัญ (CLD)",
-    subtitle = "จุดทึบและแขนคือค่าคาดหมายพร้อม 95% Asymmetric CI | ตัวอักษรต่างกันแสดงความแตกต่างอย่างมีนัยสำคัญ (p < 0.05)",
-    x = "การพ่นสารสัมผัสตาย (Contact Spray Treatment)",
-    y = "จำนวนหนอนศัตรูพืชที่ตรวจพบต่อแปลงย่อย (ตัว)",
+    title = "Treatment comparison with compact letter display (CLD)",
+    subtitle = "Solid points and bars: estimated means with 95% CI | Different letters differ at p < 0.05",
+    x = "Contact spray",
+    y = "Webworms per plot",
     caption = "Negative Binomial GLMM (glmmTMB) | Multiple comparisons adjusted by Sidak/Tukey"
   ) +
   theme_minimal(base_size = 13) +
@@ -585,14 +585,14 @@ ggplot() +
 cld_ranked <- cld_df |>
   mutate(
     treatment = case_when(
-      spray == "ไม่พ่นสาร (No Spray)" &
-        lead == "ไม่ใช้เหยื่อ (No Lead)" ~ "T1: Control (ไม่พ่น / ไม่ใช้เหยื่อ)",
-      spray == "ไม่พ่นสาร (No Spray)" &
-        lead == "ใช้เหยื่อ (Lead)" ~ "T3: Lead only (ใช้เหยื่ออย่างเดียว)",
-      spray == "พ่นสาร (Spray)" &
-        lead == "ไม่ใช้เหยื่อ (No Lead)" ~ "T2: Spray only (พ่นสารอย่างเดียว)",
-      spray == "พ่นสาร (Spray)" &
-        lead == "ใช้เหยื่อ (Lead)" ~ "T4: Spray + Lead (พ่นสาร + ใช้เหยื่อ)"
+      spray == "No spray" &
+        lead == "No lead" ~ "T1: Control",
+      spray == "No spray" &
+        lead == "Lead" ~ "T3: Lead only",
+      spray == "Spray" &
+        lead == "No lead" ~ "T2: Spray only",
+      spray == "Spray" &
+        lead == "Lead" ~ "T4: Spray + Lead"
     ),
     # เรียงลำดับทรีตเมนต์ตามค่าเฉลี่ยคาดหมาย
     treatment = fct_reorder(treatment, response)
@@ -627,11 +627,11 @@ ggplot(cld_ranked, aes(y = treatment, x = response)) +
   ) +
   scale_fill_brewer(palette = "Set2", guide = "none") +
   labs(
-    title = "การจัดอันดับประสิทธิภาพการควบคุมหนอนใยผักกาด (Negative Binomial GLMM)",
-    subtitle = "จุดแสดงค่าเฉลี่ยคาดหมาย (Response scale) พร้อม 95% Asymmetric CI และตัวอักษร CLD",
-    x = "จำนวนหนอนคาดหมายต่อแปลงย่อย (ตัว/แปลง)",
+    title = "Treatments ranked by webworm control (negative binomial GLMM)",
+    subtitle = "Estimated means (response scale) with 95% CI and CLD letters",
+    x = "Estimated webworms per plot",
     y = NULL,
-    caption = "หมายเหตุ: ตำรับการทดลองที่ใช้อักษรภาษาอังกฤษตัวเดียวกัน ถือว่าไม่แตกต่างกันอย่างมีนัยสำคัญที่ α = 0.05"
+    caption = "Treatments sharing a letter are not significantly different (p < 0.05)"
   ) +
   theme_minimal(base_size = 13) +
   theme(

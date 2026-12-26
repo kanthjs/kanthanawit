@@ -194,27 +194,27 @@ ggplot(rice_df, aes(x = nitro_num, y = yield, color = gen, fill = gen)) +
   facet_wrap(
     ~ management,
     labeller = as_labeller(c(
-      minimum   = "การจัดการขั้นต่ำ (Minimum Management)",
-      optimum   = "การจัดการที่เหมาะสม (Optimum Management)",
-      intensive = "การจัดการแบบเข้มข้น (Intensive Management)"
+      minimum   = "Minimum management",
+      optimum   = "Optimum management",
+      intensive = "Intensive management"
     ))
   ) +
   scale_color_brewer(
     palette = "Dark2",
-    name = "พันธุ์ข้าว (Variety)",
-    labels = c("V1 (พันธุ์ดั้งเดิม/ทรงสูง)", "V2 (พันธุ์ปรับปรุง)", "V3 (พันธุ์กึ่งเตี้ยผลผลิตสูง)")
+    name = "Variety",
+    labels = c("V1 (traditional, tall)", "V2 (improved)", "V3 (high-yielding, semi-dwarf)")
   ) +
   scale_fill_brewer(
     palette = "Dark2",
-    name = "พันธุ์ข้าว (Variety)",
-    labels = c("V1 (พันธุ์ดั้งเดิม/ทรงสูง)", "V2 (พันธุ์ปรับปรุง)", "V3 (พันธุ์กึ่งเตี้ยผลผลิตสูง)")
+    name = "Variety",
+    labels = c("V1 (traditional, tall)", "V2 (improved)", "V3 (high-yielding, semi-dwarf)")
   ) +
   scale_x_continuous(breaks = c(0, 50, 80, 110, 140)) +
   labs(
-    title = "การตอบสนองของผลผลิตข้าว 3 พันธุ์ต่ออัตราปุ๋ยไนโตรเจนในระดับการจัดการต่างกัน",
-    subtitle = "เส้นโค้งสมการกำลังสอง (Quadratic Curve) เผยให้เห็นภาวะเฝือใบและการหักล้มของพันธุ์ V1 อย่างชัดเจน",
-    x = "อัตราปุ๋ยไนโตรเจน (กิโลกรัม N ต่อเฮกตาร์)",
-    y = "ผลผลิตข้าวเปลือก (ตันต่อเฮกตาร์)",
+    title = "Yield response of three rice varieties to nitrogen under different management",
+    subtitle = "Quadratic curves show V1 losing yield to excess foliage and lodging at high N",
+    x = "Nitrogen rate (kg N/ha)",
+    y = "Grain yield (t/ha)",
     caption = "Source: Gomez & Gomez (1984) via {agridat} | TidyTuesday EP.1 Analysis"
   ) +
   theme_minimal(base_size = 13) +
@@ -278,26 +278,26 @@ ggplot(rice_df, aes(x = nitro_num, y = yield, color = gen, fill = gen)) +
   <!-- Control Bar -->
   <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px; border-bottom: 1px solid #E5E4DC; padding-bottom: 16px;">
     <div>
-      <div style="font-weight: 600; font-size: 0.9rem; color: #2A4C39; margin-bottom: 6px;">ระดับการจัดการแปลง (Management):</div>
+      <div style="font-weight: 600; font-size: 0.9rem; color: #2A4C39; margin-bottom: 6px;">Management level:</div>
       <div style="display: inline-flex; flex-wrap: wrap; border-radius: 8px; overflow: hidden; border: 1px solid #C8C7BC; background: #fff;">
-        <button type="button" class="rice-mgmt-btn active" data-mgmt="all" style="padding: 7px 14px; font-size: 0.85rem; font-weight: 500; border: none; background: #38664D; color: #fff; cursor: pointer; transition: all 0.2s;">ค่าเฉลี่ยรวม</button>
-        <button type="button" class="rice-mgmt-btn" data-mgmt="minimum" style="padding: 7px 14px; font-size: 0.85rem; font-weight: 500; border: none; border-left: 1px solid #E5E4DC; background: #fff; color: #38664D; cursor: pointer; transition: all 0.2s;">ขั้นต่ำ (Minimum)</button>
-        <button type="button" class="rice-mgmt-btn" data-mgmt="optimum" style="padding: 7px 14px; font-size: 0.85rem; font-weight: 500; border: none; border-left: 1px solid #E5E4DC; background: #fff; color: #38664D; cursor: pointer; transition: all 0.2s;">เหมาะสม (Optimum)</button>
-        <button type="button" class="rice-mgmt-btn" data-mgmt="intensive" style="padding: 7px 14px; font-size: 0.85rem; font-weight: 500; border: none; border-left: 1px solid #E5E4DC; background: #fff; color: #38664D; cursor: pointer; transition: all 0.2s;">เข้มข้น (Intensive)</button>
+        <button type="button" class="rice-mgmt-btn active" data-mgmt="all" style="padding: 7px 14px; font-size: 0.85rem; font-weight: 500; border: none; background: #38664D; color: #fff; cursor: pointer; transition: all 0.2s;">Average</button>
+        <button type="button" class="rice-mgmt-btn" data-mgmt="minimum" style="padding: 7px 14px; font-size: 0.85rem; font-weight: 500; border: none; border-left: 1px solid #E5E4DC; background: #fff; color: #38664D; cursor: pointer; transition: all 0.2s;">Minimum</button>
+        <button type="button" class="rice-mgmt-btn" data-mgmt="optimum" style="padding: 7px 14px; font-size: 0.85rem; font-weight: 500; border: none; border-left: 1px solid #E5E4DC; background: #fff; color: #38664D; cursor: pointer; transition: all 0.2s;">Optimum</button>
+        <button type="button" class="rice-mgmt-btn" data-mgmt="intensive" style="padding: 7px 14px; font-size: 0.85rem; font-weight: 500; border: none; border-left: 1px solid #E5E4DC; background: #fff; color: #38664D; cursor: pointer; transition: all 0.2s;">Intensive</button>
       </div>
     </div>
 
     <div>
-      <div style="font-weight: 600; font-size: 0.9rem; color: #2A4C39; margin-bottom: 6px;">แสดงพันธุ์ข้าว:</div>
+      <div style="font-weight: 600; font-size: 0.9rem; color: #2A4C39; margin-bottom: 6px;">Rice varieties:</div>
       <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: #fff; padding: 6px 12px; border-radius: 8px; border: 1px solid #C8C7BC;">
         <label style="font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 6px; color: #d95f02; font-weight: 600;">
-          <input type="checkbox" id="check-v1" checked style="accent-color: #d95f02; cursor: pointer;"> V1 (พันธุ์ดั้งเดิม/ทรงสูง)
+          <input type="checkbox" id="check-v1" checked style="accent-color: #d95f02; cursor: pointer;"> V1 (traditional, tall)
         </label>
         <label style="font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 6px; color: #7570b3; font-weight: 600;">
-          <input type="checkbox" id="check-v2" checked style="accent-color: #7570b3; cursor: pointer;"> V2 (พันธุ์ปรับปรุง)
+          <input type="checkbox" id="check-v2" checked style="accent-color: #7570b3; cursor: pointer;"> V2 (improved)
         </label>
         <label style="font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 6px; color: #1b9e77; font-weight: 600;">
-          <input type="checkbox" id="check-v3" checked style="accent-color: #1b9e77; cursor: pointer;"> V3 (พันธุ์กึ่งเตี้ยผลผลิตสูง)
+          <input type="checkbox" id="check-v3" checked style="accent-color: #1b9e77; cursor: pointer;"> V3 (semi-dwarf, high-yielding)
         </label>
       </div>
     </div>
@@ -340,8 +340,8 @@ ggplot(rice_df, aes(x = nitro_num, y = yield, color = gen, fill = gen)) +
       <g id="axes-group" font-family="inherit" font-size="11px" fill="#555"></g>
 
       <!-- Legend / Annotation inside plot -->
-      <text x="85" y="48" font-size="12px" font-weight="600" fill="#2A4C39" id="chart-status-title">ภาพรวมผลผลิตเฉลี่ยทุกระดับการจัดการ (Average Management)</text>
-      <text x="85" y="66" font-size="11px" fill="#777">เส้นทึบคือเส้นโค้งพหุนามกำลังสอง (Quadratic Fit) | จุดวงกลมคือค่าเฉลี่ยจริงจากการทดลอง</text>
+      <text x="85" y="48" font-size="12px" font-weight="600" fill="#2A4C39" id="chart-status-title">Mean yield across all management levels</text>
+      <text x="85" y="66" font-size="11px" fill="#777">Lines: quadratic fit | Points: observed treatment means</text>
     </svg>
 
     <!-- Tooltip Element -->
@@ -383,9 +383,9 @@ ggplot(rice_df, aes(x = nitro_num, y = yield, color = gen, fill = gen)) +
   };
 
   const modelSpecs = {
-    v1: { b0: 3.20, b1: 0.0298, b2: -0.000172, color: '#d95f02', name: 'V1 (พันธุ์ดั้งเดิม)' },
-    v2: { b0: 3.52, b1: 0.0245, b2: -0.000080, color: '#7570b3', name: 'V2 (พันธุ์ปรับปรุง)' },
-    v3: { b0: 3.95, b1: 0.0252, b2: -0.000040, color: '#1b9e77', name: 'V3 (พันธุ์กึ่งเตี้ยผลผลิตสูง)' }
+    v1: { b0: 3.20, b1: 0.0298, b2: -0.000172, color: '#d95f02', name: 'V1 (traditional)' },
+    v2: { b0: 3.52, b1: 0.0245, b2: -0.000080, color: '#7570b3', name: 'V2 (improved)' },
+    v3: { b0: 3.95, b1: 0.0252, b2: -0.000040, color: '#1b9e77', name: 'V3 (semi-dwarf, high-yielding)' }
   };
 
   // Actual trial observed means at c(0, 50, 80, 110, 140)
@@ -445,8 +445,8 @@ ggplot(rice_df, aes(x = nitro_num, y = yield, color = gen, fill = gen)) +
     axesGroup.innerHTML = `
       ${yTicksHtml}
       ${xTicksHtml}
-      <text x="${margin.left + plotWidth / 2}" y="${margin.top + plotHeight + 44}" text-anchor="middle" font-size="12px" font-weight="600" fill="#2A4C39">อัตราปุ๋ยไนโตรเจน (กิโลกรัม N ต่อเฮกตาร์)</text>
-      <text transform="rotate(-90)" x="${-(margin.top + plotHeight / 2)}" y="22" text-anchor="middle" font-size="12px" font-weight="600" fill="#2A4C39">ผลผลิตข้าวเปลือก (ตันต่อเฮกตาร์)</text>
+      <text x="${margin.left + plotWidth / 2}" y="${margin.top + plotHeight + 44}" text-anchor="middle" font-size="12px" font-weight="600" fill="#2A4C39">Nitrogen rate (kg N/ha)</text>
+      <text transform="rotate(-90)" x="${-(margin.top + plotHeight / 2)}" y="22" text-anchor="middle" font-size="12px" font-weight="600" fill="#2A4C39">Grain yield (t/ha)</text>
     `;
   }
 
@@ -497,8 +497,8 @@ ggplot(rice_df, aes(x = nitro_num, y = yield, color = gen, fill = gen)) +
       peakG.innerHTML = `
         <line x1="${px}" y1="${py}" x2="${px}" y2="${margin.top + plotHeight}" stroke="#d95f02" stroke-width="1.5" stroke-dasharray="4,3" />
         <circle cx="${px}" cy="${py}" r="5" fill="#d95f02" stroke="#fff" stroke-width="2" />
-        <rect x="${px - 45}" y="${py - 26}" width="90" height="20" rx="4" fill="#d95f02" />
-        <text x="${px}" y="${py - 12}" font-size="10px" font-weight="600" fill="#fff" text-anchor="middle">จุดสูงสุด V1 (87 kg)</text>
+        <rect x="${px - 55}" y="${py - 26}" width="110" height="20" rx="4" fill="#d95f02" />
+        <text x="${px}" y="${py - 12}" font-size="10px" font-weight="600" fill="#fff" text-anchor="middle">V1 peak (87 kg/ha)</text>
       `;
     } else {
       peakG.innerHTML = '';
@@ -511,9 +511,9 @@ ggplot(rice_df, aes(x = nitro_num, y = yield, color = gen, fill = gen)) +
     const svgEl = document.getElementById('riceSvg');
 
     const varieties = [
-      { id: 'v1', show: showV1, color: '#d95f02', name: 'พันธุ์ V1 (ดั้งเดิม/ทรงสูง)' },
-      { id: 'v2', show: showV2, color: '#7570b3', name: 'พันธุ์ V2 (ปรับปรุง)' },
-      { id: 'v3', show: showV3, color: '#1b9e77', name: 'พันธุ์ V3 (กึ่งเตี้ยผลผลิตสูง)' }
+      { id: 'v1', show: showV1, color: '#d95f02', name: 'V1 (traditional, tall)' },
+      { id: 'v2', show: showV2, color: '#7570b3', name: 'V2 (improved)' },
+      { id: 'v3', show: showV3, color: '#1b9e77', name: 'V3 (semi-dwarf, high-yielding)' }
     ];
 
     varieties.forEach(v => {
@@ -538,8 +538,8 @@ ggplot(rice_df, aes(x = nitro_num, y = yield, color = gen, fill = gen)) +
 
         tooltip.innerHTML = `
           <div style="font-weight: 700; color: #72D29D; margin-bottom: 2px;">${vName}</div>
-          <div>อัตราปุ๋ยไนโตรเจน: <strong>${nVal} kg/ha</strong></div>
-          <div>ผลผลิตเฉลี่ยจริง: <strong>${yVal} ตัน/เฮกตาร์</strong></div>
+          <div>Nitrogen rate: <strong>${nVal} kg/ha</strong></div>
+          <div>Observed mean yield: <strong>${yVal} t/ha</strong></div>
         `;
         tooltip.style.display = 'block';
       });
@@ -560,10 +560,10 @@ ggplot(rice_df, aes(x = nitro_num, y = yield, color = gen, fill = gen)) +
 
     // Update Status Title
     const titleMap = {
-      all: 'ภาพรวมผลผลิตเฉลี่ยทุกระดับการจัดการ (Average Management)',
-      minimum: 'ผลผลิตภายใต้การจัดการขั้นต่ำ (Minimum Management: กำจัดวัชพืชน้อย ไม่พ่นสาร)',
-      optimum: 'ผลผลิตภายใต้การจัดการที่เหมาะสม (Optimum Management: ตามเกณฑ์แนะนำ)',
-      intensive: 'ผลผลิตภายใต้การจัดการเข้มข้น (Intensive Management: ดูแลพิเศษเต็มที่)'
+      all: 'Mean yield across all management levels',
+      minimum: 'Minimum management (little weeding, no spraying)',
+      optimum: 'Optimum management (recommended practice)',
+      intensive: 'Intensive management (full care)'
     };
     document.getElementById('chart-status-title').textContent = titleMap[currentMgmt];
 
